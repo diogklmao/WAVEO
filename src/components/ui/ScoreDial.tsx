@@ -53,7 +53,7 @@ export function ScoreDial({
         >
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#2fb2c9" />
+              <stop offset="0%" stopColor="#67e8f9" />
               <stop offset="100%" stopColor={colour} />
             </linearGradient>
           </defs>
@@ -64,26 +64,30 @@ export function ScoreDial({
             cy={centre}
             r={radius}
             fill="none"
-            stroke="rgba(58, 98, 118, 0.18)"
+            stroke="rgba(255, 255, 255, 0.14)"
             strokeWidth={thickness}
           />
 
-          {/* Arco da pontuação, começando no topo */}
+          {/* Arco da pontuação, começando no topo, com varredura ao montar */}
           <circle
             cx={centre}
             cy={centre}
             r={radius}
             fill="none"
-            stroke={unavailable ? "rgba(100, 116, 139, 0.5)" : `url(#${gradientId})`}
+            stroke={unavailable ? "rgba(148, 163, 184, 0.55)" : `url(#${gradientId})`}
             strokeWidth={thickness}
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={unavailable ? circumference : dashOffset}
             transform={`rotate(-90 ${centre} ${centre})`}
+            className={unavailable ? undefined : "dial-sweep"}
             style={
               unavailable
                 ? { strokeDasharray: `${thickness * 1.6} ${thickness * 2.2}` }
-                : undefined
+                : {
+                    ["--dial-from" as string]: circumference,
+                    ["--dial-to" as string]: dashOffset,
+                  }
             }
           />
         </svg>
@@ -92,13 +96,14 @@ export function ScoreDial({
           <span
             className="font-display leading-none font-semibold tracking-tight tabular-nums"
             style={{
-              fontSize: size * 0.255,
-              color: unavailable ? "#64748b" : "#102f42",
+              fontSize: size * 0.27,
+              color: unavailable ? "rgba(255,255,255,0.5)" : "#ffffff",
+              textShadow: unavailable ? undefined : "0 2px 22px rgba(103, 232, 249, 0.35)",
             }}
           >
             {unavailable ? "—" : formatScore(score)}
           </span>
-          <span className="mt-1 text-[0.6875rem] font-semibold tracking-[0.14em] text-mist-500 uppercase">
+          <span className="mt-1 text-[0.6875rem] font-semibold tracking-[0.14em] text-white/60 uppercase">
             {unavailable ? "sem dados" : "de 10"}
           </span>
         </div>
@@ -107,13 +112,14 @@ export function ScoreDial({
       {showLabel ? (
         <div className="flex flex-col items-center gap-1.5 text-center">
           <p
-            className="flex items-center gap-1.5 font-display text-lg font-semibold tracking-tight"
-            style={{ color: unavailable ? "#4e7488" : colour }}
+            className="flex items-center gap-1.5 font-display text-xl font-semibold tracking-tight text-white"
           >
-            <IconWave size={17} />
+            <span style={{ color: unavailable ? "rgba(255,255,255,0.5)" : colour }}>
+              <IconWave size={18} />
+            </span>
             {scoreBandLabel(band)}
           </p>
-          <p className="max-w-[22rem] text-xs leading-relaxed text-mist-400">
+          <p className="max-w-[22rem] text-xs leading-relaxed text-white/70">
             {scoreBandHint(band)}
           </p>
         </div>
@@ -131,16 +137,16 @@ export function ScoreDial({
 export function ConfidenceMeter({ confidence }: { confidence: number }) {
   const pct = Math.round(Math.min(1, Math.max(0, confidence)) * 100);
   const tone =
-    pct >= 80 ? "text-signal-good" : pct >= 55 ? "text-signal-fair" : "text-signal-marginal";
+    pct >= 80 ? "text-emerald-300" : pct >= 55 ? "text-lime-300" : "text-amber-300";
 
   return (
     <div className="w-full">
       <div className="flex items-center justify-between text-[0.6875rem] font-semibold tracking-wide uppercase">
-        <span className="text-mist-500">Confiança dos dados</span>
+        <span className="text-white/55">Confiança dos dados</span>
         <span className={`tabular-nums ${tone}`}>{pct}%</span>
       </div>
       <div
-        className="mt-2 h-2 w-full overflow-hidden rounded-full bg-abyss-700/80"
+        className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10"
         role="meter"
         aria-valuenow={pct}
         aria-valuemin={0}
@@ -155,7 +161,7 @@ export function ConfidenceMeter({ confidence }: { confidence: number }) {
           }}
         />
       </div>
-      <p className="mt-1 text-[0.6875rem] leading-snug text-mist-500">
+      <p className="mt-1 text-[0.6875rem] leading-snug text-white/55">
         Proporção dos fatores com dados. Não mede a qualidade das condições.
       </p>
     </div>

@@ -43,7 +43,7 @@ export function CurrentConditions({
 }) {
   if (!current) {
     return (
-      <p className="rounded-xl border border-dashed border-abyss-500/60 bg-abyss-800/40 px-4 py-8 text-center text-sm text-mist-400">
+      <p className="rounded-xl border border-dashed border-white/20 bg-white/5 px-4 py-8 text-center text-sm text-white/65">
         Não há dados para o momento atual. Ajuste o período de previsão ou
         tente novamente dentro de alguns minutos.
       </p>
@@ -129,10 +129,10 @@ export function CurrentConditions({
             <span
               className={
                 periodTone === "good"
-                  ? "text-signal-good"
+                  ? "text-emerald-300"
                   : periodTone === "fair"
-                    ? "text-signal-fair"
-                    : "text-mist-500"
+                    ? "text-lime-300"
+                    : "text-white/50"
               }
             >
               preferido {characteristics.idealPeriod.min}–{characteristics.idealPeriod.max} s

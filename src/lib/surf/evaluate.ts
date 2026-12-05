@@ -17,19 +17,38 @@ import { tideStateAt } from "./tides";
 // apresentação o possam importar sem depender deste módulo.
 export type { ScoredHour };
 
+/**
+ * Avalia uma série horária inteira.
+ *
+ * Por omissão não constrói os textos explicativos: a interface só os mostra
+ * para a hora atual, e escrever uma explicação para cada uma das 168 horas de
+ * cada spot dominava o tempo de renderização da página. `explainHour()`
+ * produz a versão completa para a hora que é efetivamente apresentada.
+ */
 export function evaluateHours(
   spot: SurfSpot,
   hours: readonly HourlyForecast[],
   tideSeries: TideSeries,
+  options: { explain?: boolean } = {},
 ): ScoredHour[] {
+  const explain = options.explain ?? false;
   return hours.map((hour) => {
     const tide = tideStateAt(tideSeries, hour.epochMs);
     return {
       hour,
       tide,
-      score: computeSurfScore({ spot, hour, tide }),
+      score: computeSurfScore({ spot, hour, tide, explain }),
     };
   });
+}
+
+/** Pontuação completa, com a explicação em PT-PT, de uma hora concreta. */
+export function explainHour(
+  spot: SurfSpot,
+  hour: HourlyForecast,
+  tide: TideState,
+): ReturnType<typeof computeSurfScore> {
+  return computeSurfScore({ spot, hour, tide });
 }
 
 /** Filtra a avaliação a partir de um instante, mantendo a ordem cronológica. */

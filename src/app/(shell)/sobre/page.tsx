@@ -109,10 +109,10 @@ export default function SobrePage() {
 
       {/* ------------------------------------------------------------------ */}
       <Surface className="p-5 sm:p-6">
-        <h2 className="font-display text-lg font-semibold text-mist-50">
+        <h2 className="font-display text-lg font-semibold text-white">
           Como é calculada a pontuação
         </h2>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-mist-300">
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/75">
           Cada hora é avaliada em cinco fatores. Cada fator devolve uma nota de
           0 a 10 através de uma curva — não de um limiar binário — e a
           pontuação final é a média dessas notas ponderada pelos pesos abaixo.
@@ -120,13 +120,13 @@ export default function SobrePage() {
           dos limites de cada praia, pelo que a mesma ondulação produz
           pontuações diferentes em praias diferentes.
         </p>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-mist-300">
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-white/75">
           A média ponderada, sozinha, tem um problema conhecido: como a altura,
           o período e a direção somam entre si mais peso do que o vento, uma
           hora de swell perfeito com vento marítimo muito forte ainda pontuava
           acima de 7 — e uma hora sem onda nenhuma, mas com tudo o resto ideal,
           valia 7,6. Por isso existe um{" "}
-          <strong className="font-semibold text-mist-100">teto por fator isolado</strong>.
+          <strong className="font-semibold text-white">teto por fator isolado</strong>.
           Um fator com peso relevante que valha {LIMITER_CAP.neutralScore} ou
           menos limita a pontuação da hora: se esse fator valer 0, a hora não
           passa de {LIMITER_CAP.floor.toFixed(1).replace(".", ",")}; se valer{" "}
@@ -145,37 +145,37 @@ export default function SobrePage() {
               Pesos de cada fator na pontuação final e descrição do que mede.
             </caption>
             <thead>
-              <tr className="border-b border-abyss-500/50 text-left">
-                <th scope="col" className="py-2 pr-4 text-xs font-semibold tracking-wide text-mist-500 uppercase">
+              <tr className="border-b border-white/15 text-left">
+                <th scope="col" className="py-2 pr-4 text-xs font-semibold tracking-wide text-white/55 uppercase">
                   Fator
                 </th>
-                <th scope="col" className="py-2 pr-4 text-right text-xs font-semibold tracking-wide text-mist-500 uppercase">
+                <th scope="col" className="py-2 pr-4 text-right text-xs font-semibold tracking-wide text-white/55 uppercase">
                   Peso base
                 </th>
-                <th scope="col" className="py-2 text-xs font-semibold tracking-wide text-mist-500 uppercase">
+                <th scope="col" className="py-2 text-xs font-semibold tracking-wide text-white/55 uppercase">
                   O que mede
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-abyss-500/30">
+            <tbody className="divide-y divide-white/10">
               {FACTOR_DESCRIPTIONS.map((factor) => (
                 <tr key={factor.key}>
-                  <th scope="row" className="py-3 pr-4 text-left align-top font-semibold text-mist-100">
+                  <th scope="row" className="py-3 pr-4 text-left align-top font-semibold text-white">
                     {factor.label}
                   </th>
-                  <td className="py-3 pr-4 text-right align-top font-mono tabular-nums text-mist-200">
+                  <td className="py-3 pr-4 text-right align-top font-mono tabular-nums text-white/85">
                     {DEFAULT_WEIGHTS[factor.key]} %
                   </td>
-                  <td className="py-3 align-top text-xs leading-relaxed text-mist-400">
+                  <td className="py-3 align-top text-xs leading-relaxed text-white/70">
                     {factor.text}
                     {factor.key === "wind" ? (
-                      <span className="mt-1 block text-mist-500">
+                      <span className="mt-1 block text-white/50">
                         Repartido em {Math.round(WIND_SPEED_SHARE * 100)} % velocidade e{" "}
                         {Math.round(WIND_DIRECTION_SHARE * 100)} % direção.
                       </span>
                     ) : null}
                     {factor.key === "tide" ? (
-                      <span className="mt-1 block text-mist-500">
+                      <span className="mt-1 block text-white/50">
                         Multiplicado pela importância da maré em cada praia, pelo que
                         os {DEFAULT_WEIGHTS.tide} % só se aplicam aos spots mais sensíveis.
                       </span>
@@ -187,7 +187,7 @@ export default function SobrePage() {
           </table>
         </div>
 
-        <p className="mt-4 text-xs leading-relaxed text-mist-500">
+        <p className="mt-4 text-xs leading-relaxed text-white/55">
           Soma dos pesos base: {totalWeight} %. A normalização é feita em cada
           avaliação, pelo que alterar um peso não obriga a reajustar os outros.
         </p>
@@ -196,27 +196,27 @@ export default function SobrePage() {
       {/* ------------------------------------------------------------------ */}
       <div className="grid gap-5 lg:grid-cols-2">
         <Surface className="p-5 sm:p-6">
-          <h2 className="font-display text-lg font-semibold text-mist-50">
+          <h2 className="font-display text-lg font-semibold text-white">
             Dados em falta
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-mist-300">
+          <p className="mt-2 text-sm leading-relaxed text-white/75">
             Um dado em falta nunca é tratado como uma condição má. Quando um
             fator não tem dados, é retirado do cálculo e o seu peso é
             redistribuído proporcionalmente pelos restantes. O resultado é uma
             pontuação calculada apenas com o que se sabe.
           </p>
-          <ul className="mt-4 flex flex-col gap-2.5 text-sm text-mist-300">
+          <ul className="mt-4 flex flex-col gap-2.5 text-sm text-white/75">
             <li className="flex gap-2.5">
-              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-tide-400" />
+              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-cyan-300" />
               <span>
-                A <strong className="font-semibold text-mist-100">confiança</strong> indica
+                A <strong className="font-semibold text-white">confiança</strong> indica
                 que fração do peso total estava disponível. Abaixo de{" "}
                 {Math.round(LOW_CONFIDENCE_THRESHOLD * 100)} % a pontuação é
                 apresentada com um aviso explícito.
               </span>
             </li>
             <li className="flex gap-2.5">
-              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-tide-400" />
+              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-cyan-300" />
               <span>
                 Abaixo de{" "}
                 {Math.round(MIN_CONFIDENCE_FOR_SCORE * 100)} % não é apresentado
@@ -227,14 +227,14 @@ export default function SobrePage() {
               </span>
             </li>
             <li className="flex gap-2.5">
-              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-tide-400" />
+              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-cyan-300" />
               <span>
-                Um valor indisponível aparece como <strong className="font-semibold text-mist-100">—</strong>{" "}
+                Um valor indisponível aparece como <strong className="font-semibold text-white">—</strong>{" "}
                 e nunca como 0. Zero é uma medição; o traço é a ausência dela.
               </span>
             </li>
             <li className="flex gap-2.5">
-              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-tide-400" />
+              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-cyan-300" />
               <span>
                 Se nenhum fornecedor responder e os dados de demonstração
                 estiverem ativos, toda a página é marcada de forma inequívoca
@@ -245,7 +245,7 @@ export default function SobrePage() {
         </Surface>
 
         <Surface className="p-5 sm:p-6">
-          <h2 className="font-display text-lg font-semibold text-mist-50">
+          <h2 className="font-display text-lg font-semibold text-white">
             Escalões e melhor janela
           </h2>
           <ul className="mt-4 flex flex-col gap-2">
@@ -253,15 +253,15 @@ export default function SobrePage() {
               const next = BAND_THRESHOLDS[index - 1];
               return (
                 <li key={threshold.band} className="flex items-center justify-between gap-4 text-sm">
-                  <span className="text-mist-200">{scoreBandLabel(threshold.band)}</span>
-                  <span className="font-mono text-xs tabular-nums text-mist-400">
+                  <span className="text-white/85">{scoreBandLabel(threshold.band)}</span>
+                  <span className="font-mono text-xs tabular-nums text-white/60">
                     {next ? `${threshold.min.toFixed(1)} – ${next.min.toFixed(1)}` : `≥ ${threshold.min.toFixed(1)}`}
                   </span>
                 </li>
               );
             })}
           </ul>
-          <p className="mt-4 text-sm leading-relaxed text-mist-300">
+          <p className="mt-4 text-sm leading-relaxed text-white/75">
             A melhor janela é o troço contínuo mais forte dentro do horizonte de{" "}
             {BEST_WINDOW_CONFIG.horizonHours} horas, exigindo pelo menos{" "}
             {BEST_WINDOW_CONFIG.minHours} horas consecutivas com pontuação igual
@@ -274,10 +274,10 @@ export default function SobrePage() {
 
       {/* ------------------------------------------------------------------ */}
       <Surface className="p-5 sm:p-6">
-        <h2 className="font-display text-lg font-semibold text-mist-50">
+        <h2 className="font-display text-lg font-semibold text-white">
           Fornecedores de dados
         </h2>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-mist-300">
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/75">
           Os dados vêm de serviços públicos e sem chave de API. Nenhuma
           credencial é necessária para executar a aplicação tal como está, e
           nenhuma chave é alguma vez enviada para o browser. As integrações
@@ -288,17 +288,17 @@ export default function SobrePage() {
         <ul className="mt-5 grid gap-4 lg:grid-cols-3">
           {PROVIDERS.map((provider) => (
             <li key={provider.name} className="surface-raised flex flex-col gap-2 p-4">
-              <h3 className="text-sm font-semibold text-mist-100">{provider.name}</h3>
-              <p className="text-xs leading-relaxed text-mist-400">{provider.role}</p>
-              <p className="mt-auto pt-2 font-mono text-[0.6875rem] break-all text-mist-500">
+              <h3 className="text-sm font-semibold text-white">{provider.name}</h3>
+              <p className="text-xs leading-relaxed text-white/70">{provider.role}</p>
+              <p className="mt-auto pt-2 font-mono text-[0.6875rem] break-all text-white/50">
                 {provider.endpoint}
               </p>
-              <p className="text-[0.6875rem] text-mist-500">{provider.license}</p>
+              <p className="text-[0.6875rem] text-white/50">{provider.license}</p>
               <a
                 href={provider.href}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-tide-300 transition-colors hover:text-tide-100"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-tide-500 transition-colors hover:text-white hover:underline underline-offset-4"
               >
                 Documentação
                 <IconExternal size={12} />
@@ -307,7 +307,7 @@ export default function SobrePage() {
           ))}
         </ul>
 
-        <p className="mt-4 text-xs leading-relaxed text-mist-500">
+        <p className="mt-4 text-xs leading-relaxed text-white/55">
           Os dados do Open-Meteo são disponibilizados ao abrigo da licença
           Creative Commons Attribution 4.0, que exige atribuição — cumprida no
           rodapé de todas as páginas e nesta secção.
@@ -316,13 +316,13 @@ export default function SobrePage() {
 
       {/* ------------------------------------------------------------------ */}
       <Surface className="p-5 sm:p-6">
-        <h2 className="font-display text-lg font-semibold text-mist-50">
+        <h2 className="font-display text-lg font-semibold text-white">
           Limitações conhecidas
         </h2>
         <ul className="mt-4 flex flex-col gap-3">
           {LIMITATIONS.map((limitation) => (
-            <li key={limitation} className="flex gap-3 text-sm leading-relaxed text-mist-300">
-              <span className="mt-0.5 shrink-0 text-signal-fair">
+            <li key={limitation} className="flex gap-3 text-sm leading-relaxed text-white/75">
+              <span className="mt-0.5 shrink-0 text-lime-300">
                 <IconInfo size={16} />
               </span>
               {limitation}
@@ -333,10 +333,10 @@ export default function SobrePage() {
 
       {/* ------------------------------------------------------------------ */}
       <Surface className="p-5 sm:p-6">
-        <h2 className="font-display text-lg font-semibold text-mist-50">
+        <h2 className="font-display text-lg font-semibold text-white">
           As praias acompanhadas
         </h2>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-mist-300">
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/75">
           Seis praias de Portugal continental, todas viradas a oeste, mas com
           características distintas — é isso que faz a pontuação divergir entre
           elas nas mesmas horas.
@@ -348,14 +348,14 @@ export default function SobrePage() {
                 href={`/spots/${spot.slug}`}
                 className={cx(
                   "surface-raised flex h-full flex-col gap-1.5 p-4 transition-colors",
-                  "hover:border-tide-500/50",
+                  "hover:border-cyan-300/40",
                 )}
               >
-                <span className="text-sm font-semibold text-mist-100">{spot.name}</span>
-                <span className="text-[0.6875rem] tracking-wide text-mist-500 uppercase">
+                <span className="text-sm font-semibold text-white">{spot.name}</span>
+                <span className="text-[0.6875rem] tracking-wide text-white/55 uppercase">
                   {spot.region}
                 </span>
-                <span className="mt-1 text-xs leading-relaxed text-mist-400">
+                <span className="mt-1 text-xs leading-relaxed text-white/70">
                   {spot.characteristics.summary}
                 </span>
               </Link>
@@ -364,7 +364,7 @@ export default function SobrePage() {
         </ul>
       </Surface>
 
-      <p className="text-xs leading-relaxed text-mist-500">
+      <p className="text-xs leading-relaxed text-white/55">
         Esta página descreve a metodologia e não contém previsões, pelo que não
         muda com os dados. As previsões em si são atualizadas no máximo a cada
         15 minutos, nas páginas de cada praia e nas listas de comparação.

@@ -18,6 +18,7 @@ import {
   IconMap,
   IconMapPin,
   IconSun,
+  IconUser,
   IconWave,
 } from "@/components/icons";
 import { cx } from "@/components/ui/Surface";
@@ -27,6 +28,7 @@ const NAV = [
   { href: "/spots", label: "Spots", Icon: IconMapPin },
   { href: "/mapa", label: "Mapa", Icon: IconMap },
   { href: "/favoritos", label: "Favoritos", Icon: IconHeart },
+  { href: "/conta", label: "Conta", Icon: IconUser },
   { href: "/sobre", label: "Sobre", Icon: IconInfo },
 ] as const;
 
@@ -54,7 +56,7 @@ export function SiteSidebar() {
         className="group flex items-center gap-3 px-5 pt-6 pb-5 outline-none focus-visible:ring-2 focus-visible:ring-tide-300"
         aria-label="WAVEO — página inicial"
       >
-        <span className="flex size-11 items-center justify-center rounded-2xl border border-white/25 bg-white/10 text-tide-200">
+        <span className="icon-tile size-11 !rounded-2xl">
           <IconWave size={22} />
         </span>
         <span className="flex flex-col leading-none">

@@ -31,7 +31,6 @@ import type { SpotSummary } from "@/lib/types";
 
 export function SpotCard({
   summary,
-  nowEpochMs,
   showFavourite = true,
 }: {
   summary: SpotSummary;
@@ -53,10 +52,13 @@ export function SpotCard({
 
       <div className="pointer-events-none relative z-10 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-display truncate text-base font-semibold tracking-tight text-mist-50">
+          <h3
+            className="font-display truncate text-lg font-semibold tracking-tight text-white"
+            title={spot.name}
+          >
             {spot.name}
           </h3>
-          <p className="mt-0.5 truncate text-xs text-mist-500">
+          <p className="mt-0.5 truncate text-xs text-white/55">
             {spot.municipality} · {spot.region}
           </p>
         </div>
@@ -70,7 +72,7 @@ export function SpotCard({
       <div className="pointer-events-none relative z-10 flex items-center justify-between gap-4">
         <div className="min-w-0">
           <ScoreBadge score={score.value} band={score.band} />
-          <p className="mt-1.5 text-xs text-mist-400">
+          <p className="mt-1.5 text-sm font-medium text-white/80">
             {unavailable ? "Sem dados suficientes" : scoreBandLabel(score.band)}
           </p>
         </div>
@@ -81,13 +83,13 @@ export function SpotCard({
             height={30}
             ariaLabel={`Pico diário da pontuação em ${spot.name} nos próximos dias`}
           />
-          <p className="mt-1 text-[0.625rem] tracking-wide text-mist-500 uppercase">
+          <p className="mt-1 text-[0.625rem] tracking-wide text-white/50 uppercase">
             pico diário
           </p>
         </div>
       </div>
 
-      <dl className="pointer-events-none relative z-10 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-abyss-500/40 pt-4 text-sm">
+      <dl className="pointer-events-none relative z-10 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-white/12 pt-4 text-sm">
         <Reading
           icon={<IconWave size={15} />}
           label="Ondulação"
@@ -122,8 +124,8 @@ export function SpotCard({
         />
       </dl>
 
-      <div className="pointer-events-none relative z-10 mt-auto flex items-center justify-between border-t border-abyss-500/40 pt-3">
-        <span className="text-[0.625rem] tracking-wide text-mist-500 uppercase">
+      <div className="pointer-events-none relative z-10 mt-auto flex items-center justify-between border-t border-white/12 pt-3">
+        <span className="text-[0.625rem] tracking-wide text-white/50 uppercase">
           {source.mode === "demo"
             ? "dados de demonstração"
             : source.stale
@@ -132,7 +134,7 @@ export function SpotCard({
         </span>
         <span
           className={cx(
-            "inline-flex items-center gap-1 text-xs font-medium text-tide-300 transition-transform",
+            "inline-flex items-center gap-1 text-xs font-medium text-tide-500 transition-transform",
             "group-hover:translate-x-0.5",
           )}
         >
@@ -157,14 +159,14 @@ function Reading({
 }) {
   return (
     <div className="min-w-0">
-      <dt className="flex items-center gap-1.5 text-[0.625rem] font-semibold tracking-[0.1em] text-mist-500 uppercase">
-        <span className="text-mist-500">{icon}</span>
+      <dt className="flex items-center gap-1.5 text-[0.625rem] font-semibold tracking-[0.1em] text-white/55 uppercase">
+        <span className="text-cyan-200/80">{icon}</span>
         {label}
       </dt>
-      <dd className="mt-0.5 truncate font-mono text-sm font-semibold text-mist-100 tabular-nums">
+      <dd className="mt-0.5 truncate font-mono text-[0.9375rem] font-semibold text-white tabular-nums">
         {value}
       </dd>
-      <dd className="truncate text-[0.6875rem] text-mist-500">{sub}</dd>
+      <dd className="truncate text-[0.6875rem] text-white/60">{sub}</dd>
     </div>
   );
 }
@@ -179,7 +181,7 @@ export function TemperatureRangeReading({
 }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-sm text-mist-200">
-      <IconThermometer size={15} className="text-mist-500" />
+      <IconThermometer size={15} className="text-white/50" />
       <span className="font-mono tabular-nums">
         {formatCelsius(min)} / {formatCelsius(max)}
       </span>

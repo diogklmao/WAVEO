@@ -24,11 +24,11 @@ export function SpotList({
   if (summaries.length === 0) {
     return (
       <div className="surface flex flex-col items-center gap-3 px-6 py-14 text-center">
-        <span className="text-mist-500">
+        <span className="text-white/40">
           <IconWave size={28} />
         </span>
-        <h3 className="font-display text-base font-semibold text-mist-100">{emptyTitle}</h3>
-        <p className="max-w-md text-sm leading-relaxed text-mist-400">{emptyMessage}</p>
+        <h3 className="font-display text-base font-semibold text-white">{emptyTitle}</h3>
+        <p className="max-w-md text-sm leading-relaxed text-white/65">{emptyMessage}</p>
       </div>
     );
   }

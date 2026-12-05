@@ -37,6 +37,7 @@ describe("findBestWindow", () => {
     const window = findBestWindow(series([8, 8, 2, 2]), NOW);
     expect(window!.hours).toBe(2);
     expect(window!.endEpochMs).toBe(NOW + 2 * HOUR_MS);
+    expect(window!.end).toBe("2026-10-13T08:00");
   });
 
   it("devolve null quando nenhuma hora atinge o mínimo", () => {
@@ -85,7 +86,13 @@ describe("findBestWindow", () => {
     expect(window!.averageScore).toBeCloseTo(9.5, 6);
   });
 
+  it("entre troços com a mesma duração prefere a melhor média mesmo num empate próximo", () => {
+    const window = findBestWindow(series([8, 8, 3, 8.2, 8.2]), NOW);
+    expect(window?.startEpochMs).toBe(NOW + 3 * HOUR_MS);
+  });
+
   it("ignora horas fora do horizonte de procura", () => {
+    expect(findBestWindow(series([2, 2, 9, 9]), NOW, { horizonHours: 3 })).toBeNull();
     const values = [3, 3, 3, 9, 9, 9];
     // Com um horizonte de 3 horas, as horas boas ficam de fora.
     expect(findBestWindow(series(values), NOW, { horizonHours: 3 })).toBeNull();

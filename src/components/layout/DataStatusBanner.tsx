@@ -41,10 +41,10 @@ const PROVIDER_STATUS_LABEL: Record<ProviderStatus, string> = {
 };
 
 const PROVIDER_STATUS_TONE: Record<ProviderStatus, string> = {
-  ok: "text-emerald-700",
-  parcial: "text-amber-700",
-  erro: "text-rose-700",
-  desativado: "text-mist-500",
+  ok: "text-emerald-300",
+  parcial: "text-amber-300",
+  erro: "text-rose-300",
+  desativado: "text-white/50",
 };
 
 /** Linhas de onda decorativas, no canto direito do cartão. */
@@ -123,29 +123,29 @@ export function DataStatusBanner({
     >
       <WaveLines />
 
-      <div className="relative">
+      <div className="relative p-4 sm:p-5">
         {/* Linha de topo: título + pill de tempo real */}
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="flex min-w-0 items-start gap-3">
             <span
               className={cx(
-                "mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg",
+                "mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border",
                 hasIssues
-                  ? "bg-amber-100/80 text-amber-700"
-                  : "bg-tide-500/25 text-tide-200",
+                  ? "border-amber-300/40 bg-amber-300/15 text-amber-200"
+                  : "border-cyan-300/30 bg-cyan-300/15 text-cyan-100",
               )}
             >
               {hasIssues ? <IconInfo size={16} /> : <IconWave size={16} />}
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-mist-50">
+              <p className="text-sm font-semibold text-white">
                 {source.stale
                   ? "A mostrar os últimos dados obtidos com sucesso"
                   : hasIssues
                     ? "Previsão obtida com dados incompletos"
                     : "Previsão obtida a partir dos fornecedores"}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-mist-300">
+              <p className="mt-1 text-xs leading-relaxed text-white/75">
                 {source.stale
                   ? "O fornecedor não respondeu ao pedido mais recente. Estes valores podem já estar desatualizados."
                   : `Dados obtidos às ${formatPortugalTime(source.fetchedAtEpochMs)} (hora de Portugal).`}
@@ -155,7 +155,7 @@ export function DataStatusBanner({
               </p>
 
               {source.unavailable.length > 0 ? (
-                <p className="mt-2 max-w-3xl text-xs leading-relaxed text-amber-800">
+                <p className="mt-2 max-w-3xl text-xs leading-relaxed text-amber-200">
                   Sem dados para: {source.unavailable.join(", ")}. Estes fatores
                   são excluídos da pontuação e o seu peso é redistribuído pelos
                   restantes — não contam como condições más.
@@ -163,7 +163,7 @@ export function DataStatusBanner({
               ) : null}
 
               {source.notes.length > 0 ? (
-                <ul className="mt-1.5 max-w-3xl space-y-1 text-xs leading-relaxed text-mist-400">
+                <ul className="mt-1.5 max-w-3xl space-y-1 text-xs leading-relaxed text-white/60">
                   {source.notes.map((note) => (
                     <li key={note}>{note}</li>
                   ))}
@@ -174,7 +174,7 @@ export function DataStatusBanner({
 
           {!hasIssues ? (
             <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/45 bg-white/45 px-3 py-1.5 text-xs font-semibold text-mist-200">
-              <span aria-hidden="true" className="size-2 rounded-full bg-emerald-500" />
+              <span aria-hidden="true" className="live-dot size-2 rounded-full bg-emerald-500" />
               Dados em tempo real
               <IconChart size={14} className="text-tide-200" />
             </span>
@@ -182,18 +182,18 @@ export function DataStatusBanner({
         </div>
 
         {/* Linha inferior: fornecedores */}
-        <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 border-t border-white/25 pt-3 text-xs">
+        <dl className="mt-4 grid gap-x-8 gap-y-3 border-t border-white/25 pt-3 text-xs min-[480px]:grid-cols-2 lg:grid-cols-3">
           {source.providers.map((provider) => (
             <div key={provider.id} className="min-w-0">
-              <dt className="font-semibold text-mist-100">{provider.name}</dt>
-              <dd className={cx("mt-0.5", PROVIDER_STATUS_TONE[provider.status])}>
+              <dt className="font-semibold break-words text-white">{provider.name}</dt>
+              <dd className={cx("mt-0.5 break-words", PROVIDER_STATUS_TONE[provider.status])}>
                 {PROVIDER_STATUS_LABEL[provider.status]}
                 {provider.durationMs !== undefined
                   ? ` · ${Math.round(provider.durationMs)} ms`
                   : ""}
               </dd>
               {provider.missingVariables && provider.missingVariables.length > 0 ? (
-                <dd className="mt-0.5 max-w-[16rem] text-mist-500">
+                <dd className="mt-0.5 max-w-[16rem] break-words text-white/50">
                   Falta: {provider.missingVariables.join(", ")}
                 </dd>
               ) : null}
@@ -214,11 +214,11 @@ export function MethodologyNotice({ className }: { className?: string }) {
   return (
     <p
       className={cx(
-        "surface-raised px-4 py-3 text-xs leading-relaxed text-mist-400",
+        "surface-raised px-4 py-3 text-xs leading-relaxed text-white/65",
         className,
       )}
     >
-      <strong className="font-semibold text-mist-200">Metodologia provisória.</strong>{" "}
+      <strong className="font-semibold text-white">Metodologia provisória.</strong>{" "}
       A pontuação combina altura de onda, período, direção do swell, vento e
       maré com pesos que ainda não foram validados no terreno. Os pesos e os
       limites de cada spot são configuráveis e podem mudar.

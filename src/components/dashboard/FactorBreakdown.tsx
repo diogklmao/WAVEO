@@ -28,10 +28,10 @@ const IMPACT_LABEL: Record<FactorImpact, string> = {
 };
 
 const IMPACT_TONE: Record<FactorImpact, string> = {
-  positivo: "text-signal-good",
-  neutro: "text-mist-400",
-  negativo: "text-signal-bad",
-  indisponivel: "text-mist-500",
+  positivo: "text-emerald-300",
+  neutro: "text-white/55",
+  negativo: "text-rose-300",
+  indisponivel: "text-white/40",
 };
 
 export function FactorBreakdown({
@@ -57,10 +57,10 @@ export function FactorBreakdown({
         ))}
       </ul>
 
-      <div className="border-t border-abyss-500/40 pt-3 text-[0.6875rem] leading-relaxed text-mist-500">
+      <div className="border-t border-white/12 pt-3 text-[0.6875rem] leading-relaxed text-white/50">
         {redistributed ? (
           <p>
-            Os fatores sem dados foram <strong className="font-semibold text-mist-400">
+            Os fatores sem dados foram <strong className="font-semibold text-white/75">
               excluídos do cálculo
             </strong>{" "}
             e o peso respetivo foi redistribuído pelos restantes. Um fator em
@@ -102,10 +102,10 @@ function FactorRow({
     <li>
       <div className="flex items-baseline justify-between gap-3">
         <div className="flex min-w-0 items-baseline gap-2">
-          <span className="truncate text-sm font-semibold text-mist-100">
+          <span className="truncate text-sm font-semibold text-white">
             {factor.label}
           </span>
-          <span className="shrink-0 font-mono text-xs text-mist-400 tabular-nums">
+          <span className="shrink-0 font-mono text-xs text-white/60 tabular-nums">
             {factor.reading}
           </span>
         </div>
@@ -117,17 +117,14 @@ function FactorRow({
             <Icon size={12} />
             {IMPACT_LABEL[factor.impact]}
           </span>
-          <span
-            className="w-10 text-right font-mono text-sm font-bold tabular-nums"
-            style={{ color: colour }}
-          >
+          <span className="w-10 text-right font-mono text-sm font-bold text-white tabular-nums">
             {unavailable ? "—" : formatScore(factor.score)}
           </span>
         </div>
       </div>
 
       {/* Barra: largura = peso efetivo, cor = qualidade do fator */}
-      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-abyss-700/70">
+      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
         <div
           className={cx("h-full rounded-full", unavailable && "opacity-40")}
           style={{
@@ -139,9 +136,9 @@ function FactorRow({
         />
       </div>
 
-      <p className="mt-1.5 text-xs leading-relaxed text-mist-400">{factor.detail}</p>
+      <p className="mt-1.5 text-xs leading-relaxed text-white/70">{factor.detail}</p>
 
-      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.625rem] text-mist-500">
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.625rem] text-white/50">
         <span>
           peso base {Math.round(factor.weight)} %
           {weightShifted
@@ -152,19 +149,13 @@ function FactorRow({
 
       {factor.breakdown && factor.breakdown.length > 0 ? (
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
-          {factor.breakdown.map((part) => (
-            <li
-              key={part.label}
-              className="flex items-center gap-1.5 text-[0.6875rem] text-mist-400"
-            >
-              <span className="text-mist-500">{part.label}</span>
+          {factor.breakdown.map((part) => (                <li
+                  key={part.label}
+                  className="flex items-center gap-1.5 text-[0.6875rem] text-white/70"
+                >
+              <span className="text-white/50">{part.label}</span>
               <span className="font-mono tabular-nums">{part.reading}</span>
-              <span
-                className="font-mono font-semibold tabular-nums"
-                style={{
-                  color: part.score === null ? "#63879a" : scoreColor(part.score),
-                }}
-              >
+              <span className="font-mono font-semibold text-white tabular-nums">
                 {part.score === null ? "—" : formatScore(part.score)}
               </span>
             </li>
@@ -182,7 +173,7 @@ function FactorRow({
 export function ScoreHighlights({ score }: { score: SurfScore }) {
   if (score.band === "indisponivel") {
     return (
-      <p className="text-sm leading-relaxed text-mist-400">
+      <p className="text-sm leading-relaxed text-white/65">
         Não há dados suficientes para identificar o que está a favor ou contra.
       </p>
     );
@@ -190,21 +181,21 @@ export function ScoreHighlights({ score }: { score: SurfScore }) {
 
   return (
     <dl className="grid gap-3 sm:grid-cols-2">
-      <div className="rounded-[var(--radius-tile)] border border-signal-good/30 bg-signal-good/8 p-3">
-        <dt className="flex items-center gap-1.5 text-[0.625rem] font-semibold tracking-[0.1em] text-signal-good uppercase">
+      <div className="rounded-[var(--radius-tile)] border border-emerald-300/30 bg-emerald-300/10 p-3">
+        <dt className="flex items-center gap-1.5 text-[0.625rem] font-semibold tracking-[0.1em] text-emerald-300 uppercase">
           <IconArrowUp size={12} />
           A favor
         </dt>
-        <dd className="mt-1.5 text-sm leading-snug text-mist-100">
+        <dd className="mt-1.5 text-sm leading-snug text-white">
           {score.biggestStrength ?? "Nenhum fator se destaca positivamente."}
         </dd>
       </div>
-      <div className="rounded-[var(--radius-tile)] border border-signal-bad/30 bg-signal-bad/8 p-3">
-        <dt className="flex items-center gap-1.5 text-[0.625rem] font-semibold tracking-[0.1em] text-signal-bad uppercase">
+      <div className="rounded-[var(--radius-tile)] border border-rose-300/30 bg-rose-300/10 p-3">
+        <dt className="flex items-center gap-1.5 text-[0.625rem] font-semibold tracking-[0.1em] text-rose-300 uppercase">
           <IconArrowDown size={12} />
           Contra
         </dt>
-        <dd className="mt-1.5 text-sm leading-snug text-mist-100">
+        <dd className="mt-1.5 text-sm leading-snug text-white">
           {score.biggestLimiter ?? "Nenhum fator limita as condições."}
         </dd>
       </div>

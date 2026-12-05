@@ -327,24 +327,25 @@ export function scoreGradient(from: number, to: number): string {
 }
 
 /**
- * Classes Tailwind para um "selo" de pontuação. As cores são fixas por escalão
- * para garantir contraste suficiente sobre fundo escuro.
+ * Classes Tailwind para um "selo" de pontuação. Os selos vivem sempre sobre o
+ * vidro escuro, por isso usam tons claros: texto quase branco tingido com a
+ * cor do escalão, sobre véu translúcido da mesma cor.
  */
 export function scoreBadgeClasses(band: ScoreBand): string {
   switch (band) {
     case "excelente":
-      return "border-tide-400/50 bg-tide-500/15 text-tide-200";
+      return "border-cyan-300/45 bg-cyan-300/12 text-cyan-100";
     case "bom":
-      return "border-signal-good/50 bg-signal-good/15 text-signal-good";
+      return "border-emerald-300/45 bg-emerald-300/12 text-emerald-200";
     case "razoavel":
-      return "border-signal-fair/45 bg-signal-fair/12 text-signal-fair";
+      return "border-lime-300/45 bg-lime-300/12 text-lime-200";
     case "fraco":
-      return "border-signal-marginal/45 bg-signal-marginal/12 text-signal-marginal";
+      return "border-amber-300/45 bg-amber-300/12 text-amber-200";
     case "mau":
-      return "border-signal-bad/45 bg-signal-bad/12 text-signal-bad";
+      return "border-rose-300/45 bg-rose-300/12 text-rose-200";
     case "indisponivel":
     default:
-      return "border-mist-600/40 bg-mist-600/10 text-mist-400";
+      return "border-white/20 bg-white/8 text-white/55";
   }
 }
 

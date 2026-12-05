@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import { SpotDashboard } from "@/components/dashboard/SpotDashboard";
 import { getAllSpotSummaries, getSpotForecast } from "@/lib/forecast";
 import { DEFAULT_SPOT_SLUG, SPOTS, isKnownSpotSlug } from "@/lib/spots";
+import { getSessionProfile } from "@/lib/supabase/session";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,17 @@ export default async function HomePage({
   // 404: é simplesmente um valor que não conhecemos, e respondemos com o spot
   // predefinido. Já `/spots/[slug]` inexistente dá mesmo 404, porque aí o URL
   // afirma que aquele spot existe.
-  const slug = candidate && isKnownSpotSlug(candidate) ? candidate : DEFAULT_SPOT_SLUG;
+  //
+  // Sem `?spot=`, a praia predefinida do perfil é a preferência do utilizador
+  // com sessão; convidados (ou conta sem preferência) veem a praia padrão.
+  const session = await getSessionProfile();
+  const preferred = session.defaultSpotSlug;
+  const slug =
+    candidate && isKnownSpotSlug(candidate)
+      ? candidate
+      : preferred && isKnownSpotSlug(preferred)
+        ? preferred
+        : DEFAULT_SPOT_SLUG;
 
   const nowEpochMs = Date.now();
 

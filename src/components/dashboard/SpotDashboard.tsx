@@ -18,11 +18,13 @@
 import Link from "next/link";
 import { HourlyStrip } from "@/components/charts/HourlyStrip";
 import { PeriodChart, TideChart, WaveHeightChart, WindChart } from "@/components/charts/MarineCharts";
+import { BestWindowBanner } from "@/components/dashboard/BestWindowBanner";
 import { CurrentConditions } from "@/components/dashboard/CurrentConditions";
+import { MetricPills } from "@/components/dashboard/MetricPills";
 import { DailyForecast } from "@/components/dashboard/DailyForecast";
 import { FactorBreakdown, ScoreHighlights } from "@/components/dashboard/FactorBreakdown";
 import { TidePanel } from "@/components/dashboard/TidePanel";
-import { IconAlert, IconArrowRight, IconEye, IconMapPin, IconWave } from "@/components/icons";
+import { IconAlert, IconArrowRight, IconEye, IconMap, IconMapPin, IconWave } from "@/components/icons";
 import { DataStatusBanner, MethodologyNotice } from "@/components/layout/DataStatusBanner";
 import { SpotHero } from "@/components/dashboard/SpotHero";
 import { SpotTabs } from "@/components/layout/SpotTabs";
@@ -71,7 +73,12 @@ export function SpotDashboard({
 
   return (
     <div className="flex flex-col gap-8">
+      {source.mode === "demo" || source.stale ? <DataStatusBanner source={source} /> : null}
       <SpotTabs spots={spots} activeSlug={spot.slug} linkMode={linkMode} scores={scoresBySlug} />
+
+      <MetricPills score={score} current={current} />
+
+      <BestWindowBanner bestWindow={bestWindow} />
 
       <SpotHero
         eyebrow={`${spot.municipality} · ${spot.region}`}
@@ -97,15 +104,15 @@ export function SpotDashboard({
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_15rem]">
         <div className="flex min-w-0 flex-col gap-5">
-      <DataStatusBanner source={source} />
+      {source.mode !== "demo" && !source.stale ? <DataStatusBanner source={source} /> : null}
 
       {/* ---------------------------------------------------------------- */}
       {/* 1. Vale a pena ir agora?                                          */}
       {/* ---------------------------------------------------------------- */}
       <section aria-labelledby="agora" className="grid gap-5 xl:grid-cols-[24rem_minmax(0,1fr)]">
         <Surface accent className="flex flex-col items-center gap-5 p-6">
-          <h2 id="agora" className="flex items-center gap-2 self-start text-sm font-semibold text-mist-100">
-            <span className="grid size-8 place-items-center rounded-xl bg-tide-500/25 text-tide-100">
+          <h2 id="agora" className="flex items-center gap-2 self-start text-sm font-semibold text-white">
+            <span className="icon-tile size-8">
               <IconWave size={15} />
             </span>
             Pontuação de Surf
@@ -113,7 +120,7 @@ export function SpotDashboard({
 
           <ScoreDial score={score.value} band={score.band} size={200} thickness={14} />
 
-          <div className="w-full border-t border-abyss-500/40 pt-4">
+          <div className="w-full border-t border-white/12 pt-4">
             <ConfidenceMeter confidence={score.confidence} />
           </div>
         </Surface>
@@ -122,16 +129,16 @@ export function SpotDashboard({
 
         <Surface className="p-5 sm:p-6">
           <div className="mb-5">
-            <p className="flex items-center gap-2 text-sm font-semibold text-mist-100">
-              <span className="grid size-8 place-items-center rounded-xl bg-tide-500/25 text-tide-100">
+            <p className="flex items-center gap-2 text-sm font-semibold text-white">
+              <span className="icon-tile size-8">
                 <IconEye size={15} />
               </span>
-              Observado agora
+              Previsão para esta hora
             </p>
-            <h2 className="font-display mt-2 text-xl font-semibold tracking-tight text-mist-50">
+            <h2 className="font-display mt-2 text-xl font-semibold tracking-tight text-white sm:text-2xl">
               Condições atuais
             </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-mist-300">
+            <p className="mt-1.5 text-sm leading-relaxed text-white/70">
               Valores da hora em curso, na hora local de Portugal continental.
             </p>
           </div>
@@ -320,21 +327,21 @@ export function SpotDashboard({
 
         <div className="mt-6 grid gap-5 lg:grid-cols-2">
           <div>
-            <h3 className="text-[0.625rem] font-semibold tracking-[0.1em] text-mist-500 uppercase">
+            <h3 className="text-[0.625rem] font-semibold tracking-[0.1em] text-white/55 uppercase">
               Notas de interpretação
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-mist-300">{characteristics.notes}</p>
+            <p className="mt-2 text-sm leading-relaxed text-white/75">{characteristics.notes}</p>
           </div>
 
           <div>
-            <h3 className="text-[0.625rem] font-semibold tracking-[0.1em] text-mist-500 uppercase">
+            <h3 className="text-[0.625rem] font-semibold tracking-[0.1em] text-white/55 uppercase">
               Perigos a ter em conta
             </h3>
             {characteristics.hazards.length > 0 ? (
               <ul className="mt-2 flex flex-col gap-1.5">
                 {characteristics.hazards.map((hazard) => (
-                  <li key={hazard} className="flex items-start gap-2 text-sm text-mist-300">
-                    <span className="mt-0.5 shrink-0 text-signal-marginal">
+                  <li key={hazard} className="flex items-start gap-2 text-sm text-white/75">
+                    <span className="mt-0.5 shrink-0 text-amber-300">
                       <IconAlert size={14} />
                     </span>
                     {hazard}
@@ -342,12 +349,12 @@ export function SpotDashboard({
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-mist-400">Nenhum perigo específico assinalado.</p>
+              <p className="mt-2 text-sm text-white/60">Nenhum perigo específico assinalado.</p>
             )}
           </div>
         </div>
 
-        <p className="mt-6 border-t border-abyss-500/40 pt-4 text-xs leading-relaxed text-mist-500">
+        <p className="mt-6 border-t border-white/12 pt-4 text-xs leading-relaxed text-white/50">
           {spot.reference}
         </p>
       </Surface>
@@ -361,11 +368,10 @@ export function SpotDashboard({
             title="Onde está melhor agora"
             description="A mesma pontuação, calculada com as características próprias de cada praia. Uma ondulação que funciona numa pode não funcionar noutra."
             className="mb-5"
-            action={
-              <Link
-                href="/spots"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-tide-300 transition-colors hover:text-tide-100"
-              >
+            action={                <Link
+                  href="/spots"
+                  className="inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-tide-500 underline-offset-4 transition-colors hover:text-white hover:underline"
+                >
                 Ver todos
                 <IconArrowRight size={14} />
               </Link>
@@ -385,14 +391,17 @@ export function SpotDashboard({
                     }
                     className={cx(
                       "surface-raised flex items-center justify-between gap-3 p-3.5 transition-colors",
-                      "hover:border-tide-500/50",
+                      "hover:border-cyan-300/40",
                     )}
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold text-mist-100">
+                      <span
+                        className="block truncate text-sm font-semibold text-white"
+                        title={summary.spot.name}
+                      >
                         {summary.spot.name}
                       </span>
-                      <span className="mt-0.5 block truncate text-xs text-mist-500">
+                      <span className="mt-0.5 block truncate text-xs text-white/55">
                         {formatMeters(summary.current?.waveHeight)} ·{" "}
                         {relativeDayLabel(
                           summary.bestWindow?.startEpochMs ?? nowEpochMs,
@@ -411,12 +420,12 @@ export function SpotDashboard({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
           href="/mapa"
-          className="inline-flex items-center gap-2 rounded-xl border border-abyss-500/50 bg-abyss-800/50 px-4 py-2.5 text-sm font-medium text-mist-200 transition-colors hover:border-tide-500/50 hover:text-mist-50"
+          className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-medium text-white/85 backdrop-blur-md transition-colors hover:border-cyan-300/50 hover:text-white"
         >
-          <IconWave size={16} />
+          <IconMap size={16} />
           Ver no mapa
         </Link>
-        <p className="text-xs text-mist-500">
+        <p className="text-xs text-white/55">
           {source.mode === "demo"
             ? "A apresentar dados de demonstração."
             : `${formatScore(score.value)}/10 — ${scoreBandLabel(score.band)} · confiança ${Math.round(score.confidence * 100)} %`}
@@ -429,10 +438,10 @@ export function SpotDashboard({
 function Characteristic({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[0.625rem] font-semibold tracking-[0.1em] text-mist-500 uppercase">
+      <dt className="text-[0.625rem] font-semibold tracking-[0.1em] text-white/55 uppercase">
         {label}
       </dt>
-      <dd className="mt-1 text-sm text-mist-100">{value}</dd>
+      <dd className="mt-1 text-sm text-white/90">{value}</dd>
     </div>
   );
 }

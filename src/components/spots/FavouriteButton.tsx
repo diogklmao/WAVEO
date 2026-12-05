@@ -3,10 +3,11 @@
 /**
  * WAVEO — botão de favorito.
  *
- * Os favoritos vivem no `localStorage`, pelo que o servidor não sabe se um spot
- * é favorito. Para evitar o efeito desagradável de um coração que aparece
- * vazio e salta para cheio depois da hidratação, o botão começa num estado
- * neutro e assume o estado real assim que o hook o conhece.
+ * Os favoritos vivem no cliente (`localStorage` para convidados, conta para
+ * quem tem sessão), pelo que o servidor não sabe se um spot é favorito. Para
+ * evitar o efeito desagradável de um coração que aparece vazio e salta para
+ * cheio depois da hidratação, o botão começa num estado neutro e assume o
+ * estado real assim que o hook o conhece.
  */
 
 import { useFavourites } from "@/hooks/useFavourites";
@@ -39,16 +40,16 @@ export function FavouriteButton({
       aria-label={label}
       title={label}
       className={cx(
-        "inline-flex items-center gap-2 rounded-full border transition-colors",
-        variant === "icon" ? "size-9 justify-center" : "px-4 py-2.5 text-sm font-medium",
+        "inline-flex items-center gap-2 rounded-full border transition-all active:scale-95",
+        variant === "icon" ? "size-11 justify-center" : "min-h-11 px-4 py-2.5 text-sm font-medium",
         variant === "labelled"
           ? cx(
               "border-white/50 bg-white/55 text-mist-200 backdrop-blur-md hover:bg-white/70",
               active && "border-rose-300/60 bg-rose-50 text-rose-700 hover:bg-rose-100",
             )
           : active
-            ? "border-signal-bad/45 bg-signal-bad/12 text-signal-bad hover:bg-signal-bad/20"
-            : "border-abyss-500/50 bg-abyss-800/50 text-mist-400 hover:border-abyss-400/70 hover:text-mist-100",
+            ? "border-rose-300/50 bg-rose-300/15 text-rose-200 hover:bg-rose-300/25"
+            : "border-white/20 bg-white/10 text-white/60 backdrop-blur-md hover:border-white/35 hover:text-white",
         className,
       )}
     >

@@ -67,18 +67,18 @@ export function SectionHeader({
         {eyebrow ? (
           <p className="label-eyebrow mb-1.5 flex items-center gap-2">
             {icon ? (
-              <span className="grid size-7 place-items-center rounded-lg border border-abyss-500/50 bg-abyss-800/60 text-tide-300">
+              <span className="icon-tile size-7">
                 {icon}
               </span>
             ) : null}
             {eyebrow}
           </p>
         ) : null}
-        <h2 className="font-display text-lg font-semibold tracking-tight text-mist-50 sm:text-xl">
+        <h2 className="font-display text-lg font-semibold tracking-tight text-white sm:text-xl">
           {title}
         </h2>
         {description ? (
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-mist-400">
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-white/75">
             {description}
           </p>
         ) : null}
@@ -158,9 +158,9 @@ export function AvailabilityNote({
   className?: string;
 }) {
   const tones = {
-    neutral: "border-abyss-500/50 bg-abyss-800/50 text-mist-400",
-    warning: "border-signal-marginal/40 bg-signal-marginal/10 text-signal-marginal",
-    positive: "border-tide-500/40 bg-tide-600/10 text-tide-200",
+    neutral: "border-white/15 bg-white/8 text-white/70",
+    warning: "border-amber-300/40 bg-amber-300/10 text-amber-200",
+    positive: "border-emerald-300/40 bg-emerald-300/10 text-emerald-200",
   } as const;
 
   return (
@@ -190,7 +190,7 @@ export function UnavailableValue({
 }) {
   return (
     <span
-      className={cx("text-mist-500", className)}
+      className={cx("text-white/50", className)}
       title={label}
       aria-label={label}
     >

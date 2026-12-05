@@ -191,7 +191,6 @@ export function AreaChart({
   const xLabels = useMemo(() => labelIndices(epochs.length, width < 520 ? 4 : 7), [epochs.length, width]);
 
   const baselineY = yScale(baselineValue ?? domain[0]);
-  const nowIndex = indexNearestTo(epochs, nowEpochMs);
   const nowFraction = fractionForEpoch(nowEpochMs);
 
   const hasData = values.length > 0 && epochs.length > 0;
@@ -215,21 +214,20 @@ export function AreaChart({
           bolha flutuante, para não tapar a série que está a descrever. */}
       <div className="mb-2 flex min-h-[1.5rem] flex-wrap items-baseline gap-x-4 gap-y-1">
         {hoverEpoch !== null ? (
-          <>
-            <span className="font-mono text-xs font-semibold text-mist-100 tabular-nums">
+          <>              <span className="font-mono text-xs font-semibold text-white tabular-nums">
               {relativeDayLabel(hoverEpoch, nowEpochMs)} · {formatPortugalTime(hoverEpoch)}
             </span>
             {series.map((item) => {
               const point = item.points[hoverIndex ?? -1];
               const value = point?.value ?? null;
               return (
-                <span key={item.id} className="flex items-center gap-1.5 text-xs text-mist-300">
+                <span key={item.id} className="flex items-center gap-1.5 text-xs text-white/75">
                   <span
                     aria-hidden="true"
                     className="size-2 rounded-full"
                     style={{ backgroundColor: item.color }}
                   />
-                  <span className="text-mist-500">{item.label}</span>
+                  <span className="text-white/55">{item.label}</span>
                   <span className="font-mono font-semibold tabular-nums">
                     {value === null || !Number.isFinite(value)
                       ? "—"
@@ -242,8 +240,8 @@ export function AreaChart({
             })}
           </>
         ) : (
-          <span className="text-xs text-mist-500">
-            Passe o cursor sobre o gráfico para ler valores hora a hora.
+          <span className="text-xs text-white/55">
+            Passe o cursor ou toque no gráfico para ler valores hora a hora.
           </span>
         )}
       </div>
@@ -286,7 +284,7 @@ export function AreaChart({
                 y={PADDING.top}
                 width={Math.max(0, xForFraction(Math.min(1, nowFraction)) - PADDING.left)}
                 height={plotHeight}
-                fill="rgba(253, 247, 236, 0.5)"
+                fill="rgba(4, 10, 24, 0.35)"
               />
             ) : null}
 
@@ -310,7 +308,7 @@ export function AreaChart({
                           x={PADDING.left + plotWidth - 6}
                           y={yTop + 11}
                           textAnchor="end"
-                          className="fill-foam-300/80 text-[0.625rem] font-semibold tracking-wide"
+                          className="fill-emerald-200 text-[0.6875rem] font-semibold tracking-wide"
                         >
                           {band.label}
                         </text>
@@ -346,7 +344,7 @@ export function AreaChart({
                           x={(x1 + x2) / 2}
                           y={PADDING.top - 7}
                           textAnchor="middle"
-                          className="fill-tide-200 text-[0.625rem] font-semibold tracking-wide"
+                          className="fill-cyan-100 text-[0.6875rem] font-semibold tracking-wide"
                         >
                           {highlight.label}
                         </text>
@@ -362,7 +360,7 @@ export function AreaChart({
                 x={PADDING.left - 8}
                 y={PADDING.top - 10}
                 textAnchor="end"
-                className="fill-mist-500 text-[0.625rem] font-semibold tracking-wide"
+                className="fill-white/50 text-[0.6875rem] font-semibold tracking-wide"
               >
                 {yUnit}
               </text>
@@ -379,7 +377,7 @@ export function AreaChart({
                     y1={y}
                     x2={PADDING.left + plotWidth}
                     y2={y}
-                    stroke="rgba(78, 116, 136, 0.22)"
+                    stroke="rgba(255, 255, 255, 0.14)"
                     strokeWidth={1}
                   />
                   <text
@@ -387,7 +385,7 @@ export function AreaChart({
                     y={y}
                     textAnchor="end"
                     dominantBaseline="central"
-                    className="fill-mist-500 font-mono text-[0.625rem] tabular-nums"
+                    className="fill-white/65 font-mono text-[0.6875rem] tabular-nums"
                   >
                     {formatY(tick)}
                   </text>
@@ -407,14 +405,14 @@ export function AreaChart({
                     y1={PADDING.top}
                     x2={x}
                     y2={PADDING.top + plotHeight}
-                    stroke="rgba(78, 116, 136, 0.35)"
+                    stroke="rgba(255, 255, 255, 0.25)"
                     strokeWidth={1}
                     strokeDasharray="3 4"
                   />
                   <text
                     x={x + 5}
                     y={PADDING.top + 10}
-                    className="fill-mist-500 text-[0.625rem] font-semibold tracking-wide"
+                    className="fill-white/50 text-[0.6875rem] font-semibold tracking-wide"
                   >
                     {weekdayAbbrev(epoch)}
                   </text>
@@ -479,15 +477,15 @@ export function AreaChart({
                         cx={x}
                         cy={y}
                         r={3}
-                        fill={isHigh ? "#0e8fa8" : "#86a4b4"}
+                        fill={isHigh ? "#22d3ee" : "#94a3b8"}
                       />
                       <text
                         x={x}
                         y={y + direction * 11}
                         textAnchor="middle"
                         dominantBaseline={isHigh ? "hanging" : "auto"}
-                        className={`text-[0.625rem] font-semibold tabular-nums ${
-                          isHigh ? "fill-tide-200" : "fill-mist-400"
+                        className={`text-[0.6875rem] font-semibold tabular-nums ${
+                          isHigh ? "fill-cyan-100" : "fill-white/60"
                         }`}
                       >
                         {annotation.label}
@@ -514,7 +512,7 @@ export function AreaChart({
                       <path
                         d="M0 5 L0 -5 M-2.4 -2.2 L0 -5 L2.4 -2.2"
                         fill="none"
-                        stroke={marker.color ?? "rgba(217, 119, 6, 0.9)"}
+                        stroke={marker.color ?? "#f59e0b"}
                         strokeWidth={1.3}
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -532,14 +530,14 @@ export function AreaChart({
                   y1={PADDING.top - 4}
                   x2={xForFraction(nowFraction)}
                   y2={PADDING.top + plotHeight}
-                  stroke="rgba(16, 47, 66, 0.7)"
+                  stroke="rgba(255, 255, 255, 0.6)"
                   strokeWidth={1.5}
                 />
                 <text
                   x={xForFraction(nowFraction)}
                   y={PADDING.top - 8}
                   textAnchor="middle"
-                  className="fill-mist-100 text-[0.625rem] font-semibold tracking-wide"
+                  className="fill-white text-[0.6875rem] font-semibold tracking-wide"
                 >
                   agora
                 </text>
@@ -558,7 +556,7 @@ export function AreaChart({
                   x={x}
                   y={PADDING.top + plotHeight + 22}
                   textAnchor={anchor}
-                  className="fill-mist-500 font-mono text-[0.625rem] tabular-nums"
+                  className="fill-white/65 font-mono text-[0.6875rem] tabular-nums"
                 >
                   {formatPortugalTime(epoch)}
                 </text>
@@ -573,7 +571,7 @@ export function AreaChart({
                   y1={PADDING.top}
                   x2={xForIndex(hoverIndex)}
                   y2={PADDING.top + plotHeight}
-                  stroke="rgba(16, 47, 66, 0.4)"
+                  stroke="rgba(255, 255, 255, 0.35)"
                   strokeWidth={1}
                 />
                 {series.map((item) => {
@@ -596,7 +594,7 @@ export function AreaChart({
           </svg>
         ) : (
           <div
-            className="flex items-center justify-center rounded-xl border border-dashed border-abyss-500/60 bg-abyss-800/40 px-4 text-center text-sm text-mist-400"
+            className="flex items-center justify-center rounded-xl border border-dashed border-white/20 bg-white/5 px-4 text-center text-sm text-white/65"
             style={{ height }}
           >
             {emptyMessage}
@@ -607,7 +605,7 @@ export function AreaChart({
       {showLegend && series.length > 0 ? (
         <ul className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
           {series.map((item) => (
-            <li key={item.id} className="flex items-center gap-1.5 text-xs text-mist-400">
+            <li key={item.id} className="flex items-center gap-1.5 text-xs text-white/70">
               <span
                 aria-hidden="true"
                 className="h-0.5 w-4 rounded-full"
@@ -620,8 +618,8 @@ export function AreaChart({
             </li>
           ))}
           {bearingMarkers && bearingMarkers.length > 0 ? (
-            <li className="flex items-center gap-1.5 text-xs text-mist-500">
-              <span aria-hidden="true" className="text-signal-fair">
+            <li className="flex items-center gap-1.5 text-xs text-white/55">
+              <span aria-hidden="true" className="text-lime-300">
                 ↑
               </span>
               Direção do vento (aponta de onde sopra)

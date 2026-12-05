@@ -136,6 +136,11 @@ describe("formatação de datas e horas", () => {
     expect(relativeDayLabel(pt("2026-10-16T06:00"), now)).toBe("sex 16 outubro");
   });
 
+  it("reconhece amanhã junto às duas mudanças de hora", () => {
+    expect(relativeDayLabel(pt("2026-03-29T12:00"), pt("2026-03-28T23:30"))).toBe("Amanhã");
+    expect(relativeDayLabel(pt("2026-10-26T12:00"), pt("2026-10-25T00:30"))).toBe("Amanhã");
+  });
+
   it("o rótulo relativo usa o dia local de Portugal, não o dia UTC", () => {
     // 23:30 UTC de 13 de outubro ainda é 14 de outubro em Portugal (UTC+1).
     const now = pt("2026-10-13T12:00");

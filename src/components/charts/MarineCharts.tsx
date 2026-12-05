@@ -23,13 +23,13 @@ import type { HourlyForecast, Range, SurfWindow, TideExtreme } from "@/lib/types
  * isso merece a única cor quente do sistema.
  */
 export const CHART_COLORS = {
-  wave: "#0b7b92",
-  swell: "#0e7c63",
-  windWave: "#63879a",
-  period: "#6366f1",
-  wind: "#b45309",
-  gust: "#c2410c",
-  tide: "#0e8fa8",
+  wave: "#22d3ee",
+  swell: "#2dd4bf",
+  windWave: "#94a3b8",
+  period: "#a5b4fc",
+  wind: "#f59e0b",
+  gust: "#f87171",
+  tide: "#22d3ee",
 } as const;
 
 function toPoints(

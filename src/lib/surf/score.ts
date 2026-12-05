@@ -83,22 +83,34 @@ export interface ScoreInput {
   spot: SurfSpot;
   hour: HourlyForecast;
   tide: TideState;
+  /**
+   * Quando `false`, omite os textos explicativos (`detail`, `summary`,
+   * `breakdown`, extremos). Só a hora apresentada ao utilizador precisa de
+   * frases; construí-las para as 168 horas de cada spot custava mais tempo de
+   * CPU do que todo o resto da página junto.
+   */
+  explain?: boolean;
 }
 
 /** Calcula o Surf Score para uma hora concreta. */
-export function computeSurfScore({ spot, hour, tide }: ScoreInput): SurfScore {
+export function computeSurfScore({
+  spot,
+  hour,
+  tide,
+  explain = true,
+}: ScoreInput): SurfScore {
   const c = spot.characteristics;
   const weights = weightsForSpot(c);
 
   const factors: ScoreFactor[] = [
-    buildWaveHeightFactor(c, hour, weights.waveHeight),
-    buildSwellPeriodFactor(c, hour, weights.swellPeriod),
-    buildSwellDirectionFactor(c, hour, weights.swellDirection),
-    buildWindFactor(c, hour, weights.wind),
-    buildTideFactor(c, hour, tide, weights.tide),
+    buildWaveHeightFactor(c, hour, weights.waveHeight, explain),
+    buildSwellPeriodFactor(c, hour, weights.swellPeriod, explain),
+    buildSwellDirectionFactor(c, hour, weights.swellDirection, explain),
+    buildWindFactor(c, hour, weights.wind, explain),
+    buildTideFactor(c, hour, tide, weights.tide, explain),
   ];
 
-  return finaliseScore(factors, spot, hour, tide);
+  return finaliseScore(factors, spot, hour, tide, explain);
 }
 
 /** Versão conveniente para séries horárias. */
@@ -125,6 +137,7 @@ function buildWaveHeightFactor(
   c: SpotCharacteristics,
   hour: HourlyForecast,
   weight: number,
+  explain: boolean,
 ): ScoreFactor {
   const base = factorBase("waveHeight", "Altura de onda", weight);
 
@@ -134,8 +147,9 @@ function buildWaveHeightFactor(
       reading: "—",
       score: null,
       impact: "indisponivel",
-      detail:
-        "O fornecedor não devolveu altura de onda para este ponto e hora. Este fator foi excluído do cálculo.",
+      detail: explain
+        ? "O fornecedor não devolveu altura de onda para este ponto e hora. Este fator foi excluído do cálculo."
+        : "",
     };
   }
 
@@ -144,23 +158,25 @@ function buildWaveHeightFactor(
   const ideal = c.idealWaveHeight;
   const ridable = c.ridableWaveHeight;
 
-  let detail: string;
-  if (h < ridable.min) {
-    detail = `Abaixo da altura mínima que este spot costuma comportar (${formatMeters(ridable.min)}). Praticamente não há onda para surfar.`;
-  } else if (h < ideal.min) {
-    detail = `Acima do mínimo navegável mas abaixo da faixa preferida deste spot (${formatMeters(ideal.min)}–${formatMeters(ideal.max)}). Onda com pouca energia.`;
-  } else if (h <= ideal.max) {
-    detail = `Dentro da faixa de altura preferida deste spot (${formatMeters(ideal.min)}–${formatMeters(ideal.max)}).`;
-  } else if (h <= ridable.max) {
-    detail = `Acima da faixa preferida (${formatMeters(ideal.min)}–${formatMeters(ideal.max)}) mas ainda dentro do que este spot comporta (até ${formatMeters(ridable.max)}).`;
-  } else {
-    detail = `Acima da altura que este spot comporta em segurança (${formatMeters(ridable.max)}). Só faz sentido para surfistas muito experientes, e apenas se as restantes condições ajudarem.`;
-  }
+  let detail = "";
+  if (explain) {
+    if (h < ridable.min) {
+      detail = `Abaixo da altura mínima que este spot costuma comportar (${formatMeters(ridable.min)}). Praticamente não há onda para surfar.`;
+    } else if (h < ideal.min) {
+      detail = `Acima do mínimo navegável mas abaixo da faixa preferida deste spot (${formatMeters(ideal.min)}–${formatMeters(ideal.max)}). Onda com pouca energia.`;
+    } else if (h <= ideal.max) {
+      detail = `Dentro da faixa de altura preferida deste spot (${formatMeters(ideal.min)}–${formatMeters(ideal.max)}).`;
+    } else if (h <= ridable.max) {
+      detail = `Acima da faixa preferida (${formatMeters(ideal.min)}–${formatMeters(ideal.max)}) mas ainda dentro do que este spot comporta (até ${formatMeters(ridable.max)}).`;
+    } else {
+      detail = `Acima da altura que este spot comporta em segurança (${formatMeters(ridable.max)}). Só faz sentido para surfistas muito experientes, e apenas se as restantes condições ajudarem.`;
+    }
 
-  if (hour.windWaveHeight !== null && hour.swellHeight !== null) {
-    const windSeaShare = windSeaFraction(hour);
-    if (windSeaShare !== null && windSeaShare > 0.45) {
-      detail += ` Nota: ${formatPercent(windSeaShare * 100)} da altura total vem de onda de vento, o que torna o mar desordenado.`;
+    if (hour.windWaveHeight !== null && hour.swellHeight !== null) {
+      const windSeaShare = windSeaFraction(hour);
+      if (windSeaShare !== null && windSeaShare > 0.45) {
+        detail += ` Nota: ${formatPercent(windSeaShare * 100)} da altura total vem de onda de vento, o que torna o mar desordenado.`;
+      }
     }
   }
 
@@ -170,13 +186,15 @@ function buildWaveHeightFactor(
     score,
     impact: impactOf(score),
     detail,
-    breakdown: [
-      {
-        label: "Altura significativa total",
-        score,
-        reading: formatMeters(h),
-      },
-    ],
+    breakdown: explain
+      ? [
+          {
+            label: "Altura significativa total",
+            score,
+            reading: formatMeters(h),
+          },
+        ]
+      : undefined,
   };
 }
 
@@ -184,6 +202,7 @@ function buildSwellPeriodFactor(
   c: SpotCharacteristics,
   hour: HourlyForecast,
   weight: number,
+  explain: boolean,
 ): ScoreFactor {
   const base = factorBase("swellPeriod", "Período", weight);
 
@@ -199,25 +218,28 @@ function buildSwellPeriodFactor(
       reading: "—",
       score: null,
       impact: "indisponivel",
-      detail:
-        "O fornecedor não devolveu período de onda para este ponto e hora. Este fator foi excluído do cálculo.",
+      detail: explain
+        ? "O fornecedor não devolveu período de onda para este ponto e hora. Este fator foi excluído do cálculo."
+        : "",
     };
   }
 
   const score = piecewiseScore(period, periodCurve(c), { smooth: true });
   const ideal = c.idealPeriod;
 
-  let detail: string;
-  if (period < ideal.min - 2) {
-    detail = `Período curto (${formatSeconds(period)}, ${source}). A onda chega pouco organizada e com pouca energia.`;
-  } else if (period < ideal.min) {
-    detail = `Ligeiramente abaixo do período preferido deste spot (${formatSeconds(ideal.min)}–${formatSeconds(ideal.max)}), mas já com alguma organização.`;
-  } else if (period <= ideal.max) {
-    detail = `Período dentro da faixa preferida deste spot (${formatSeconds(ideal.min)}–${formatSeconds(ideal.max)}). Ondulação bem organizada.`;
-  } else if (period <= c.maxUsefulPeriod) {
-    detail = `Período acima da faixa preferida mas ainda dentro do útil para este spot (até ${formatSeconds(c.maxUsefulPeriod)}). Mais energia, requer mais cuidado.`;
-  } else {
-    detail = `Período muito longo para este spot (acima de ${formatSeconds(c.maxUsefulPeriod)}). A ondulação tende a fechar os bancos e a exigir bastante experiência.`;
+  let detail = "";
+  if (explain) {
+    if (period < ideal.min - 2) {
+      detail = `Período curto (${formatSeconds(period)}, ${source}). A onda chega pouco organizada e com pouca energia.`;
+    } else if (period < ideal.min) {
+      detail = `Ligeiramente abaixo do período preferido deste spot (${formatSeconds(ideal.min)}–${formatSeconds(ideal.max)}), mas já com alguma organização.`;
+    } else if (period <= ideal.max) {
+      detail = `Período dentro da faixa preferida deste spot (${formatSeconds(ideal.min)}–${formatSeconds(ideal.max)}). Ondulação bem organizada.`;
+    } else if (period <= c.maxUsefulPeriod) {
+      detail = `Período acima da faixa preferida mas ainda dentro do útil para este spot (até ${formatSeconds(c.maxUsefulPeriod)}). Mais energia, requer mais cuidado.`;
+    } else {
+      detail = `Período muito longo para este spot (acima de ${formatSeconds(c.maxUsefulPeriod)}). A ondulação tende a fechar os bancos e a exigir bastante experiência.`;
+    }
   }
 
   return {
@@ -233,6 +255,7 @@ function buildSwellDirectionFactor(
   c: SpotCharacteristics,
   hour: HourlyForecast,
   weight: number,
+  explain: boolean,
 ): ScoreFactor {
   const base = factorBase("swellDirection", "Direção da ondulação", weight);
 
@@ -245,8 +268,9 @@ function buildSwellDirectionFactor(
       reading: "—",
       score: null,
       impact: "indisponivel",
-      detail:
-        "O fornecedor não devolveu direção de ondulação para este ponto e hora. Este fator foi excluído do cálculo.",
+      detail: explain
+        ? "O fornecedor não devolveu direção de ondulação para este ponto e hora. Este fator foi excluído do cálculo."
+        : "",
     };
   }
 
@@ -256,21 +280,23 @@ function buildSwellDirectionFactor(
   const lowEdge = (window.center - window.halfWidth + 360) % 360;
   const highEdge = (window.center + window.halfWidth) % 360;
 
-  let detail: string;
-  if (distance <= window.halfWidth * 0.4) {
-    detail = `Ondulação a entrar praticamente no centro da janela ideal deste spot (${formatDirectionShort(window.center)}). É a direção que melhor forma a onda aqui.`;
-  } else if (distance <= window.halfWidth) {
-    detail = `Dentro da janela de swell deste spot (${formatDirectionShort(lowEdge)}–${formatDirectionShort(highEdge)}), embora não no centro.`;
-  } else if (distance <= window.halfWidth * 1.6) {
-    detail = `Na margem da janela de swell deste spot (${formatDirectionShort(lowEdge)}–${formatDirectionShort(highEdge)}). A onda chega com menos formação do que o habitual aqui.`;
-  } else {
-    detail = `Fora da janela de swell deste spot (${formatDirectionShort(lowEdge)}–${formatDirectionShort(highEdge)}). Com esta direção a ondulação tende a entrar desorganizada ou a contornar o spot.`;
-  }
+  let detail = "";
+  if (explain) {
+    if (distance <= window.halfWidth * 0.4) {
+      detail = `Ondulação a entrar praticamente no centro da janela ideal deste spot (${formatDirectionShort(window.center)}). É a direção que melhor forma a onda aqui.`;
+    } else if (distance <= window.halfWidth) {
+      detail = `Dentro da janela de swell deste spot (${formatDirectionShort(lowEdge)}–${formatDirectionShort(highEdge)}), embora não no centro.`;
+    } else if (distance <= window.halfWidth * 1.6) {
+      detail = `Na margem da janela de swell deste spot (${formatDirectionShort(lowEdge)}–${formatDirectionShort(highEdge)}). A onda chega com menos formação do que o habitual aqui.`;
+    } else {
+      detail = `Fora da janela de swell deste spot (${formatDirectionShort(lowEdge)}–${formatDirectionShort(highEdge)}). Com esta direção a ondulação tende a entrar desorganizada ou a contornar o spot.`;
+    }
 
-  if (hour.secondarySwellHeight !== null && hour.waveHeight !== null) {
-    const share = hour.secondarySwellHeight / Math.max(0.05, hour.waveHeight);
-    if (share > 0.4) {
-      detail += ` Há ainda um swell secundário relevante (${formatMeters(hour.secondarySwellHeight)}), o que costuma traduzir-se num mar cruzado.`;
+    if (hour.secondarySwellHeight !== null && hour.waveHeight !== null) {
+      const share = hour.secondarySwellHeight / Math.max(0.05, hour.waveHeight);
+      if (share > 0.4) {
+        detail += ` Há ainda um swell secundário relevante (${formatMeters(hour.secondarySwellHeight)}), o que costuma traduzir-se num mar cruzado.`;
+      }
     }
   }
 
@@ -287,6 +313,7 @@ function buildWindFactor(
   c: SpotCharacteristics,
   hour: HourlyForecast,
   weight: number,
+  explain: boolean,
 ): ScoreFactor {
   const base = factorBase("wind", "Vento", weight);
 
@@ -296,8 +323,9 @@ function buildWindFactor(
       reading: "—",
       score: null,
       impact: "indisponivel",
-      detail:
-        "O fornecedor não devolveu velocidade de vento para este ponto e hora. Este fator foi excluído do cálculo.",
+      detail: explain
+        ? "O fornecedor não devolveu velocidade de vento para este ponto e hora. Este fator foi excluído do cálculo."
+        : "",
     };
   }
 
@@ -351,43 +379,45 @@ function buildWindFactor(
 
   const detailParts: string[] = [];
 
-  if (!hasDirection) {
-    detailParts.push(
-      "A direção do vento não está disponível: foi assumida uma orientação lateral, nem favorável nem desfavorável.",
-    );
-  }
+  if (explain) {
+    if (!hasDirection) {
+      detailParts.push(
+        "A direção do vento não está disponível: foi assumida uma orientação lateral, nem favorável nem desfavorável.",
+      );
+    }
 
-  if (speed < tolerance * 0.3) {
-    detailParts.push(
-      `Vento fraco (${formatKmh(speed)}), abaixo de ${formatKmh(tolerance * 0.3)}. A superfície deve estar limpa ou quase.`,
-    );
-  } else if (relation === "terral") {
-    detailParts.push(
-      `Vento terral de ${formatDirectionShort(hour.windDirection)} a ${formatKmh(speed)}. O terral sopra de terra para o mar e alisa a face da onda — é o vento que queremos.`,
-    );
-  } else if (relation === "lateral") {
-    detailParts.push(
-      `Vento lateral de ${formatDirectionShort(hour.windDirection)} a ${formatKmh(speed)}. Não estraga a onda como o marítimo, mas cria alguma textura.`,
-    );
-  } else {
-    detailParts.push(
-      `Vento marítimo de ${formatDirectionShort(hour.windDirection)} a ${formatKmh(speed)}. Sopra do mar para terra e levanta a superfície, tornando a onda desordenada.`,
-    );
-  }
+    if (speed < tolerance * 0.3) {
+      detailParts.push(
+        `Vento fraco (${formatKmh(speed)}), abaixo de ${formatKmh(tolerance * 0.3)}. A superfície deve estar limpa ou quase.`,
+      );
+    } else if (relation === "terral") {
+      detailParts.push(
+        `Vento terral de ${formatDirectionShort(hour.windDirection)} a ${formatKmh(speed)}. O terral sopra de terra para o mar e alisa a face da onda — é o vento que queremos.`,
+      );
+    } else if (relation === "lateral") {
+      detailParts.push(
+        `Vento lateral de ${formatDirectionShort(hour.windDirection)} a ${formatKmh(speed)}. Não estraga a onda como o marítimo, mas cria alguma textura.`,
+      );
+    } else {
+      detailParts.push(
+        `Vento marítimo de ${formatDirectionShort(hour.windDirection)} a ${formatKmh(speed)}. Sopra do mar para terra e levanta a superfície, tornando a onda desordenada.`,
+      );
+    }
 
-  if (speed > tolerance) {
-    detailParts.push(
-      `Está acima da tolerância deste spot, que é de cerca de ${formatKmh(tolerance)} para vento de ${windRelationLabel(relation)}.`,
-    );
-  }
+    if (speed > tolerance) {
+      detailParts.push(
+        `Está acima da tolerância deste spot, que é de cerca de ${formatKmh(tolerance)} para vento de ${windRelationLabel(relation)}.`,
+      );
+    }
 
-  if (gustPenalty > 0.05 && hour.windGust !== null) {
-    detailParts.push(
-      `As rajadas de ${formatKmh(hour.windGust)} são bem mais fortes do que a média, o que torna as condições irregulares.`,
-    );
-  }
+    if (gustPenalty > 0.05 && hour.windGust !== null) {
+      detailParts.push(
+        `As rajadas de ${formatKmh(hour.windGust)} são bem mais fortes do que a média, o que torna as condições irregulares.`,
+      );
+    }
 
-  detailParts.push(`Terral ideal para este spot: vento de ${formatDirectionShort(offshore)}.`);
+    detailParts.push(`Terral ideal para este spot: vento de ${formatDirectionShort(offshore)}.`);
+  }
 
   const breakdown: { label: string; score: number | null; reading: string }[] = [
     { label: "Velocidade", score: speedScore, reading: formatKmh(speed) },
@@ -413,7 +443,7 @@ function buildWindFactor(
     score,
     impact: impactOf(score),
     detail: detailParts.join(" "),
-    breakdown,
+    breakdown: explain ? breakdown : undefined,
   };
 }
 
@@ -422,6 +452,7 @@ function buildTideFactor(
   _hour: HourlyForecast,
   tide: TideState,
   weight: number,
+  explain: boolean,
 ): ScoreFactor {
   const base = factorBase("tide", "Maré", weight);
   const preference = c.tide;
@@ -432,9 +463,10 @@ function buildTideFactor(
       reading: "—",
       score: null,
       impact: "indisponivel",
-      detail:
-        tide.reason ??
-        "Não há dados de maré disponíveis para este ponto. Este fator foi excluído do cálculo — a ausência de maré não é tratada como condição desfavorável.",
+      detail: explain
+        ? (tide.reason ??
+          "Não há dados de maré disponíveis para este ponto. Este fator foi excluído do cálculo — a ausência de maré não é tratada como condição desfavorável.")
+        : "",
     };
   }
 
@@ -460,22 +492,24 @@ function buildTideFactor(
   const bandLow = preference.level.min;
   const bandHigh = preference.level.max;
 
-  let detail: string;
-  if (excess === 0) {
-    detail = `A maré está dentro da faixa preferida deste spot (${formatPercent(bandLow * 100)}–${formatPercent(bandHigh * 100)} entre a maré baixa e a maré alta).`;
-  } else if (level < bandLow) {
-    detail = `A maré está abaixo da faixa preferida deste spot (${formatPercent(bandLow * 100)}–${formatPercent(bandHigh * 100)}). Com pouca água, a onda pode fechar ou quebrar demasiado perto do fundo.`;
-  } else {
-    detail = `A maré está acima da faixa preferida deste spot (${formatPercent(bandLow * 100)}–${formatPercent(bandHigh * 100)}). Com muita água, a onda perde definição.`;
-  }
+  let detail = "";
+  if (explain) {
+    if (excess === 0) {
+      detail = `A maré está dentro da faixa preferida deste spot (${formatPercent(bandLow * 100)}–${formatPercent(bandHigh * 100)} entre a maré baixa e a maré alta).`;
+    } else if (level < bandLow) {
+      detail = `A maré está abaixo da faixa preferida deste spot (${formatPercent(bandLow * 100)}–${formatPercent(bandHigh * 100)}). Com pouca água, a onda pode fechar ou quebrar demasiado perto do fundo.`;
+    } else {
+      detail = `A maré está acima da faixa preferida deste spot (${formatPercent(bandLow * 100)}–${formatPercent(bandHigh * 100)}). Com muita água, a onda perde definição.`;
+    }
 
-  if (stageApplies && tide.stage && tide.stage !== "estagnada") {
-    detail +=
-      preference.stages.includes(tide.stage)
-        ? ` A maré está ${tideStageLabel(tide.stage)}, que é o estágio que costuma funcionar melhor aqui.`
-        : ` A maré está ${tideStageLabel(tide.stage)}, enquanto este spot costuma funcionar melhor com maré ${preference.stages.map(tideStageLabel).join(" ou ")}.`;
-  } else if (preference.stages.length === 0) {
-    detail += " Este spot é pouco sensível ao estágio da maré.";
+    if (stageApplies && tide.stage && tide.stage !== "estagnada") {
+      detail +=
+        preference.stages.includes(tide.stage)
+          ? ` A maré está ${tideStageLabel(tide.stage)}, que é o estágio que costuma funcionar melhor aqui.`
+          : ` A maré está ${tideStageLabel(tide.stage)}, enquanto este spot costuma funcionar melhor com maré ${preference.stages.map(tideStageLabel).join(" ou ")}.`;
+    } else if (preference.stages.length === 0) {
+      detail += " Este spot é pouco sensível ao estágio da maré.";
+    }
   }
 
   return {
@@ -484,22 +518,24 @@ function buildTideFactor(
     score,
     impact: impactOf(score),
     detail,
-    breakdown: [
-      {
-        label: "Nível",
-        score: levelScore,
-        reading: formatPercent(level * 100),
-      },
-      ...(stageApplies
-        ? [
-            {
-              label: "Estágio",
-              score: stageScore,
-              reading: tideStageLabel(tide.stage),
-            },
-          ]
-        : []),
-    ],
+    breakdown: explain
+      ? [
+          {
+            label: "Nível",
+            score: levelScore,
+            reading: formatPercent(level * 100),
+          },
+          ...(stageApplies
+            ? [
+                {
+                  label: "Estágio",
+                  score: stageScore,
+                  reading: tideStageLabel(tide.stage),
+                },
+              ]
+            : []),
+        ]
+      : undefined,
   };
 }
 
@@ -512,6 +548,7 @@ function finaliseScore(
   spot: SurfSpot,
   hour: HourlyForecast,
   tide: TideState,
+  explain: boolean,
 ): SurfScore {
   const totalWeight = factors.reduce((sum, f) => sum + f.weight, 0);
   const availableWeight = factors.reduce(
@@ -574,18 +611,22 @@ function finaliseScore(
   const rounded = Math.round(capped * 10) / 10;
   const band = bandFor(rounded);
 
-  const { biggestLimiter, biggestStrength } = pickExtremes(withWeights);
-  const summary = buildSummary({
-    spot,
-    hour,
-    tide,
-    factors: withWeights,
-    band,
-    confidence,
-    biggestLimiter,
-    biggestStrength,
-    cappedBy,
-  });
+  const { biggestLimiter, biggestStrength } = explain
+    ? pickExtremes(withWeights)
+    : { biggestLimiter: null, biggestStrength: null };
+  const summary = explain
+    ? buildSummary({
+        spot,
+        hour,
+        tide,
+        factors: withWeights,
+        band,
+        confidence,
+        biggestLimiter,
+        biggestStrength,
+        cappedBy,
+      })
+    : "";
 
   return {
     value: rounded,

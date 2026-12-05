@@ -29,11 +29,11 @@ export function PageIntro({
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
           {eyebrow ? <p className="label-eyebrow mb-2">{eyebrow}</p> : null}
-          <h1 className="font-display text-2xl font-bold tracking-tight text-mist-50 sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(4,10,24,0.55)] sm:text-3xl">
             {title}
           </h1>
           {description ? (
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-mist-300 sm:text-base">
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-white/80 drop-shadow-[0_1px_8px_rgba(4,10,24,0.5)] sm:text-base">
               {description}
             </p>
           ) : null}

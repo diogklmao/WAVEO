@@ -9,13 +9,19 @@
  * porque a pesquisa navega com o router.
  */
 
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useSession } from "@/components/auth/session-provider";
 import { IconHeart, IconMap, IconSearch, IconUser } from "@/components/icons";
 
 export function SiteHeader() {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const { userId, email, displayName, avatarUrl } = useSession();
+  // Com sessão: fotografia do perfil (carregada ou vinda do Google) ou a
+  // inicial do nome. Sem sessão: ícone genérico a apontar para a entrada.
 
   function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -55,23 +61,40 @@ export function SiteHeader() {
         <a
           href="/mapa"
           aria-label="Mapa de spots"
-          className="grid size-10 place-items-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20"
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-white/25 bg-white/10 text-white transition-all hover:bg-white/20 active:scale-95"
         >
           <IconMap size={18} />
         </a>
         <a
           href="/favoritos"
           aria-label="Favoritos"
-          className="grid size-10 place-items-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20"
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-white/25 bg-white/10 text-white transition-all hover:bg-white/20 active:scale-95"
         >
           <IconHeart size={18} />
         </a>
-        <span
-          aria-hidden="true"
-          className="grid size-10 shrink-0 place-items-center rounded-full border border-white/25 bg-[#12203c] text-white"
+        <Link
+          href={userId ? "/conta" : "/entrar"}
+          aria-label={userId ? `Conta de ${email ?? "utilizador"}` : "Entrar ou criar conta"}
+          title={userId ? `Conta de ${email ?? "utilizador"}` : "Entrar ou criar conta"}
+          className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-full border border-white/25 bg-[#12203c] text-sm font-bold text-white transition-all hover:bg-white/20 active:scale-95"
         >
-          <IconUser size={18} />
-        </span>
+          {userId && avatarUrl ? (
+            <Image
+              src={avatarUrl}
+              alt=""
+              width={44}
+              height={44}
+              unoptimized
+              className="size-11 rounded-full object-cover"
+            />
+          ) : userId ? (
+            <span aria-hidden="true">
+              {(displayName ?? email ?? "?").slice(0, 1).toUpperCase()}
+            </span>
+          ) : (
+            <IconUser size={18} />
+          )}
+        </Link>
       </div>
     </header>
   );

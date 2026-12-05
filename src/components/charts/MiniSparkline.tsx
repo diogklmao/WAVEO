@@ -27,7 +27,7 @@ export function MiniSparkline({
   if (usable.length < 2) {
     return (
       <div
-        className="flex items-center justify-center rounded-md border border-dashed border-abyss-500/50 text-[0.625rem] text-mist-500"
+        className="flex items-center justify-center rounded-md border border-dashed border-white/20 text-[0.625rem] text-white/50"
         style={{ width, height }}
       >
         sem dados

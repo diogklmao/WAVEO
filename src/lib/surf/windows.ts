@@ -10,7 +10,7 @@
  * são arredondadas a essa grelha.
  */
 
-import { formatPortugalTimeShort, relativeDayLabel } from "../time";
+import { formatPortugalTimeShort, relativeDayLabel, toPortugalIso } from "../time";
 import type { HourlyForecast, SurfWindow, SurfSpot } from "../types";
 import { BEST_WINDOW_CONFIG } from "./config";
 import { bandFor } from "./score";
@@ -58,13 +58,14 @@ export function findBestWindow(
 
   // Ordena por qualidade média; empates até 0.3 pontos resolvem-se pelo troço
   // mais longo, porque uma janela mais longa dá mais flexibilidade a quem vai.
-  const ranked = [...runs].sort((a, b) => {
-    const qualityGap = b.averageScore - a.averageScore;
-    if (Math.abs(qualityGap) > 0.3) return qualityGap;
-    return b.entries.length - a.entries.length;
+  const topAverage = Math.max(...runs.map((run) => run.averageScore));
+  const contenders = runs.filter((run) => run.averageScore >= topAverage - 0.3);
+  const best = contenders.reduce((best, run) => {
+    if (run.entries.length !== best.entries.length) {
+      return run.entries.length > best.entries.length ? run : best;
+    }
+    return run.averageScore > best.averageScore ? run : best;
   });
-
-  const best = ranked[0]!;
   return toWindow(best, nowEpochMs);
 }
 
@@ -101,7 +102,7 @@ function collectRuns(
 ): Run[] {
   const limit = nowEpochMs + horizonHours * HOUR_MS;
   const inHorizon = scored.filter(
-    (entry) => entry.hour.epochMs >= nowEpochMs && entry.hour.epochMs <= limit,
+    (entry) => entry.hour.epochMs >= nowEpochMs && entry.hour.epochMs + HOUR_MS <= limit,
   );
 
   const runs: Run[] = [];
@@ -175,7 +176,7 @@ function trimRun(run: Run, maxHours: number): Run {
 function toWindow(run: Run, nowEpochMs: number): SurfWindow {
   const first = run.entries[0]!;
   const last = run.entries[run.entries.length - 1]!;
-  // A hora final é inclusiva: uma janela de 07h a 09h termina às 10h.
+  // Cada amostra representa a hora que começa nesse instante.
   const endEpochMs = last.hour.epochMs + HOUR_MS;
   const hours = Math.round((endEpochMs - first.hour.epochMs) / HOUR_MS);
   const averageScore = Math.round(run.averageScore * 10) / 10;
@@ -183,7 +184,7 @@ function toWindow(run: Run, nowEpochMs: number): SurfWindow {
   return {
     start: first.hour.time,
     startEpochMs: first.hour.epochMs,
-    end: last.hour.time,
+    end: toPortugalIso(endEpochMs),
     endEpochMs,
     hours,
     averageScore,

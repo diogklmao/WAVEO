@@ -232,7 +232,7 @@ export function CompassDial({
             y={polar(cx, cy, outer + 1, swellDirection).y}
             textAnchor="middle"
             dominantBaseline="central"
-            className="fill-tide-100 font-mono text-[0.625rem] font-semibold"
+            className="fill-cyan-200 font-mono text-[0.625rem] font-semibold"
           >
             {compassAbbreviation(swellDirection)}
           </text>
@@ -308,7 +308,7 @@ export function DirectionArrow({
   className?: string;
 }) {
   if (direction === null) {
-    return <span className={className ?? "text-mist-500"}>—</span>;
+    return <span className={className ?? "text-white/50"}>—</span>;
   }
   return (
     <svg

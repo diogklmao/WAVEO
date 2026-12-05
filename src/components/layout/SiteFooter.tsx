@@ -13,18 +13,18 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-16 border-t border-abyss-500/40 bg-abyss-950/60">
+    <footer className="mt-16 border-t border-white/12 bg-[rgba(6,14,30,0.6)] backdrop-blur-xl">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="flex size-8 items-center justify-center rounded-lg border border-tide-500/30 bg-tide-600/15 text-tide-300">
+            <span className="icon-tile size-8">
               <IconWave size={17} />
             </span>
-            <span className="font-display text-base font-bold tracking-[0.16em] text-mist-50">
+            <span className="font-display text-base font-bold tracking-[0.16em] text-white">
               WAVEO
             </span>
           </div>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-mist-400">
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-white/65">
             Previsão de surf para a costa portuguesa. Reúne altura e período de
             ondulação, vento e maré num único painel, e traduz esses dados numa
             pontuação que tem em conta as características de cada praia.
@@ -44,7 +44,7 @@ export function SiteFooter() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-mist-400 transition-colors hover:text-tide-200"
+                  className="text-white/70 transition-colors hover:text-white"
                 >
                   {item.label}
                 </Link>
@@ -55,13 +55,13 @@ export function SiteFooter() {
 
         <div>
           <h2 className="label-eyebrow">Dados e licenças</h2>
-          <ul className="mt-4 space-y-3 text-sm text-mist-400">
+          <ul className="mt-4 space-y-3 text-sm text-white/70">
             <li>
               <a
                 href="https://open-meteo.com/"
                 target="_blank"
                 rel="noreferrer noopener"
-                className="font-medium text-mist-200 underline decoration-mist-600 underline-offset-2 transition-colors hover:text-tide-200"
+                className="font-medium text-white underline decoration-white/40 underline-offset-2 transition-colors hover:text-cyan-100"
               >
                 Open-Meteo
               </a>
@@ -74,7 +74,7 @@ export function SiteFooter() {
                 href="https://carto.com/attributions"
                 target="_blank"
                 rel="noreferrer noopener"
-                className="font-medium text-mist-200 underline decoration-mist-600 underline-offset-2 transition-colors hover:text-tide-200"
+                className="font-medium text-white underline decoration-white/40 underline-offset-2 transition-colors hover:text-cyan-100"
               >
                 CARTO
               </a>
@@ -86,10 +86,10 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t border-abyss-500/30">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-6 text-xs leading-relaxed text-mist-500 sm:px-6 lg:px-8">
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-6 text-xs leading-relaxed text-white/55 sm:px-6 lg:px-8">
           <p>
-            <strong className="font-semibold text-mist-400">
+            <strong className="font-semibold text-white/75">
               A pontuação é provisória.
             </strong>{" "}
             Os pesos e limites do motor de pontuação, bem como as
@@ -102,7 +102,7 @@ export function SiteFooter() {
             autoridades marítimas. Verifique sempre as condições no local e
             respeite a sinalização da praia.
           </p>
-          <p className="text-mist-600">
+          <p className="text-white/40">
             © {year} WAVEO · Projeto de demonstração. Não é um serviço comercial
             de previsão.
           </p>

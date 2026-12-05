@@ -11,7 +11,7 @@
 
 import { DirectionArrow } from "@/components/ui/CompassDial";
 import { scoreColor, formatDecimal, formatInteger, scoreBandLabel } from "@/lib/format";
-import { formatPortugalTimeShort, portugalDayKey, relativeDayLabel, weekdayAbbrev } from "@/lib/time";
+import { formatPortugalTimeShort, portugalDayKey, relativeDayLabel } from "@/lib/time";
 import type { ScoredHour } from "@/lib/surf/evaluate";
 
 export function HourlyStrip({
@@ -29,7 +29,7 @@ export function HourlyStrip({
 
   if (entries.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-abyss-500/60 bg-abyss-800/40 px-4 py-6 text-center text-sm text-mist-400">
+      <p className="rounded-xl border border-dashed border-white/20 bg-white/5 px-4 py-6 text-center text-sm text-white/65">
         Não há horas de previsão futuras para apresentar.
       </p>
     );
@@ -61,23 +61,23 @@ export function HourlyStrip({
 
         return (
           <div key={entry.hour.epochMs} className="flex shrink-0 snap-start flex-col">
-            <div className="h-4 text-center text-[0.625rem] font-semibold tracking-wide text-tide-300 uppercase">
+            <div className="h-4 text-center text-[0.625rem] font-semibold tracking-wide text-cyan-200 uppercase">
               {startsNewDay ? relativeDayLabel(entry.hour.epochMs, nowEpochMs) : null}
             </div>
 
             <div
-              className={`flex w-[4.5rem] flex-col items-center gap-1.5 rounded-xl border px-1.5 py-2 transition-colors ${
+              className={`flex w-[4.75rem] flex-col items-center gap-1.5 rounded-xl border px-1.5 py-2 backdrop-blur-md transition-colors ${
                 isNow
-                  ? "border-tide-400/50 bg-tide-600/10"
-                  : "border-abyss-500/40 bg-abyss-800/40"
+                  ? "border-cyan-300/50 bg-cyan-300/12"
+                  : "border-white/12 bg-white/6"
               }`}
             >
               <div className="flex items-center gap-1">
-                <span className="font-mono text-[0.6875rem] font-semibold text-mist-200 tabular-nums">
+                <span className="font-mono text-[0.6875rem] font-semibold text-white/85 tabular-nums">
                   {formatPortugalTimeShort(entry.hour.epochMs)}
                 </span>
                 {isNow ? (
-                  <span className="rounded-full bg-tide-500/25 px-1 text-[0.5625rem] font-bold tracking-wide text-tide-200 uppercase">
+                  <span className="rounded-full bg-cyan-300/20 px-1 text-[0.5625rem] font-bold tracking-wide text-cyan-100 uppercase">
                     agora
                   </span>
                 ) : null}
@@ -97,16 +97,16 @@ export function HourlyStrip({
                 />
               </div>
 
-              <span className="font-mono text-xs font-semibold text-mist-100 tabular-nums">
+              <span className="font-mono text-sm font-semibold text-white tabular-nums">
                 {waveHeight === null ? "—" : `${formatDecimal(waveHeight)}`}
-                <span className="text-[0.625rem] font-normal text-mist-500"> m</span>
+                <span className="text-[0.625rem] font-normal text-white/55"> m</span>
               </span>
 
-              <div className="flex items-center gap-0.5 text-mist-300">
+              <div className="flex items-center gap-0.5 text-white/80">
                 <DirectionArrow
                   direction={entry.hour.windDirection}
                   size={13}
-                  className="text-signal-fair"
+                  className="text-lime-300"
                 />
                 <span className="font-mono text-[0.6875rem] tabular-nums">
                   {entry.hour.windSpeed === null ? "—" : formatInteger(entry.hour.windSpeed)}
@@ -114,8 +114,8 @@ export function HourlyStrip({
               </div>
 
               <span
-                className="mt-0.5 w-full rounded-md border py-0.5 text-center font-mono text-[0.6875rem] font-bold tabular-nums"
-                style={{ borderColor: `${colour}66`, color: colour }}
+                className="mt-0.5 w-full rounded-md border py-0.5 text-center font-mono text-xs font-bold text-white tabular-nums"
+                style={{ borderColor: `${colour}88`, backgroundColor: `${colour}26` }}
                 title={scoreBandLabel(entry.score.band)}
               >
                 {entry.score.band === "indisponivel" ? "—" : formatDecimal(entry.score.value)}

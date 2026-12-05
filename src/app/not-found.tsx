@@ -21,7 +21,7 @@ export default function NotFound() {
       />
 
       <section aria-labelledby="spots-disponiveis" className="flex flex-col gap-4">
-        <h2 id="spots-disponiveis" className="font-display text-lg font-semibold text-mist-50">
+        <h2 id="spots-disponiveis" className="font-display text-lg font-semibold text-white">
           Praias disponíveis
         </h2>
 
@@ -32,14 +32,17 @@ export default function NotFound() {
                 href={`/spots/${spot.slug}`}
                 className="surface surface-interactive flex items-center gap-3 p-4"
               >
-                <span className="text-tide-300">
+                <span className="text-cyan-200">
                   <IconWave size={18} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-mist-100">
+                  <span
+                    className="block truncate text-sm font-semibold text-white"
+                    title={spot.name}
+                  >
                     {spot.name}
                   </span>
-                  <span className="block truncate text-xs text-mist-500">{spot.region}</span>
+                  <span className="block truncate text-xs text-white/55">{spot.region}</span>
                 </span>
               </Link>
             </li>
@@ -50,13 +53,13 @@ export default function NotFound() {
       <div className="flex flex-wrap gap-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-xl border border-tide-400/50 bg-tide-600/15 px-4 py-2.5 text-sm font-semibold text-tide-100 transition-colors hover:bg-tide-600/25"
+          className="inline-flex items-center gap-2 rounded-xl border border-cyan-300/50 bg-cyan-300/15 px-4 py-2.5 text-sm font-semibold text-cyan-100 transition-colors hover:bg-cyan-300/25"
         >
           Voltar ao início
         </Link>
         <Link
           href="/mapa"
-          className="inline-flex items-center gap-2 rounded-xl border border-abyss-500/50 bg-abyss-800/50 px-4 py-2.5 text-sm font-medium text-mist-200 transition-colors hover:border-tide-500/50 hover:text-mist-50"
+          className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-medium text-white/85 transition-colors hover:border-cyan-300/50 hover:text-white"
         >
           Abrir o mapa
         </Link>

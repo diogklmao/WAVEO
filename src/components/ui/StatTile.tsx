@@ -40,32 +40,32 @@ export function StatTile({
   return (
     <div
       className={cx(
-        "rounded-[var(--radius-tile)] border border-white/18 p-3.5",
+        "rounded-[var(--radius-tile)] border border-white/18 p-3.5 transition-transform duration-150 active:scale-[0.98]",
         "bg-[linear-gradient(160deg,rgba(20,32,60,0.62),rgba(12,22,44,0.68))] backdrop-blur-md",
         className,
       )}
     >
-      <div className="flex items-center gap-1.5 text-[0.625rem] font-semibold tracking-[0.1em] text-white/65 uppercase">
+      <div className="flex items-center gap-1.5 text-[0.625rem] font-semibold tracking-[0.1em] text-white/75 uppercase">
         {icon ? <span className="shrink-0 text-tide-600">{icon}</span> : null}
         <span className="truncate">{label}</span>
       </div>
 
-      <div className="mt-2 flex items-baseline gap-1">
+      <div className="mt-2 flex items-baseline gap-1.5">
         <span
           className={cx(
-            "font-display text-xl leading-none font-semibold tabular-nums",
+            "font-display text-2xl leading-none font-semibold tabular-nums",
             unavailable ? "text-white/50" : toneClass,
           )}
         >
           {value}
         </span>
         {unit && !unavailable ? (
-          <span className="text-xs font-medium text-white/65">{unit}</span>
+          <span className="text-xs font-medium text-white/75">{unit}</span>
         ) : null}
       </div>
 
       {sub ? (
-        <div className="mt-1.5 text-[0.6875rem] leading-snug text-white/65">{sub}</div>
+        <div className="mt-1.5 text-[0.6875rem] leading-snug text-white/70">{sub}</div>
       ) : null}
     </div>
   );

@@ -3,25 +3,35 @@
 /**
  * WAVEO — hook de favoritos.
  *
- * Usa `useSyncExternalStore` para que todos os componentes que mostram o
- * estado de um favorito reajam ao mesmo tempo, e para que a sincronização
- * entre separadores do browser funcione sem código adicional.
+ * Dois ramos, mesma API:
+ *
+ *  - sem sessão → `localStorage` (comportamento original: `useSyncExternalStore`
+ *    para reação simultânea entre componentes e sincronização entre separadores);
+ *  - com sessão → tabela `favourites` no Supabase (estado local + Server
+ *    Actions, com atualização otimista e reposição em caso de erro).
  *
  * O snapshot do servidor é sempre uma lista vazia — o servidor não tem acesso
- * ao `localStorage`. É por isso que `ready` existe: até o componente montar no
- * cliente, não sabemos se um spot é favorito, e não devemos mostrar um coração
- * vazio que depois salta para cheio.
+ * nem ao `localStorage` nem à sessão do browser neste ponto. É por isso que
+ * `ready` existe: até o cliente saber de onde vêm os favoritos, mostra-se um
+ * estado neutro em vez de um coração que salta.
  */
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useSession } from "@/components/auth/session-provider";
 import {
   addFavourite,
   readFavourites,
   removeFavourite,
   toggleFavourite,
 } from "@/lib/favourites";
+import {
+  addServerFavourite,
+  getServerFavourites,
+  removeServerFavourite,
+} from "@/lib/supabase/favourites-server";
 
 const EMPTY: readonly string[] = Object.freeze([]);
+const SERVER_CHANGE_KEY = "waveo:account-favourites-changed";
 const listeners = new Set<() => void>();
 
 let cached: string[] | null = null;
@@ -68,6 +78,22 @@ function invalidate(): void {
   emit();
 }
 
+/**
+ * Refresca o ramo servidor a partir de qualquer ponto (ex.: após a migração
+ * dos favoritos de convidado). Sem sessão ativa, não faz nada.
+ */
+export function notifyFavouritesChanged(): void {
+  invalidate();
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("waveo:favourites-changed"));
+    try {
+      window.localStorage.setItem(SERVER_CHANGE_KEY, String(Math.random()));
+    } catch {
+      // Neste separador o evento acima já atualizou os favoritos.
+    }
+  }
+}
+
 export interface UseFavouritesResult {
   favourites: string[];
   isFavourite: (slug: string) => boolean;
@@ -83,27 +109,92 @@ export interface UseFavouritesResult {
 }
 
 export function useFavourites(): UseFavouritesResult {
-  const favourites = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const { userId } = useSession();
+  const serverMode = userId !== null;
+
+  const local = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const [serverFavs, setServerFavs] = useState<string[] | null>(null);
+
+  const refresh = useCallback(() => {
+    if (!userId) return;
+    getServerFavourites()
+      .then((list) => setServerFavs(list))
+      .catch(() => setServerFavs([]));
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId) {
+      setServerFavs(null);
+      return;
+    }
+    refresh();
+    const onChange = () => refresh();
+    window.addEventListener("waveo:favourites-changed", onChange);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === SERVER_CHANGE_KEY) refresh();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("waveo:favourites-changed", onChange);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [userId, refresh]);
+
+  const favourites = useMemo(
+    () => (serverMode ? (serverFavs ?? []) : local),
+    [serverMode, serverFavs, local],
+  );
+  const ready = serverMode ? serverFavs !== null : favourites !== EMPTY;
 
   const isFavourite = useCallback(
     (slug: string) => favourites.includes(slug),
     [favourites],
   );
 
-  const toggle = useCallback((slug: string) => {
-    toggleFavourite(slug);
-    invalidate();
-  }, []);
+  const toggle = useCallback(
+    (slug: string) => {
+      if (!userId) {
+        toggleFavourite(slug);
+        invalidate();
+        return;
+      }
+      const adding = !favourites.includes(slug);
+      setServerFavs((prev) =>
+        adding ? [...(prev ?? []), slug] : (prev ?? []).filter((s) => s !== slug),
+      );
+      (adding ? addServerFavourite(slug) : removeServerFavourite(slug))
+        .then(notifyFavouritesChanged)
+        .catch(() => refresh());
+    },
+    [userId, favourites, refresh],
+  );
 
-  const add = useCallback((slug: string) => {
-    addFavourite(slug);
-    invalidate();
-  }, []);
+  const add = useCallback(
+    (slug: string) => {
+      if (!userId) {
+        addFavourite(slug);
+        invalidate();
+        return;
+      }
+      if (favourites.includes(slug)) return;
+      setServerFavs((prev) => [...(prev ?? []), slug]);
+      addServerFavourite(slug).then(notifyFavouritesChanged).catch(() => refresh());
+    },
+    [userId, favourites, refresh],
+  );
 
-  const remove = useCallback((slug: string) => {
-    removeFavourite(slug);
-    invalidate();
-  }, []);
+  const remove = useCallback(
+    (slug: string) => {
+      if (!userId) {
+        removeFavourite(slug);
+        invalidate();
+        return;
+      }
+      setServerFavs((prev) => (prev ?? []).filter((s) => s !== slug));
+      removeServerFavourite(slug).then(notifyFavouritesChanged).catch(() => refresh());
+    },
+    [userId, refresh],
+  );
 
   return {
     favourites,
@@ -111,6 +202,6 @@ export function useFavourites(): UseFavouritesResult {
     toggle,
     add,
     remove,
-    ready: favourites !== EMPTY,
+    ready,
   };
 }

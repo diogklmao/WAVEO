@@ -32,32 +32,32 @@ export default function Error({
   return (
     <div className="flex flex-col gap-8">
       <div className="surface surface-accent flex flex-col items-start gap-4 p-6 sm:p-8">
-        <span className="flex size-11 items-center justify-center rounded-2xl border border-signal-bad/40 bg-signal-bad/10 text-signal-bad">
+        <span className="flex size-11 items-center justify-center rounded-2xl border border-rose-300/40 bg-rose-300/10 text-rose-200">
           <IconAlert size={22} />
         </span>
 
         <div>
           <p className="label-eyebrow">Falha ao preparar a página</p>
-          <h1 className="font-display mt-2 text-2xl font-bold text-mist-50">
+          <h1 className="font-display mt-2 text-2xl font-bold text-white">
             Não foi possível obter a previsão
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-mist-300">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75">
             A causa mais provável é que os fornecedores de dados não tenham
             respondido e não exista nenhuma previsão recente em cache para
             apresentar. Em qualquer dos casos, isto é uma falha de acesso aos
             dados — não significa que o mar esteja mau.
-          </p>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-mist-400">
+          </p>          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/65">
             Verifique a ligação à Internet e tente novamente dentro de alguns
-            minutos. Se o problema persistir, os dados de demonstração podem ser
-            ativados definindo <code className="font-mono text-xs text-tide-200">WAVEO_ENABLE_DEMO_DATA=true</code>{" "}
+            minutos.
+            Se o problema persistir, os dados de demonstração podem ser
+            ativados definindo <code className="font-mono text-xs text-cyan-100">WAVEO_ENABLE_DEMO_DATA=true</code>{" "}
             no ficheiro de ambiente — nesse caso, toda a aplicação fica
             marcada como demonstração.
           </p>
         </div>
 
         {error.digest ? (
-          <p className="font-mono text-[0.6875rem] text-mist-500">
+          <p className="font-mono text-[0.6875rem] text-white/50">
             Referência do erro: {error.digest}
           </p>
         ) : null}
@@ -66,13 +66,13 @@ export default function Error({
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center gap-2 rounded-xl border border-tide-400/50 bg-tide-600/15 px-4 py-2.5 text-sm font-semibold text-tide-100 transition-colors hover:bg-tide-600/25"
+            className="inline-flex items-center gap-2 rounded-xl border border-cyan-300/50 bg-cyan-300/15 px-4 py-2.5 text-sm font-semibold text-cyan-100 transition-colors hover:bg-cyan-300/25 active:scale-95"
           >
             Tentar novamente
           </button>
           <Link
             href="/sobre"
-            className="inline-flex items-center gap-2 rounded-xl border border-abyss-500/50 bg-abyss-800/50 px-4 py-2.5 text-sm font-medium text-mist-200 transition-colors hover:border-tide-500/50 hover:text-mist-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-medium text-white/85 transition-colors hover:border-cyan-300/50 hover:text-white"
           >
             Como funcionam os dados
           </Link>
@@ -80,10 +80,10 @@ export default function Error({
       </div>
 
       <section aria-labelledby="alternativas" className="flex flex-col gap-4">
-        <h2 id="alternativas" className="font-display text-lg font-semibold text-mist-50">
+        <h2 id="alternativas" className="font-display text-lg font-semibold text-white">
           Enquanto isso
         </h2>
-        <p className="max-w-3xl text-sm leading-relaxed text-mist-400">
+        <p className="max-w-3xl text-sm leading-relaxed text-white/65">
           As páginas de cada praia partilham a mesma fonte de dados, por isso é
           provável que também não respondam neste momento. Ainda assim, pode
           abrir qualquer uma delas para tentar de novo.
@@ -94,7 +94,7 @@ export default function Error({
             <li key={spot.id}>
               <Link
                 href={`/spots/${spot.slug}`}
-                className="inline-flex items-center gap-2 rounded-xl border border-abyss-500/50 bg-abyss-800/40 px-3 py-2 text-sm text-mist-200 transition-colors hover:border-tide-500/50 hover:text-mist-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-sm text-white/85 transition-colors hover:border-cyan-300/50 hover:text-white"
               >
                 <IconWave size={14} />
                 {spot.name}

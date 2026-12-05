@@ -29,14 +29,14 @@ export default async function MapaPage() {
       <PageIntro
         eyebrow="Explorar"
         title="Mapa das praias"
-        description="Cada marcador é uma praia e a cor indica a pontuação de surf neste momento. A escala é contínua, do vermelho ao ciano, para que a diferença entre uma praia razoável e uma praia excelente seja visível sem abrir cada uma."
+        description="Cada marcador é uma praia e a cor indica a pontuação de surf neste momento. A escala é contínua, do rosa ao azul-mar, para que a diferença entre uma praia razoável e uma praia excelente seja visível sem abrir cada uma."
       />
 
       <DataStatusBanner source={source} />
 
       <SpotMapPanel summaries={summaries} />
 
-      <p className="text-xs leading-relaxed text-mist-500">
+      <p className="text-xs leading-relaxed text-white/60 drop-shadow-[0_1px_6px_rgba(4,10,24,0.6)]">
         A cartografia de base é servida pela CARTO sobre dados do OpenStreetMap.
         Os marcadores são posicionados a partir das coordenadas de cada praia e
         não representam a extensão do line-up nem a localização exata do pico.

@@ -47,7 +47,7 @@ export function SpotTabs({
                 href={hrefFor(spot.slug)}
                 aria-current={active ? "page" : undefined}
                 className={cx(
-                  "flex w-56 items-center gap-3 rounded-2xl border p-2.5 transition-colors backdrop-blur-md",
+                  "flex w-56 items-center gap-3 rounded-2xl border p-2.5 backdrop-blur-md transition-all active:scale-[0.98]",
                   active
                     ? "border-white/60 bg-white/55 shadow-[0_6px_18px_rgba(10,20,40,0.35)]"
                     : "border-white/25 bg-white/22 hover:border-white/45 hover:bg-white/32",
@@ -64,6 +64,7 @@ export function SpotTabs({
                       "block truncate text-sm font-semibold whitespace-nowrap",
                       active ? "text-mist-50" : "text-white",
                     )}
+                    title={spot.name}
                   >
                     {spot.name}
                   </span>

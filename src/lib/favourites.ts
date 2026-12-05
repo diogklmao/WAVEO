@@ -1,17 +1,12 @@
 /**
  * WAVEO — favoritos.
  *
- * No MVP não há autenticação, pelo que os favoritos são guardados no
- * `localStorage` do browser. Isto significa duas coisas que a interface assume
- * explicitamente:
- *
- *  - os favoritos são locais a este dispositivo e a este browser;
- *  - não são sincronizados entre dispositivos nem recuperáveis se os dados do
- *    site forem apagados.
- *
- * Quando existir autenticação, basta substituir a implementação de leitura e
- * escrita deste módulo por chamadas ao servidor. O hook `useFavourites` e os
- * componentes que o consomem não precisam de mudar.
+ * Sem sessão, os favoritos são guardados no `localStorage` do browser.
+ * Com sessão, vivem na tabela `favourites` do Supabase (ver
+ * `src/lib/supabase/favourites-server.ts`) e este módulo serve apenas a
+ * migração inicial. Sem sessão, isto significa o que a interface assume
+ * explicitamente: favoritos locais a este dispositivo e browser, sem
+ * sincronização e irrecuperáveis se os dados do site forem apagados.
  *
  * Todas as operações de `localStorage` estão protegidas: em janelas privadas,
  * com armazenamento bloqueado ou em pré-visualizações, o acesso pode lançar.
@@ -25,9 +20,6 @@ const EMPTY: readonly string[] = Object.freeze([]);
 function storage(): Storage | null {
   try {
     if (typeof window === "undefined") return null;
-    const test = "__waveo_probe__";
-    window.localStorage.setItem(test, "1");
-    window.localStorage.removeItem(test);
     return window.localStorage;
   } catch {
     return null;
@@ -80,4 +72,13 @@ export function removeFavourite(slug: string): string[] {
 export function toggleFavourite(slug: string): string[] {
   const current = readFavourites();
   return current.includes(slug) ? removeFavourite(slug) : addFavourite(slug);
+}
+
+/**
+ * Limpa os favoritos locais. Usado APENAS após a migração para a conta ter
+ * sido confirmada pelo servidor — nunca antes, para não haver perda de dados.
+ */
+export function removeMigratedFavourites(migrated: readonly string[]): void {
+  const remaining = readFavourites().filter((slug) => !migrated.includes(slug));
+  writeFavourites(remaining);
 }

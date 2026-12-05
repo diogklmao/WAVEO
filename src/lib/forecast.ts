@@ -22,7 +22,7 @@
 import { configuredForecastDays, configuredTimeoutMs, configuredTtlMs, demoDataEnabled, TtlCache } from "./cache";
 import { SPOTS, getSpotBySlug } from "./spots";
 import { buildDailySummaries } from "./surf/daily";
-import { currentEntry, evaluateHours, type ScoredHour } from "./surf/evaluate";
+import { currentEntry, evaluateHours, explainHour, type ScoredHour } from "./surf/evaluate";
 import { findBestHour, findBestWindow } from "./surf/windows";
 import { buildTideSeries, tideStateAt, upcomingExtremes, type TideSeries } from "./surf/tides";
 import type {
@@ -54,6 +54,15 @@ import {
 interface SpotBundleEntry {
   spot: SurfSpot;
   hours: HourlyForecast[];
+  tideSeries: TideSeries;
+  /**
+   * Série já pontuada, sem os textos explicativos.
+   *
+   * A pontuação de uma hora depende apenas dos dados dessa hora e das
+   * características do spot, não do instante do pedido — pelo que pode viver
+   * aqui, na cache, em vez de ser recalculada em cada visita.
+   */
+  scored: ScoredHour[];
 }
 
 interface ForecastBundle {
@@ -66,7 +75,18 @@ interface ForecastBundle {
   fetchedAtIso: string;
 }
 
-const bundleCache = new TtlCache<ForecastBundle>(8);
+/**
+ * A cache sobrevive ao recarregamento a quente em desenvolvimento.
+ *
+ * Sem isto, cada alteração de código reavalia este módulo, esquece as séries
+ * já obtidas e volta a pedir os três fornecedores — o que tornava cada
+ * navegação lenta depois de uma edição. Em produção há uma instância por
+ * processo, exatamente como antes.
+ */
+const cacheHost = globalThis as typeof globalThis & {
+  __waveoBundleCache?: TtlCache<ForecastBundle>;
+};
+const bundleCache = (cacheHost.__waveoBundleCache ??= new TtlCache<ForecastBundle>(8));
 
 /* =============================================================================
    API pública
@@ -127,7 +147,7 @@ async function getForecastBundle(): Promise<ForecastBundle> {
 
   try {
     const fresh = await bundleCache.resolve(key, configuredTtlMs(), () =>
-      buildBundle(forecastDays),
+      buildBundle(forecastDays, key),
     );
     return fresh;
   } catch (error) {
@@ -148,7 +168,7 @@ async function getForecastBundle(): Promise<ForecastBundle> {
   }
 }
 
-async function buildBundle(forecastDays: number): Promise<ForecastBundle> {
+async function buildBundle(forecastDays: number, cacheKey: string): Promise<ForecastBundle> {
   const coordinates: Coordinates[] = SPOTS.map((spot) => ({
     lat: spot.lat,
     lon: spot.lon,
@@ -175,7 +195,8 @@ async function buildBundle(forecastDays: number): Promise<ForecastBundle> {
 
   // Nenhum fornecedor essencial respondeu: ou usamos demonstração, ou falhamos.
   if (!marineOk && !weatherOk) {
-    if (demoDataEnabled()) {
+    const previous = bundleCache.getStale(cacheKey);
+    if (demoDataEnabled() && (!previous || previous.value.mode === "demo")) {
       return buildDemoBundle(forecastDays, reports);
     }
     throw new Error(
@@ -183,24 +204,27 @@ async function buildBundle(forecastDays: number): Promise<ForecastBundle> {
     );
   }
 
-  const entries: SpotBundleEntry[] = SPOTS.map((spot, index) => ({
-    spot,
-    hours: mergeHours(
-      marine.series[index]?.hours ?? [],
-      weather.series[index]?.hours ?? [],
-      tide.series[index]?.hours ?? [],
+  const entries: SpotBundleEntry[] = SPOTS.map((spot, index) =>
+    buildSpotEntry(
+      spot,
+      mergeHours(
+        marine.series[index]?.hours ?? [],
+        weather.series[index]?.hours ?? [],
+        tide.series[index]?.hours ?? [],
+      ),
     ),
-  }));
+  );
 
   const unavailable = collectUnavailable(reports);
+  const tideOk = tide.series.some((s) => s.hours.some((h) => h.seaLevelHeight !== null));
   const mode: DataMode =
-    marineOk && weatherOk && unavailable.length === 0 ? "real" : "parcial";
+    marineOk && weatherOk && tideOk && unavailable.length === 0 ? "real" : "parcial";
 
   return {
     entries,
     reports,
     unavailable,
-    notes: buildNotes({ mode, marineOk, weatherOk, tideOk: tide.series.some((s) => s.hours.length > 0) }),
+    notes: buildNotes({ mode, marineOk, weatherOk, tideOk }),
     mode,
     fetchedAt: Date.now(),
     fetchedAtIso: new Date().toISOString(),
@@ -213,10 +237,9 @@ function buildDemoBundle(
 ): ForecastBundle {
   const now = Date.now();
   return {
-    entries: SPOTS.map((spot) => ({
-      spot,
-      hours: generateDemoHours(spot, { nowMs: now, forecastDays }),
-    })),
+    entries: SPOTS.map((spot) =>
+      buildSpotEntry(spot, generateDemoHours(spot, { nowMs: now, forecastDays })),
+    ),
     reports: [
       ...providerReports,
       {
@@ -273,14 +296,33 @@ function settled<T>(
    Montagem por spot
    ============================================================================= */
 
+/**
+ * Constrói a entrada de um spot no pacote de dados: maré derivada e série
+ * pontuada. É o trabalho caro, e é feito uma vez por pacote, não por pedido.
+ */
+function buildSpotEntry(
+  spot: SurfSpot,
+  hours: HourlyForecast[],
+): SpotBundleEntry {
+  const tideSeries = buildTideSeries(hours);
+  return {
+    spot,
+    hours,
+    tideSeries,
+    // Sem explicações: só a hora apresentada como "agora" as recebe.
+    scored: evaluateHours(spot, hours, tideSeries),
+  };
+}
+
 function assembleSpotForecast(
   entry: SpotBundleEntry,
   bundle: ForecastBundle,
   nowMs: number,
 ): SpotForecast {
-  const { spot, hours } = entry;
-  const tideSeries = buildTideSeries(hours);
-  const scored = evaluateHours(spot, hours, tideSeries);
+  const { spot, hours, tideSeries } = entry;
+  // A hora apresentada como "agora" recebe a explicação completa; as restantes
+  // mantêm a versão leve que já vem da cache.
+  const scored = withExplainedCurrent(spot, scoredSeries(entry), nowMs);
   const current = currentEntry(scored, nowMs);
 
   const bestWindow = findBestWindow(scored, nowMs);
@@ -306,20 +348,58 @@ function assembleSpotSummary(
   bundle: ForecastBundle,
   nowMs: number,
 ): SpotSummary {
-  const { spot, hours } = entry;
-  const tideSeries = buildTideSeries(hours);
-  const scored = evaluateHours(spot, hours, tideSeries);
+  const { spot, tideSeries } = entry;
+  const scored = scoredSeries(entry);
   const current = currentEntry(scored, nowMs);
 
   return {
     spot,
     current: current?.hour ?? null,
-    score: current?.score ?? unavailableScore(),
+    score: current
+      ? explainHour(spot, current.hour, current.tide)
+      : unavailableScore(),
     tide: current?.tide ?? tideStateAt(tideSeries, nowMs),
     bestWindow: findBestWindow(scored, nowMs),
     daily: buildDailySummaries(spot, scored, nowMs),
     source: buildSourceInfo(bundle, entry),
   };
+}
+
+/**
+ * Série pontuada de um spot.
+ *
+ * Em produção vem pronta da cache do pacote. Em desenvolvimento é recalculada
+ * a cada pedido: a cache sobrevive ao HMR e, durante o ajuste do motor, isso
+ * faria a interface mostrar números que já não correspondem ao código.
+ */
+function scoredSeries(entry: SpotBundleEntry): ScoredHour[] {
+  if (process.env.NODE_ENV === "production") return entry.scored;
+  return evaluateHours(entry.spot, entry.hours, entry.tideSeries);
+}
+
+/**
+ * Devolve a série com a hora atual pontuada em detalhe.
+ *
+ * A avaliação das séries é feita sem construir frases (`explain: false`),
+ * porque só uma hora é mostrada fator a fator. Substituir apenas essa entrada
+ * mantém a coerência de `scored` para quem lê a hora atual a partir dele.
+ */
+function withExplainedCurrent(
+  spot: SurfSpot,
+  scored: ScoredHour[],
+  nowMs: number,
+): ScoredHour[] {
+  const current = currentEntry(scored, nowMs);
+  if (!current) return scored;
+
+  const explained: ScoredHour = {
+    ...current,
+    score: explainHour(spot, current.hour, current.tide),
+  };
+
+  return scored.map((entry) =>
+    entry.hour.epochMs === current.hour.epochMs ? explained : entry,
+  );
 }
 
 /** Pontuação vazia, usada quando não há sequer uma hora para avaliar. */

@@ -199,7 +199,8 @@ export function formatLongDate(epochMs: number): string {
 export function relativeDayLabel(targetEpochMs: number, nowEpochMs: number): string {
   const target = toPortugalDate(targetEpochMs);
   const today = toPortugalDate(nowEpochMs);
-  const tomorrow = toPortugalDate(nowEpochMs + 86_400_000);
+  const { year, month, day } = epochToPortugalParts(nowEpochMs);
+  const tomorrow = new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
   if (target === today) return "Hoje";
   if (target === tomorrow) return "Amanhã";
   return `${weekdayAbbrev(targetEpochMs)} ${formatDayMonth(targetEpochMs)}`;
