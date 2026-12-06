@@ -74,7 +74,7 @@ export function SectionHeader({
             {eyebrow}
           </p>
         ) : null}
-        <h2 className="font-display text-lg font-semibold tracking-tight text-white sm:text-xl">
+        <h2 className="section-headline">
           {title}
         </h2>
         {description ? (

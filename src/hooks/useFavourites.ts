@@ -16,7 +16,7 @@
  * estado neutro em vez de um coração que salta.
  */
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSession } from "@/components/auth/session-provider";
 import {
   addFavourite,
@@ -108,6 +108,19 @@ export interface UseFavouritesResult {
   ready: boolean;
 }
 
+// Só no browser e apenas enquanto a Server Action está em curso. O mesmo
+// evento é entregue a todos os botões, incluindo nos outros separadores.
+let pendingRead: { userId: string; event?: Event; result: Promise<string[]> } | null = null;
+
+function readAccountFavourites(userId: string, event?: Event) {
+  if (pendingRead?.userId === userId && pendingRead.event === event) return pendingRead.result;
+  const result = getServerFavourites().finally(() => {
+    if (pendingRead?.result === result) pendingRead = null;
+  });
+  pendingRead = { userId, event, result };
+  return result;
+}
+
 export function useFavourites(): UseFavouritesResult {
   const { userId } = useSession();
   const serverMode = userId !== null;
@@ -115,11 +128,14 @@ export function useFavourites(): UseFavouritesResult {
   const local = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [serverFavs, setServerFavs] = useState<string[] | null>(null);
 
-  const refresh = useCallback(() => {
+  const latestRead = useRef<Promise<string[]> | null>(null);
+  const refresh = useCallback((event?: Event) => {
     if (!userId) return;
-    getServerFavourites()
-      .then((list) => setServerFavs(list))
-      .catch(() => setServerFavs([]));
+    const request = readAccountFavourites(userId, event);
+    latestRead.current = request;
+    request
+      .catch(() => [])
+      .then((list) => { if (request === latestRead.current) setServerFavs(list); });
   }, [userId]);
 
   useEffect(() => {
@@ -128,13 +144,14 @@ export function useFavourites(): UseFavouritesResult {
       return;
     }
     refresh();
-    const onChange = () => refresh();
+    const onChange = (event: Event) => refresh(event);
     window.addEventListener("waveo:favourites-changed", onChange);
     const onStorage = (event: StorageEvent) => {
-      if (event.key === SERVER_CHANGE_KEY) refresh();
+      if (event.key === SERVER_CHANGE_KEY) refresh(event);
     };
     window.addEventListener("storage", onStorage);
     return () => {
+      latestRead.current = null;
       window.removeEventListener("waveo:favourites-changed", onChange);
       window.removeEventListener("storage", onStorage);
     };

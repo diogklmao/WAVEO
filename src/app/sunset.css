@@ -1,0 +1,179 @@
+@font-face {
+  font-family: Barlow; font-style: normal; font-weight: 400;
+  font-display: swap; src: url("/fonts/barlow-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: Barlow; font-style: normal; font-weight: 600;
+  font-display: swap; src: url("/fonts/barlow-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed"; font-style: italic; font-weight: 800;
+  font-display: swap; src: url("/fonts/barlowcondensed-800.woff2") format("woff2");
+}
+:root {
+  --sun: #ffd15c;
+  --sand: #fff1d6;
+  --ink: #211c3b;
+  --foam: #84d8df;
+  --coral: #ff836d;
+  --ocean-night: #151d36;
+  --panel: #222841;
+  --raised: #303650;
+  --line: #56556b;
+  --sunset: linear-gradient(180deg,#412a5e 0%,#8c4470 44%,#d96e63 76%,#f2955c 90%,#ffd9a0 100%);
+  --sky-wash: radial-gradient(ellipse at 90% 0%,#84476377,transparent 58%),
+    linear-gradient(165deg,#3b2b51 0%,#302843 25%,var(--ocean-night) 76%);
+  --glass-solid: #30293f;
+  --glass-tint: rgb(39 31 54 / .82);
+  --glass-rim: rgb(255 227 197 / .3);
+  --glass-blur: 12px;
+  --glass-shadow: inset 0 1px 0 rgb(255 232 197 / .21), inset 0 -1px 0 rgb(154 181 222 / .17),
+    0 2px 4px rgb(16 14 35 / .16), 0 7px 20px -9px rgb(13 17 42 / .52);
+  --ease-out: cubic-bezier(.2,.72,.24,1);
+  --motion-press: 120ms;
+  --motion-state: 180ms;
+  --gutter: clamp(1rem, 3.9vw, 3.5rem);
+}
+@layer components {
+  .glass {
+    position: relative; isolation: isolate;
+    border: 1px solid var(--glass-rim); background: var(--glass-solid);
+    color: var(--sand); box-shadow: var(--glass-shadow);
+  }
+  /* A tinta mantém o centro uniforme. A máscara limita o reflexo ao perímetro. */
+  .glass::before {
+    content: ""; position: absolute; pointer-events: none; inset: 0;
+    border-radius: inherit; padding: 1px;
+    background: linear-gradient(130deg,#ffe4a8ba,transparent 23%,transparent 60%,#91afdd7a 86%,transparent);
+    mask: linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  .glass-control { --glass-blur: 7px; --glass-tint: rgb(41 34 52 / .82); }
+  .glass-panel { --glass-tint: rgb(34 29 53 / .88); }
+  @supports (backdrop-filter: blur(1px)) and (mask-composite: exclude) {
+    .glass {
+      background: linear-gradient(123deg,rgb(255 184 129 / .09),transparent 40%,rgb(108 168 208 / .06)),var(--glass-tint);
+      backdrop-filter: blur(var(--glass-blur)) saturate(1.13);
+    }
+  }
+  @supports not (mask-composite: exclude) { .glass::before { display: none; } }
+  @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (update: slow), (prefers-contrast: more) {
+    .glass { background: var(--glass-solid); backdrop-filter: none; }
+    .glass::before { display: none; }
+  }
+  @media (prefers-color-scheme: light) {
+    .glass { --glass-solid: #342b43; --glass-rim: rgb(255 225 193 / .42); }
+  }
+}
+
+.brand-link { display:inline-flex; align-items:center; min-height:44px; align-self:center; width:fit-content; }
+.wordmark {
+  display:inline-flex; align-items:center; gap:.42rem;
+  font:italic 800 clamp(2.4rem,4vw,3.8rem)/.95 var(--font-display);
+  color:var(--sun); letter-spacing:-.043em;
+}
+.wordmark svg { width:.95em; height:auto; flex:none; }
+.site-header {
+  position:relative; z-index:40; border-bottom:1px solid #e8abbd55;
+  background-color:#35203e;
+  --mast-photo:url("/img/ericeira-header.webp");
+  background-image:linear-gradient(95deg,#291a3bef 3%,#482344bb 43%,#87365994 76%,#e27f5d6b),
+    linear-gradient(0deg,#29213dbf,transparent 70%),var(--mast-photo);
+  background-size:cover; background-position:center,center,center 44%;
+}
+.masthead {
+  max-width:1440px; min-height:6.25rem; margin:auto; padding:.8rem var(--gutter);
+  display:flex; align-items:center; gap:clamp(.65rem,1.55vw,1.6rem);
+}
+.site-navigation {
+  border-radius:3rem; padding:4px;
+  --glass-blur:8px; --glass-shadow:inset 0 1px 0 #fce1c927,0 2px 6px #19112430;
+  --glass-rim:#ffe5d052; --glass-tint:rgb(49 31 62 / .8);
+}
+.nav-links {
+  position:relative; display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
+}
+.nav-links[data-active=true]::before {
+  content:""; position:absolute; inset:0 auto 0 0; width:calc(100% / 6); border-radius:3rem;
+  background:linear-gradient(155deg,#ffe8b0 0%,#ffcf74 45%,#ffba80 69%,#f49bb0);
+  border:1px solid #ffebc4;
+  box-shadow:inset 0 1px 1px #fff5dc85,0 2px 4px #21132845;
+  transform:translateX(calc(var(--active-tab) * 100%));
+  transition:transform 215ms var(--ease-out); pointer-events:none;
+}
+.nav-link {
+  position:relative; display:grid; place-items:center; min-height:44px;
+  padding-inline:clamp(.45rem,1.1vw,1.25rem); border-radius:3rem;
+  color:#fff1e8; font-size:1rem; font-weight:600;
+  transition:color 140ms,background-color 140ms;
+}
+.nav-link[aria-current] { color:#311d33; }
+.mast-search { position:relative; min-width:0; width:clamp(8rem,14vw,14rem); margin-left:auto; }
+.mast-search input, .masthead > a:last-child { background-color:#30223bbd; }
+.mast-search input { font-size:1rem; min-height:44px; }
+.mast-search input:focus-visible { background:var(--ink); }
+.station-selector ul {
+  display:flex; gap:.55rem; overflow-x:auto; padding:4px 3px 7px;
+  scrollbar-width:thin; scrollbar-color:#866885 transparent;
+}
+.station-selector li { flex:none; }
+.station-selector a {
+  position:relative; display:flex; align-items:center; justify-content:center;
+  gap:.65rem; min-height:44px; padding:.5rem clamp(.8rem,1.4vw,1.4rem);
+  border:1px solid #bba2c54d; border-radius:2rem;
+  background:#72506928; color:#f9e9eb; font-weight:600; white-space:nowrap;
+  transition:border-color var(--motion-state),background-color var(--motion-state);
+}
+.station-score { color:#e4ceda; font-weight:400; font-variant-numeric:tabular-nums; }
+.station-selector a::after {
+  content:""; position:absolute; bottom:2px; left:50%; width:2.1rem; height:2px; border-radius:2px;
+  background:var(--sun); transform:translateX(-50%) scaleX(0); transition:transform 180ms var(--ease-out);
+}
+.station-selector a[aria-current] {
+  border-color:#bd926f; background:#4e3649;
+  color:#ffda80; box-shadow:inset 0 1px 0 #f7c79139;
+}
+.station-selector a[aria-current]::after { transform:translateX(-50%) scaleX(1); }
+.page-headline, .section-headline { margin:0; color:var(--sand); font:italic 800 clamp(2.6rem,5.7vw,5.75rem)/.98 var(--font-display); letter-spacing:-.025em; text-wrap:balance; }
+.section-headline { font-size:clamp(1.7rem,2.8vw,2.65rem); }
+.site-footer { margin-top:clamp(3rem,6vw,7rem); border-top:1px solid var(--line); background:linear-gradient(180deg,#27253f,#18213b 56%); }
+.site-footer .wordmark { font-size:3.3rem; }
+.site-footer .label-eyebrow { color:var(--sun); }
+html { scroll-padding-block:1.2rem; }
+@media (hover:hover) {
+  .nav-link:not([aria-current]):hover { background:#fff1d619; }
+  .station-selector a:hover { border-color:#e2af9e; background-color:#68425b; }
+}
+@media (min-width:1024px) {
+  .site-navigation { flex:1; max-width:49rem; }
+  .station-selector li { flex:1 0 auto; }
+}
+@media (max-width:1023px) {
+  .site-header { --mast-photo:url("/img/ericeira-header-mobile.webp"); }
+  .masthead { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:.45rem .7rem; }
+  .site-navigation { grid-row:2; grid-column:1/-1; width:min(100%,36rem); justify-self:center; }
+  .mast-search { width:min(100%,14rem); }
+  .nav-link { padding-inline:0; font-size:clamp(.76rem,3.3vw,1rem); }
+}
+@media (max-width:420px) {
+  .masthead { padding:.55rem .65rem; }
+  .wordmark { font-size:2.1rem; gap:.23rem; }
+  .mast-search input { font-size:.94rem; }
+}
+@media (max-width:350px) {
+  .site-navigation { width:calc(100% + .8rem); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .nav-links::before, .nav-link, .station-selector a, .station-selector a::after { transition:none; }
+}
+@media (forced-colors:active) {
+  .glass { border:1px solid ButtonText; }
+  .glass::before, .nav-links::before { display:none; }
+  [aria-current=page] { outline:2px solid Highlight; outline-offset:-3px; }
+}
+
+.station-selector a:active, .station-selector a:has([aria-busy=true]) { border-color:var(--sun); background-color:#644050; }
+
+:where(.site-navigation,.station-selector,.spot-cover) :is(a,button):focus-visible {
+  outline:2px solid #ffe3a0; outline-offset:2px;
+}

@@ -10,7 +10,8 @@
 
 import type { Metadata } from "next";
 import { DataStatusBanner } from "@/components/layout/DataStatusBanner";
-import { PageIntro } from "@/components/layout/PageIntro";
+import Link from "next/link";
+import "@/components/spots/atlas.css";
 import { FavouritesBoard } from "@/components/spots/FavouritesBoard";
 import { getAllSpotSummaries } from "@/lib/forecast";
 
@@ -27,12 +28,11 @@ export default async function FavoritosPage() {
   const { summaries, source } = await getAllSpotSummaries(nowEpochMs);
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageIntro
-        eyebrow="O seu conjunto"
-        title="Favoritos"
-        description="Uma lista curta das praias que lhe interessam, ordenada pela pontuação do momento. Sem conta, os favoritos ficam neste browser; com conta, ficam guardados no servidor e acompanham-no entre dispositivos."
-      />
+    <div className="atlas-page">
+      <header className="atlas-heading">
+        <div><h1>Favoritos</h1><p>Praias guardadas, por pontuação atual.</p></div>
+        <Link className="atlas-link" href="/spots">Ver todas as praias ↗</Link>
+      </header>
 
       <DataStatusBanner source={source} />
 

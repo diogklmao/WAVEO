@@ -8,7 +8,8 @@
 
 import type { Metadata } from "next";
 import { DataStatusBanner } from "@/components/layout/DataStatusBanner";
-import { PageIntro } from "@/components/layout/PageIntro";
+import Link from "next/link";
+import "@/components/spots/atlas.css";
 import { SpotMapPanel } from "@/components/map/SpotMapPanel";
 import { getAllSpotSummaries } from "@/lib/forecast";
 
@@ -25,12 +26,11 @@ export default async function MapaPage() {
   const { summaries, source } = await getAllSpotSummaries(nowEpochMs);
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageIntro
-        eyebrow="Explorar"
-        title="Mapa das praias"
-        description="Cada marcador é uma praia e a cor indica a pontuação de surf neste momento. A escala é contínua, do rosa ao azul-mar, para que a diferença entre uma praia razoável e uma praia excelente seja visível sem abrir cada uma."
-      />
+    <div className="atlas-page">
+      <header className="atlas-heading">
+        <div><h1>Mapa das praias</h1><p>Selecione uma praia no mapa ou na lista.</p></div>
+        <Link className="atlas-link" href="/spots">Comparar praias ↗</Link>
+      </header>
 
       <DataStatusBanner source={source} />
 

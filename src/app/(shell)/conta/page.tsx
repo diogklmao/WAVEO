@@ -10,10 +10,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AccountPanel } from "./panel";
-import { PageIntro } from "@/components/layout/PageIntro";
+
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getServerFavourites } from "@/lib/supabase/favourites-server";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser, readProfile } from "@/lib/supabase/session";
 
 export const metadata: Metadata = {
   title: "Conta",
@@ -22,29 +22,24 @@ export const metadata: Metadata = {
 
 export default async function ContaPage() {
   if (!isSupabaseConfigured()) redirect("/entrar");
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect("/entrar?next=/conta");
+  const user = await getCurrentUser();
+  if (!user) redirect("/entrar?next=/conta");
 
   const [profile, favourites] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("display_name, avatar_url, default_spot_slug")
-      .eq("id", auth.user.id)
-      .maybeSingle(),
+    readProfile(user.id),
     getServerFavourites(),
   ]);
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageIntro
-        eyebrow="Conta WAVEO"
-        title="A sua conta"
-        description="Perfil e favoritos sincronizados entre dispositivos. Sair da conta não apaga nada — os favoritos do servidor ficam guardados."
-      />
+    <div className="account-profile">
+      <header>
+        <p className="chapter-label">Conta WAVEO</p>
+        <h1>A sua conta</h1>
+        <p>Escolha a praia inicial e consulte os favoritos da conta.</p>
+      </header>
 
       <AccountPanel
-        email={auth.user.email ?? ""}
+        email={user.email ?? ""}
         displayName={profile.data?.display_name ?? ""}
         avatarUrl={profile.data?.avatar_url ?? null}
         defaultSpot={profile.data?.default_spot_slug ?? ""}

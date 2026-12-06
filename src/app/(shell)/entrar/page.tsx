@@ -51,7 +51,7 @@ export default async function EntrarPage({
     <AuthCard
       eyebrow="Conta WAVEO"
       title="Entrar"
-      description="A conta é opcional e serve para guardar favoritos entre dispositivos. Sem conta, tudo continua a funcionar neste browser."
+      description="Entre para sincronizar os favoritos. Como convidado, ficam neste navegador."
     >
       <GoogleButton next={safeNext} />
       <AuthDivider />

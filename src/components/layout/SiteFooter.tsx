@@ -7,27 +7,18 @@
  */
 
 import Link from "next/link";
-import { IconWave } from "@/components/icons";
+import { Wordmark } from "./Wordmark";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-16 border-t border-white/12 bg-[rgba(6,14,30,0.6)] backdrop-blur-xl">
+    <footer className="site-footer">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
         <div>
-          <div className="flex items-center gap-2.5">
-            <span className="icon-tile size-8">
-              <IconWave size={17} />
-            </span>
-            <span className="font-display text-base font-bold tracking-[0.16em] text-white">
-              WAVEO
-            </span>
-          </div>
+          <Link className="brand-link" href="/" aria-label="WAVEO — página inicial"><Wordmark /></Link>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-white/65">
-            Previsão de surf para a costa portuguesa. Reúne altura e período de
-            ondulação, vento e maré num único painel, e traduz esses dados numa
-            pontuação que tem em conta as características de cada praia.
+            Previsão de ondas, vento e marés na costa portuguesa.
           </p>
         </div>
 
@@ -36,7 +27,7 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-2.5 text-sm">
             {[
               { href: "/", label: "Início" },
-              { href: "/spots", label: "Spots" },
+              { href: "/spots", label: "Praias" },
               { href: "/mapa", label: "Mapa" },
               { href: "/favoritos", label: "Favoritos" },
               { href: "/sobre", label: "Sobre e metodologia" },
@@ -82,6 +73,7 @@ export function SiteFooter() {
                 Fundo de mapa, sobre dados © OpenStreetMap.
               </span>
             </li>
+            <li><Link href="/sobre#fotografias" className="underline underline-offset-4">Créditos das fotografias</Link></li>
           </ul>
         </div>
       </div>
@@ -102,7 +94,7 @@ export function SiteFooter() {
             autoridades marítimas. Verifique sempre as condições no local e
             respeite a sinalização da praia.
           </p>
-          <p className="text-white/40">
+          <p className="text-white/65">
             © {year} WAVEO · Projeto de demonstração. Não é um serviço comercial
             de previsão.
           </p>

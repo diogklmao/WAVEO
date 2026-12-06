@@ -1,3 +1,4 @@
+import { spotPhotos } from "@/lib/spot-media";
 /**
  * WAVEO — sobre.
  *
@@ -12,9 +13,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IconExternal, IconInfo } from "@/components/icons";
 import { MethodologyNotice } from "@/components/layout/DataStatusBanner";
-import { PageIntro } from "@/components/layout/PageIntro";
-import { Surface, cx } from "@/components/ui/Surface";
-import { scoreBandLabel } from "@/lib/format";
+import { AtlasPhoto } from "@/components/spots/AtlasPhoto";
+import Image from "next/image";
+import { Surface } from "@/components/ui/Surface";
+import { formatScore, scoreBandLabel } from "@/lib/format";
 import {
   BAND_THRESHOLDS,
   BEST_WINDOW_CONFIG,
@@ -98,18 +100,29 @@ export default function SobrePage() {
   const totalWeight = Object.values(DEFAULT_WEIGHTS).reduce((sum, value) => sum + value, 0);
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageIntro
-        eyebrow="Metodologia e dados"
-        title="Sobre a WAVEO"
-        description="A WAVEO responde a três perguntas concretas: vale a pena surfar agora, qual das praias próximas está melhor e qual é a melhor altura do dia. Tudo o que se segue existe para tornar essas respostas verificáveis em vez de opacas."
-      />
+    <article className="method-guide">
+      <header className="guide-cover">
+        <div>
+          <p className="chapter-label">Metodologia WAVEO</p>
+          <h1>Como ler o mar</h1>
+          <p>Como calculamos a pontuação, a melhor janela e a confiança da previsão.</p>
+        </div>
+        <AtlasPhoto slug="leca-da-palmeira" name="Leça da Palmeira" />
+      </header>
+      <nav className="guide-index" aria-label="Nesta página">
+        <a href="#pontuacao">Pontuação</a>
+        <a href="#confianca">Confiança</a>
+        <a href="#fontes">Fontes</a>
+        <a href="#limites">Limitações</a>
+        <a href="#praias">Praias</a>
+        <a href="#fotografias">Fotografias</a>
+      </nav>
 
       <MethodologyNotice />
 
       {/* ------------------------------------------------------------------ */}
       <Surface className="p-5 sm:p-6">
-        <h2 className="font-display text-lg font-semibold text-white">
+        <h2 id="pontuacao" className="font-display text-lg font-semibold text-white">
           Como é calculada a pontuação
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/75">
@@ -120,73 +133,47 @@ export default function SobrePage() {
           dos limites de cada praia, pelo que a mesma ondulação produz
           pontuações diferentes em praias diferentes.
         </p>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-white/75">
-          A média ponderada, sozinha, tem um problema conhecido: como a altura,
-          o período e a direção somam entre si mais peso do que o vento, uma
-          hora de swell perfeito com vento marítimo muito forte ainda pontuava
-          acima de 7 — e uma hora sem onda nenhuma, mas com tudo o resto ideal,
-          valia 7,6. Por isso existe um{" "}
-          <strong className="font-semibold text-white">teto por fator isolado</strong>.
-          Um fator com peso relevante que valha {LIMITER_CAP.neutralScore} ou
-          menos limita a pontuação da hora: se esse fator valer 0, a hora não
-          passa de {LIMITER_CAP.floor.toFixed(1).replace(".", ",")}; se valer{" "}
-          {LIMITER_CAP.neutralScore}, o teto é {LIMITER_CAP.ceiling} e deixa de
-          ter qualquer efeito. Entre os dois extremos o teto sobe de forma
-          linear, pelo que a regra é contínua e não cria saltos. Fatores com
-          peso efetivo inferior a {Math.round(LIMITER_CAP.minWeight * 100)} % —
-          a maré num spot pouco sensível, por exemplo — não podem impor o teto.
-          Quando o teto entra em ação, a explicação da hora nomeia o fator
-          responsável.
-        </p>
+        <details className="guide-disclosure">
+          <summary>Como um fator pode limitar a pontuação</summary>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-white/75">
+            A média ponderada, sozinha, tem um problema conhecido: como a altura,
+            o período e a direção somam entre si mais peso do que o vento, uma
+            hora de swell perfeito com vento marítimo muito forte ainda pontuava
+            acima de 7 — e uma hora sem onda nenhuma, mas com tudo o resto ideal,
+            valia 7,6. Por isso existe um{" "}
+            <strong className="font-semibold text-white">teto por fator isolado</strong>.
+            Um fator com peso relevante que valha {LIMITER_CAP.neutralScore} ou
+            menos limita a pontuação da hora: se esse fator valer 0, a hora não
+            passa de {LIMITER_CAP.floor.toFixed(1).replace(".", ",")}; se valer{" "}
+            {LIMITER_CAP.neutralScore}, o teto é {LIMITER_CAP.ceiling} e deixa de
+            ter qualquer efeito. Entre os dois extremos o teto sobe de forma
+            linear, pelo que a regra é contínua e não cria saltos. Fatores com
+            peso efetivo inferior a {Math.round(LIMITER_CAP.minWeight * 100)} % —
+            a maré num spot pouco sensível, por exemplo — não podem impor o teto.
+            Quando o teto entra em ação, a explicação da hora nomeia o fator
+            responsável.
+          </p>
+        </details>
 
-        <div className="mt-6 overflow-x-auto">
-          <table className="w-full text-sm">
-            <caption className="sr-only">
-              Pesos de cada fator na pontuação final e descrição do que mede.
-            </caption>
-            <thead>
-              <tr className="border-b border-white/15 text-left">
-                <th scope="col" className="py-2 pr-4 text-xs font-semibold tracking-wide text-white/55 uppercase">
-                  Fator
-                </th>
-                <th scope="col" className="py-2 pr-4 text-right text-xs font-semibold tracking-wide text-white/55 uppercase">
-                  Peso base
-                </th>
-                <th scope="col" className="py-2 text-xs font-semibold tracking-wide text-white/55 uppercase">
-                  O que mede
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/10">
-              {FACTOR_DESCRIPTIONS.map((factor) => (
-                <tr key={factor.key}>
-                  <th scope="row" className="py-3 pr-4 text-left align-top font-semibold text-white">
-                    {factor.label}
-                  </th>
-                  <td className="py-3 pr-4 text-right align-top font-mono tabular-nums text-white/85">
-                    {DEFAULT_WEIGHTS[factor.key]} %
-                  </td>
-                  <td className="py-3 align-top text-xs leading-relaxed text-white/70">
-                    {factor.text}
-                    {factor.key === "wind" ? (
-                      <span className="mt-1 block text-white/50">
-                        Repartido em {Math.round(WIND_SPEED_SHARE * 100)} % velocidade e{" "}
-                        {Math.round(WIND_DIRECTION_SHARE * 100)} % direção.
-                      </span>
-                    ) : null}
-                    {factor.key === "tide" ? (
-                      <span className="mt-1 block text-white/50">
-                        Multiplicado pela importância da maré em cada praia, pelo que
-                        os {DEFAULT_WEIGHTS.tide} % só se aplicam aos spots mais sensíveis.
-                      </span>
-                    ) : null}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
+        <ul className="guide-factors" aria-label="Fatores e pesos base da pontuação">
+          {FACTOR_DESCRIPTIONS.map((factor) => (
+            <li key={factor.key}>
+              <details>
+                <summary>
+                  <span>{factor.label}</span>
+                  <span className="factor-weight">{DEFAULT_WEIGHTS[factor.key]} %</span>
+                </summary>
+                <p>{factor.text}</p>
+                {factor.key === "wind" && (
+                  <p>O vento combina {Math.round(WIND_SPEED_SHARE * 100)} % de velocidade e {Math.round(WIND_DIRECTION_SHARE * 100)} % de direção.</p>
+                )}
+                {factor.key === "tide" && (
+                  <p>O peso de {DEFAULT_WEIGHTS.tide} % é ajustado à sensibilidade de cada praia à maré.</p>
+                )}
+              </details>
+            </li>
+          ))}
+        </ul>
         <p className="mt-4 text-xs leading-relaxed text-white/55">
           Soma dos pesos base: {totalWeight} %. A normalização é feita em cada
           avaliação, pelo que alterar um peso não obriga a reajustar os outros.
@@ -196,7 +183,7 @@ export default function SobrePage() {
       {/* ------------------------------------------------------------------ */}
       <div className="grid gap-5 lg:grid-cols-2">
         <Surface className="p-5 sm:p-6">
-          <h2 className="font-display text-lg font-semibold text-white">
+          <h2 id="confianca" className="font-display text-lg font-semibold text-white">
             Dados em falta
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-white/75">
@@ -255,7 +242,7 @@ export default function SobrePage() {
                 <li key={threshold.band} className="flex items-center justify-between gap-4 text-sm">
                   <span className="text-white/85">{scoreBandLabel(threshold.band)}</span>
                   <span className="font-mono text-xs tabular-nums text-white/60">
-                    {next ? `${threshold.min.toFixed(1)} – ${next.min.toFixed(1)}` : `≥ ${threshold.min.toFixed(1)}`}
+                    {next ? `${formatScore(threshold.min)} a < ${formatScore(next.min)}` : `≥ ${formatScore(threshold.min)}`}
                   </span>
                 </li>
               );
@@ -274,7 +261,7 @@ export default function SobrePage() {
 
       {/* ------------------------------------------------------------------ */}
       <Surface className="p-5 sm:p-6">
-        <h2 className="font-display text-lg font-semibold text-white">
+        <h2 id="fontes" className="font-display text-lg font-semibold text-white">
           Fornecedores de dados
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/75">
@@ -316,7 +303,7 @@ export default function SobrePage() {
 
       {/* ------------------------------------------------------------------ */}
       <Surface className="p-5 sm:p-6">
-        <h2 className="font-display text-lg font-semibold text-white">
+        <h2 id="limites" className="font-display text-lg font-semibold text-white">
           Limitações conhecidas
         </h2>
         <ul className="mt-4 flex flex-col gap-3">
@@ -333,7 +320,7 @@ export default function SobrePage() {
 
       {/* ------------------------------------------------------------------ */}
       <Surface className="p-5 sm:p-6">
-        <h2 className="font-display text-lg font-semibold text-white">
+        <h2 id="praias" className="font-display text-lg font-semibold text-white">
           As praias acompanhadas
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/75">
@@ -341,15 +328,12 @@ export default function SobrePage() {
           características distintas — é isso que faz a pontuação divergir entre
           elas nas mesmas horas.
         </p>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="guide-beaches">
           {SPOTS.map((spot) => (
             <li key={spot.id}>
               <Link
                 href={`/spots/${spot.slug}`}
-                className={cx(
-                  "surface-raised flex h-full flex-col gap-1.5 p-4 transition-colors",
-                  "hover:border-cyan-300/40",
-                )}
+                className="guide-beach-link"
               >
                 <span className="text-sm font-semibold text-white">{spot.name}</span>
                 <span className="text-[0.6875rem] tracking-wide text-white/55 uppercase">
@@ -364,11 +348,34 @@ export default function SobrePage() {
         </ul>
       </Surface>
 
+      <section id="fotografias" className="surface scroll-mt-24 p-5 sm:p-6">
+        <h2 className="font-display text-xl font-semibold text-white">Fotografias da costa</h2>
+        <p className="mt-2 text-sm text-white/75">Imagens de arquivo. As versões WebP foram redimensionadas e são enquadradas conforme o ecrã. Cada versão mantém a licença indicada.</p>
+        <ul className="guide-credits">
+          {SPOTS.map((spot) => {
+            const photo = spotPhotos[spot.slug];
+            if (!photo) return null;
+            return (
+              <li key={spot.id}>
+                <Image src={`/img/spots/${spot.slug}.webp`} width={116} height={83} alt="" sizes="116px" />
+                <div>
+                  <strong className="text-white">{spot.name}</strong> · {photo.author}
+                  <div className="mt-1 flex flex-wrap gap-x-3">
+                    <a className="underline underline-offset-4" href={photo.source}>{photo.title}</a>
+                    <a className="underline underline-offset-4" href={photo.licenseUrl}>{photo.license}</a>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
       <p className="text-xs leading-relaxed text-white/55">
         Esta página descreve a metodologia e não contém previsões, pelo que não
         muda com os dados. As previsões em si são atualizadas no máximo a cada
         15 minutos, nas páginas de cada praia e nas listas de comparação.
       </p>
-    </div>
+    </article>
   );
 }

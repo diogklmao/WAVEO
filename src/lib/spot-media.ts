@@ -1,36 +1,59 @@
-/**
- * WAVEO — media visual dos spots.
- *
- * Imagens decorativas servidas de `/public`: dão à interface a textura de um
- * spot real sem depender de fotografias externas nem de pedidos de rede a
- * terceiros. São SVG gerados localmente, leves e escaláveis.
- *
- * O mapa é deliberadamente tolerante em falta: um slug sem entrada cai para a
- * cena costeira por omissão, para que adicionar um spot nunca parta a página.
- */
-
-/** Cena de pôr do sol usada no hero do spot. */
-export const HERO_IMAGE = "/img/hero-coast.svg";
-
-/** Fundo da barra lateral. */
-export const SIDEBAR_IMAGE = "/img/sidebar-coast.svg";
-
-/** Fotografia de pôr do sol que serve de fundo a toda a aplicação. */
-export const PAGE_BACKGROUND = "/img/page-bg.svg";
-
-/** Foto vertical do rail lateral (prancha de surf ao pôr do sol). */
-export const RAIL_IMAGE = "/img/rail-sunset.svg";
-
-const SPOT_THUMBS: Record<string, string> = {
-  matosinhos: "/img/spots/matosinhos.svg",
-  "leca-da-palmeira": "/img/spots/leca-da-palmeira.svg",
-  espinho: "/img/spots/espinho.svg",
-  peniche: "/img/spots/peniche.svg",
-  ericeira: "/img/spots/ericeira.svg",
-  "costa-da-caparica": "/img/spots/costa-da-caparica.svg",
-};
-
-/** Miniatura do seletor de spots. */
-export function spotThumb(slug: string): string {
-  return SPOT_THUMBS[slug] ?? HERO_IMAGE;
+export interface SpotPhoto {
+  alt: string;
+  author: string;
+  title: string;
+  source: string;
+  license: string;
+  licenseUrl: string;
 }
+
+export const spotPhotos: Readonly<Record<string, SpotPhoto | undefined>> = {
+  "matosinhos": {
+    "alt": "Surfista numa onda junto ao terminal de cruzeiros de Matosinhos",
+    "author": "Bex Walton from London, England",
+    "title": "Surfer on Matosinhos beach (51705869637).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Surfer_on_Matosinhos_beach_(51705869637).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "leca-da-palmeira": {
+    "alt": "Marginal e costa rochosa de Leça da Palmeira",
+    "author": "LonEMedia",
+    "title": "Praia de Leça da Palmeira - Leça da Palmeira, Portugal.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Praia_de_Le%C3%A7a_da_Palmeira_-_Le%C3%A7a_da_Palmeira,_Portugal.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "espinho": {
+    "alt": "Barracas de praia coloridas no areal de Espinho",
+    "author": "Romain.D.C",
+    "title": "Praia de Espinho - panoramio.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Praia_de_Espinho_-_panoramio.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+  },
+  "peniche": {
+    "alt": "Entrada do porto e costa de Peniche, vista de Supertubos",
+    "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
+    "title": "Praia dos Supertubos - Peniche - Portugal (51531948162).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Praia_dos_Supertubos_-_Peniche_-_Portugal_(51531948162).jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "ericeira": {
+    "alt": "Areal e linha de costa na Ericeira",
+    "author": "lele3100",
+    "title": "Ericeira (1414286494).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ericeira_(1414286494).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "costa-da-caparica": {
+    "alt": "Surfista entre a espuma das ondas na Costa da Caparica",
+    "author": "Alvesgaspar",
+    "title": "Caparica December 2011-1a.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Caparica_December_2011-1a.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  }
+};

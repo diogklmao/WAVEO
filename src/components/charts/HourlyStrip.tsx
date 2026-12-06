@@ -25,7 +25,7 @@ export function HourlyStrip({
   maxHours?: number;
   label?: string;
 }) {
-  const entries = scored.filter((entry) => entry.hour.epochMs >= nowEpochMs).slice(0, maxHours);
+  const entries = scored.filter((entry) => entry.hour.epochMs + 3_600_000 > nowEpochMs).slice(0, maxHours);
 
   if (entries.length === 0) {
     return (
@@ -42,7 +42,8 @@ export function HourlyStrip({
 
   return (
     <div
-      className="no-scrollbar -mx-1 flex snap-x snap-mandatory gap-1.5 overflow-x-auto px-1 pb-1"
+      className="relative -mx-1 flex snap-x gap-1 overflow-x-auto px-1 pb-2"
+      tabIndex={0}
       role="group"
       aria-label={`${label}: ${entries.length} horas de previsão`}
     >
@@ -51,7 +52,7 @@ export function HourlyStrip({
         const startsNewDay =
           previous === null ||
           portugalDayKey(previous.hour.epochMs) !== portugalDayKey(entry.hour.epochMs);
-        const isNow = entry.hour.epochMs <= nowEpochMs + 3_600_000 && index === 0;
+        const isNow = entry.hour.epochMs <= nowEpochMs && index === 0;
         const waveHeight = entry.hour.waveHeight;
         const barFraction =
           waveHeight !== null && Number.isFinite(waveHeight)
@@ -66,7 +67,7 @@ export function HourlyStrip({
             </div>
 
             <div
-              className={`flex w-[4.75rem] flex-col items-center gap-1.5 rounded-xl border px-1.5 py-2 backdrop-blur-md transition-colors ${
+              className={`flex w-[4.75rem] flex-col items-center gap-1.5 rounded-lg border px-1.5 py-2 ${
                 isNow
                   ? "border-cyan-300/50 bg-cyan-300/12"
                   : "border-white/12 bg-white/6"
@@ -109,7 +110,7 @@ export function HourlyStrip({
                   className="text-lime-300"
                 />
                 <span className="font-mono text-[0.6875rem] tabular-nums">
-                  {entry.hour.windSpeed === null ? "—" : formatInteger(entry.hour.windSpeed)}
+                  {entry.hour.windSpeed === null ? "—" : formatInteger(entry.hour.windSpeed)} km/h
                 </span>
               </div>
 
@@ -118,7 +119,7 @@ export function HourlyStrip({
                 style={{ borderColor: `${colour}88`, backgroundColor: `${colour}26` }}
                 title={scoreBandLabel(entry.score.band)}
               >
-                {entry.score.band === "indisponivel" ? "—" : formatDecimal(entry.score.value)}
+                <span className="sr-only">Pontuação de surf, {scoreBandLabel(entry.score.band)}. </span>{entry.score.band === "indisponivel" ? "—" : formatDecimal(entry.score.value)}
               </span>
             </div>
           </div>

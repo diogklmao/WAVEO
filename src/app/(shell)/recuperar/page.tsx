@@ -29,7 +29,7 @@ export default async function RecuperarPage() {
     <AuthCard
       eyebrow="Conta WAVEO"
       title="Recuperar palavra-passe"
-      description="Enviamos um link para o seu email. O link expira ao fim de pouco tempo e só pode ser usado uma vez."
+      description="Receba por email uma ligação temporária de utilização única."
     >
       <RecoveryForm />
       <p className="mt-5 border-t border-white/12 pt-4 text-center text-xs text-white/60">

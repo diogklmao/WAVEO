@@ -23,6 +23,8 @@ export interface ChartSeries {
   subdued?: boolean;
 }
 
+export type ChartColumn = Omit<ChartSeries, "points"> & { values: (number | null)[] };
+
 /* =============================================================================
    Escalas
    ============================================================================= */

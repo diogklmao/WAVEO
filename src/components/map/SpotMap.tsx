@@ -298,6 +298,7 @@ export default function SpotMap({
 
     for (const [slug, entry] of markersRef.current) {
       entry.el.dataset.selected = slug === selectedSlug ? "true" : "false";
+      entry.el.setAttribute("aria-pressed", String(slug === selectedSlug));
     }
 
     const map = mapRef.current;
@@ -323,15 +324,13 @@ export default function SpotMap({
 
   return (
     <div className={className}>
-      <div className="relative h-full w-full overflow-hidden rounded-[var(--radius-card)] border border-white/20 bg-[#0b1830]">
+      <div className="atlas-map-canvas relative h-full w-full overflow-hidden">
         <div ref={containerRef} className="h-full w-full" />
 
         {failed ? (
           <div className="absolute inset-0 flex items-center justify-center bg-[#0b1830]/95 p-6 text-center">
             <p className="max-w-sm text-sm leading-relaxed text-white/70">
-              Não foi possível iniciar o mapa neste dispositivo — o browser não
-              disponibilizou aceleração gráfica. A lista de spots ao lado tem a
-              mesma informação.
+              O browser não conseguiu iniciar o mapa neste dispositivo. Consulte as mesmas previsões na lista de praias.
             </p>
           </div>
         ) : null}
@@ -342,9 +341,7 @@ export default function SpotMap({
               <IconAlert size={14} />
             </span>
             <p>
-              A cartografia de base não está a carregar — os tiles da CARTO não
-              chegaram. As praias continuam nas posições corretas e a lista ao
-              lado tem a mesma informação; falta apenas o mapa de fundo.
+              A cartografia da CARTO está indisponível. Os marcadores mantêm a posição de cada praia. A lista permite consultar todas as previsões.
             </p>
           </div>
         ) : null}

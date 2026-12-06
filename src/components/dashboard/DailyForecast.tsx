@@ -36,7 +36,7 @@ export function DailyForecast({
   }
 
   return (
-    <div className={cx("-mx-1 overflow-x-auto px-1", className)}>
+    <div role="region" aria-label="Previsão diária por dia" tabIndex={0} className={cx("daily-scroll relative -mx-1 overflow-x-auto px-1", className)}>
       <table className="w-full min-w-[52rem] border-collapse text-sm">
         <caption className="sr-only">
           Resumo diário da previsão: altura de onda, período, vento,

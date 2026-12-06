@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { MobileNav } from "@/components/layout/MobileNav";
 import { FavouritesSyncRunner } from "@/components/auth/FavouritesSyncRunner";
 import { SessionProvider } from "@/components/auth/session-provider";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { SiteSidebar } from "@/components/layout/SiteSidebar";
 import { getSessionProfile } from "@/lib/supabase/session";
 import "./globals.css";
+import "./field-guide.css";
 
 export const metadata: Metadata = {
   title: {
@@ -41,8 +40,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fdf7ec",
-  colorScheme: "light",
+  themeColor: "#211c3b",
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
 };
@@ -56,6 +55,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
   return (
     <html lang="pt-PT">
+      <head>
+        <link rel="preload" href="/fonts/barlowcondensed-800.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/barlow-600.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body className="min-h-dvh antialiased">
         <SessionProvider
           key={session.userId ?? "guest"}
@@ -66,27 +69,24 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         >
           <a
             href="#conteudo"
-            className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:border focus:border-cyan-300/60 focus:bg-[#0e1e3a] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+            className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[80] focus:rounded-lg focus:border focus:border-cyan-300/60 focus:bg-[#0e1e3a] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
           >
             Saltar para o conteúdo
           </a>
 
           <div className="flex min-h-dvh flex-col">
             <SiteHeader />
-            <div className="flex flex-1">
-              <SiteSidebar />
+            <div className="flex min-w-0 flex-1">
               <main
                 id="conteudo"
-                className="mx-auto w-full min-w-0 max-w-[1600px] flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
+                tabIndex={-1}
+                className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 px-4 py-3 sm:px-8 sm:py-5 xl:px-14"
               >
                 <FavouritesSyncRunner />
                 {children}
               </main>
             </div>
             <SiteFooter />
-            {/* Compensa a barra de navegação fixa no telemóvel. */}
-            <div aria-hidden="true" className="h-20 shrink-0 lg:hidden" />
-            <MobileNav />
           </div>
         </SessionProvider>
       </body>

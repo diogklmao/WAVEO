@@ -31,7 +31,7 @@ export default async function RegistarPage() {
     <AuthCard
       eyebrow="Conta WAVEO"
       title="Criar conta"
-      description="Email e palavra-passe chegam. Os favoritos deste browser são levados para a conta automaticamente após a confirmação."
+      description="Após confirmar o email, os favoritos deste navegador passam para a conta."
     >
       <GoogleButton next="/conta" />
       <AuthDivider />

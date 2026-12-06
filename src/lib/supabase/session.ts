@@ -12,7 +12,7 @@ import type { User } from "@supabase/supabase-js";
 import { isSupabaseConfigured } from "./config";
 import { createClient } from "./server";
 
-export async function getCurrentUser(): Promise<User | null> {
+export const getCurrentUser = cache(async (): Promise<User | null> => {
   if (!isSupabaseConfigured()) return null;
   try {
     const supabase = await createClient();
@@ -22,7 +22,7 @@ export async function getCurrentUser(): Promise<User | null> {
   } catch {
     return null;
   }
-}
+});
 
 /** Dados de sessão necessários à interface (cabeçalho, conta, preferências). */
 export interface SessionProfile {
@@ -46,6 +46,16 @@ function metadataString(user: User, key: string): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
+/** Cache do pedido React, partilhada pelo cabeçalho e pelo painel de conta. */
+export const readProfile = cache(async (userId: string) => {
+  const supabase = await createClient();
+  return supabase
+    .from("profiles")
+    .select("display_name, avatar_url, default_spot_slug")
+    .eq("id", userId)
+    .maybeSingle();
+});
+
 /**
  * Sessão + perfil, numa leitura por pedido (`cache`), partilhada pelo layout e
  * pelas páginas. Sem sessão (ou sem Supabase) devolve tudo `null`.
@@ -67,12 +77,7 @@ export const getSessionProfile = cache(async (): Promise<SessionProfile> => {
   };
 
   try {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("display_name, avatar_url, default_spot_slug")
-      .eq("id", user.id)
-      .maybeSingle();
+    const { data, error } = await readProfile(user.id);
     if (error || !data) return fromMetadata;
     return {
       userId: user.id,

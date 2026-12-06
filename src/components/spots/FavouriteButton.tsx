@@ -36,11 +36,12 @@ export function FavouriteButton({
     <button
       type="button"
       onClick={() => toggle(slug)}
+      disabled={!ready}
       aria-pressed={active}
       aria-label={label}
       title={label}
       className={cx(
-        "inline-flex items-center gap-2 rounded-full border transition-all active:scale-95",
+        "inline-flex items-center gap-2 rounded-full border transition-all active:scale-95 disabled:cursor-wait disabled:opacity-70",
         variant === "icon" ? "size-11 justify-center" : "min-h-11 px-4 py-2.5 text-sm font-medium",
         variant === "labelled"
           ? cx(

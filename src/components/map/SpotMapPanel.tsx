@@ -13,7 +13,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { IconArrowRight, IconMapPin } from "@/components/icons";
-import { ScoreBadge, cx } from "@/components/ui/Surface";
+import { ScoreBadge } from "@/components/ui/Surface";
 import { sortByScore } from "@/components/spots/SpotList";
 import { formatDirectionShort, formatKmh, formatMeters, formatSeconds, formatScore } from "@/lib/format";
 import type { SpotSummary } from "@/lib/types";
@@ -50,25 +50,17 @@ export function SpotMapPanel({ summaries }: { summaries: SpotSummary[] }) {
   const selected = summaries.find((summary) => summary.spot.slug === selectedSlug) ?? null;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <SpotMap
-        points={points}
-        selectedSlug={selectedSlug}
-        onSelect={setSelectedSlug}
-        className="h-[24rem] sm:h-[30rem] lg:h-[38rem]"
-      />
-
-      <div className="flex min-h-0 flex-col gap-4">
-        <div className="surface flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="flex items-center justify-between gap-3 border-b border-white/12 px-4 py-3">
-            <h2 className="font-display text-sm font-semibold tracking-wide text-white">
-              Spots por pontuação
-            </h2>
-            <span className="text-[0.625rem] tracking-wide text-white/50 uppercase">
-              agora
-            </span>
-          </div>
-
+    <div className="atlas-map">
+      <div className="atlas-map-scene">
+        <SpotMap
+          points={points}
+          selectedSlug={selectedSlug}
+          onSelect={setSelectedSlug}
+          className="atlas-map-frame"
+        />
+      </div>
+      <section className="atlas-map-index" aria-labelledby="praias-no-mapa">
+        <h2 id="praias-no-mapa">Praias por pontuação</h2>
           <ul className="min-h-0 flex-1 divide-y divide-white/10 overflow-y-auto">
             {ordered.map((summary) => {
               const active = summary.spot.slug === selectedSlug;
@@ -79,18 +71,9 @@ export function SpotMapPanel({ summaries }: { summaries: SpotSummary[] }) {
                     type="button"
                     onClick={() => setSelectedSlug(spot.slug)}
                     aria-pressed={active}
-                    className={cx(
-                      "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors",
-                      active ? "bg-cyan-300/12" : "hover:bg-white/8",
-                    )}
+                    className="atlas-map-option"
                   >
-                    <span
-                      aria-hidden="true"
-                      className={cx(
-                        "mt-0.5 shrink-0 transition-colors",
-                        active ? "text-cyan-200" : "text-white/40",
-                      )}
-                    >
+                    <span aria-hidden="true" className="atlas-map-pin">
                       <IconMapPin size={16} />
                     </span>
 
@@ -120,11 +103,11 @@ export function SpotMapPanel({ summaries }: { summaries: SpotSummary[] }) {
               );
             })}
           </ul>
-        </div>
-
+      </section>
+      <div className="atlas-map-selection" aria-live="polite">
         {selected ? (
-          <div className="surface surface-accent animate-rise p-4">
-            <p className="label-eyebrow">Spot selecionado</p>
+          <div className="atlas-map-detail glass glass-panel">
+            <p className="label-eyebrow">Praia selecionada</p>
             <h3 className="font-display mt-1.5 text-base font-semibold text-white">
               {selected.spot.name}
             </h3>
@@ -153,19 +136,14 @@ export function SpotMapPanel({ summaries }: { summaries: SpotSummary[] }) {
             </dl>
             <Link
               href={`/spots/${selected.spot.slug}`}
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-300/50 bg-cyan-300/15 px-4 py-2.5 text-sm font-semibold text-cyan-100 transition-colors hover:bg-cyan-300/25"
+              className="atlas-button mt-3"
             >
               Abrir previsão completa
               <IconArrowRight size={15} />
             </Link>
           </div>
         ) : (
-          <div className="surface p-4">
-            <p className="text-sm leading-relaxed text-white/65">
-              Selecione um marcador no mapa ou um spot na lista para ver o
-              resumo e abrir a previsão completa.
-            </p>
-          </div>
+          <p className="atlas-map-prompt">A melhor janela aparece ao selecionar a praia.</p>
         )}
       </div>
     </div>

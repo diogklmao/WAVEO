@@ -26,6 +26,7 @@ import {
   segmentise,
   smoothPath,
   type ChartSeries,
+  type ChartColumn,
 } from "./chart-utils";
 import { useElementWidth } from "./useElementWidth";
 import { formatDecimal, formatInteger } from "@/lib/format";
@@ -64,7 +65,8 @@ export interface ValueBand {
 }
 
 export interface AreaChartProps {
-  series: ChartSeries[];
+  columns: ChartColumn[];
+  timeline: number[];
   ariaLabel: string;
   nowEpochMs: number;
   height?: number;
@@ -107,7 +109,8 @@ function gradientIdFor(item: ChartSeries): string {
 }
 
 export function AreaChart({
-  series,
+  columns,
+  timeline,
   ariaLabel,
   nowEpochMs,
   height = 240,
@@ -123,19 +126,16 @@ export function AreaChart({
   showLegend = true,
   emptyMessage = "Sem dados para apresentar neste período.",
 }: AreaChartProps) {
+  const series = useMemo(() => columns.map(({ values, ...style }) => ({
+    ...style, points: values.map((value, i) => ({ epochMs: timeline[i]!, value })),
+  })), [columns, timeline]);
   const { ref: containerRef, width } = useElementWidth<HTMLDivElement>(720);
   const svgRef = useRef<SVGSVGElement | null>(null);
-  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const [pointerIndex, setPointerIndex] = useState<number | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const hoverIndex = pointerIndex ?? selectedIndex;
 
-  const epochs = useMemo(() => {
-    let longest: number[] = [];
-    for (const item of series) {
-      if (item.points.length > longest.length) {
-        longest = item.points.map((point) => point.epochMs);
-      }
-    }
-    return longest;
-  }, [series]);
+  const epochs = timeline;
 
   const values = useMemo(() => {
     const collected: number[] = [];
@@ -191,11 +191,37 @@ export function AreaChart({
   const xLabels = useMemo(() => labelIndices(epochs.length, width < 520 ? 4 : 7), [epochs.length, width]);
 
   const baselineY = yScale(baselineValue ?? domain[0]);
+  // O cursor muda a leitura, mas não muda a geometria das curvas.
+  const paths = useMemo(() => {
+    const first = epochs[0];
+    const last = epochs[epochs.length - 1];
+    const x = (time: number) => first === undefined || last === undefined || first === last
+      ? PADDING.left
+      : PADDING.left + ((time - first) / (last - first)) * plotWidth;
+    return series.map((item) => ({
+      item,
+      segments: segmentise(item.points, x, yScale).map((segment) => {
+        const line = smoothPath(segment);
+        return { line, fill: item.kind === "line" ? null : closeToBaseline(line, segment, baselineY) };
+      }),
+    }));
+  }, [epochs, series, plotWidth, yScale, baselineY]);
   const nowFraction = fractionForEpoch(nowEpochMs);
 
   const hasData = values.length > 0 && epochs.length > 0;
 
   const hoverEpoch = hoverIndex === null ? null : (epochs[hoverIndex] ?? null);
+
+  const readingIndex = Math.min(hoverIndex ?? 0, Math.max(0, epochs.length - 1));
+  const readingEpoch = epochs[readingIndex];
+  const reading = readingEpoch === undefined ? "" : [
+    relativeDayLabel(readingEpoch, nowEpochMs),
+    formatPortugalTime(readingEpoch),
+    ...series.map((item) => {
+      const value = item.points[readingIndex]?.value;
+      return `${item.label} ${value == null ? "sem dados" : `${formatY(value)} ${yUnit ?? ""}`}`;
+    }),
+  ].join(", ");
 
   const handlePointer = (event: ReactPointerEvent<SVGSVGElement>) => {
     const svg = svgRef.current;
@@ -205,7 +231,7 @@ export function AreaChart({
     const localX = ((event.clientX - rect.left) / rect.width) * width;
     const ratio = (localX - PADDING.left) / plotWidth;
     const index = Math.round(ratio * (epochs.length - 1));
-    setHoverIndex(Math.min(epochs.length - 1, Math.max(0, index)));
+    setPointerIndex(Math.min(epochs.length - 1, Math.max(0, index)));
   };
 
   return (
@@ -214,7 +240,8 @@ export function AreaChart({
           bolha flutuante, para não tapar a série que está a descrever. */}
       <div className="mb-2 flex min-h-[1.5rem] flex-wrap items-baseline gap-x-4 gap-y-1">
         {hoverEpoch !== null ? (
-          <>              <span className="font-mono text-xs font-semibold text-white tabular-nums">
+          <>
+            <span className="font-mono text-xs font-semibold text-white tabular-nums">
               {relativeDayLabel(hoverEpoch, nowEpochMs)} · {formatPortugalTime(hoverEpoch)}
             </span>
             {series.map((item) => {
@@ -241,7 +268,7 @@ export function AreaChart({
           </>
         ) : (
           <span className="text-xs text-white/55">
-            Passe o cursor ou toque no gráfico para ler valores hora a hora.
+            Toque na curva ou escolha a hora no seletor.
           </span>
         )}
       </div>
@@ -255,10 +282,10 @@ export function AreaChart({
             viewBox={`0 0 ${width} ${height}`}
             role="img"
             aria-label={ariaLabel}
-            className="touch-pan-y select-none"
+            className="max-w-full touch-pan-y select-none"
             onPointerMove={handlePointer}
             onPointerDown={handlePointer}
-            onPointerLeave={() => setHoverIndex(null)}
+            onPointerLeave={() => setPointerIndex(null)}
           >
             <defs>
               {series.map((item) => (
@@ -423,42 +450,18 @@ export function AreaChart({
             {/* Séries. A posição horizontal é derivada do instante e não do
                 índice, para que uma série mais curta do que o eixo continue
                 alinhada com as restantes. */}
-            {series.map((item) => {
-              const segments = segmentise(
-                item.points,
-                (epochMs) => {
-                  const fraction = fractionForEpoch(epochMs);
-                  return fraction === null ? PADDING.left : xForFraction(fraction);
-                },
-                yScale,
-              );
-              return (
-                <g key={item.id}>
-                  {item.kind !== "line"
-                    ? segments.map((segment, index) => (
-                        <path
-                          key={`fill-${index}`}
-                          d={closeToBaseline(smoothPath(segment), segment, baselineY)}
-                          fill={`url(#${gradientIdFor(item)})`}
-                        />
-                      ))
-                    : null}
-                  {segments.map((segment, index) => (
-                    <path
-                      key={`line-${index}`}
-                      d={smoothPath(segment)}
-                      fill="none"
-                      stroke={item.color}
-                      strokeWidth={item.subdued ? 1.4 : 2.2}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeDasharray={item.dashed ? "5 4" : undefined}
-                      opacity={item.subdued ? 0.85 : 1}
-                    />
-                  ))}
-                </g>
-              );
-            })}
+            {paths.map(({ item, segments }) => (
+              <g key={item.id}>
+                {segments.map(({ line, fill }, index) => (
+                  <g key={index}>
+                    {fill && <path d={fill} fill={`url(#${gradientIdFor(item)})`} />}
+                    <path d={line} fill="none" stroke={item.color}
+                      strokeWidth={item.subdued ? 1.75 : 2.6} strokeLinecap="round" strokeLinejoin="round"
+                      strokeDasharray={item.dashed ? "5 4" : undefined} opacity={item.subdued ? 0.85 : 1} />
+                  </g>
+                ))}
+              </g>
+            ))}
 
             {/* Preia-mar e baixa-mar. O marcador fica encostado ao topo ou ao
                 fundo da área de desenho, porque é aí que a maré está. */}
@@ -601,6 +604,20 @@ export function AreaChart({
           </div>
         )}
       </div>
+
+      {hasData && epochs.length > 1 && (
+        <label className="chart-hour-control">
+          Escolher hora
+          <input type="range" min={0} max={epochs.length - 1} step={1} value={readingIndex}
+            aria-valuetext={reading}
+            onFocus={() => setSelectedIndex(readingIndex)}
+            onChange={(event) => {
+              setPointerIndex(null);
+              setSelectedIndex(Number(event.currentTarget.value));
+            }}
+          />
+        </label>
+      )}
 
       {showLegend && series.length > 0 ? (
         <ul className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">

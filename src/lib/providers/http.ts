@@ -145,7 +145,7 @@ async function attemptFetch<T>(
         cache: "no-store",
       });
     } catch (error) {
-      if (timeoutController.signal.aborted) {
+      if (timeoutController.signal.aborted || (signal?.aborted && signal.reason?.name === "TimeoutError")) {
         throw new ProviderError(
           providerId,
           "tempo_limite",
@@ -178,7 +178,7 @@ async function attemptFetch<T>(
     } catch (error) {
       // Um corpo interrompido pelo tempo limite não é uma resposta inválida:
       // é um fornecedor lento, e o código de erro tem de o dizer.
-      if (timeoutController.signal.aborted) {
+      if (timeoutController.signal.aborted || (signal?.aborted && signal.reason?.name === "TimeoutError")) {
         throw new ProviderError(
           providerId,
           "tempo_limite",

@@ -46,8 +46,10 @@ export interface Diagnostics {
 export async function getForecastBundleDiagnostics(): Promise<Diagnostics> {
   const startedAt = Date.now();
   const coordinates = SPOTS.map((spot) => ({ lat: spot.lat, lon: spot.lon }));
+  const timeoutMs = configuredTimeoutMs();
   const context = {
-    timeoutMs: configuredTimeoutMs(),
+    timeoutMs,
+    signal: AbortSignal.timeout(timeoutMs),
     forecastDays: configuredForecastDays(),
   };
 

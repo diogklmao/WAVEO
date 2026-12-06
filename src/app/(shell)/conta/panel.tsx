@@ -33,7 +33,7 @@ export function AccountPanel({
   const [state, action, pending] = useActionState(updateProfile, INITIAL);
 
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="profile-spread">
       <Surface className="p-5 sm:p-6">
         <h2 className="font-display text-lg font-semibold tracking-tight text-white">Perfil</h2>
         <div className="mt-4 border-b border-white/12 pb-5">
@@ -72,7 +72,7 @@ export function AccountPanel({
               id="defaultSpot"
               name="defaultSpot"
               defaultValue={defaultSpot}
-              className={`${authInputClassName} appearance-none`}
+              className={authInputClassName}
             >
               <option value="">Sem praia predefinida</option>
               {SPOTS.map((spot) => (

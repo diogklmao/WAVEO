@@ -6,12 +6,9 @@
  * falta informação. Por isso a hierarquia é deliberada — os dados de
  * demonstração têm o aviso mais forte da aplicação, e a indisponibilidade
  * parcial é dita por palavras em vez de ser deixada a um valor em branco.
- *
- * Visualmente é um cartão de vidro claro sobre a fotografia, com linhas de onda
- * decorativas no canto e a pill "Dados em tempo real" no topo à direita.
  */
 
-import { IconAlert, IconChart, IconInfo, IconWave } from "@/components/icons";
+import { IconAlert, IconInfo, IconWave } from "@/components/icons";
 import { cx } from "@/components/ui/Surface";
 import {
   formatDayMonth,
@@ -47,26 +44,6 @@ const PROVIDER_STATUS_TONE: Record<ProviderStatus, string> = {
   desativado: "text-white/50",
 };
 
-/** Linhas de onda decorativas, no canto direito do cartão. */
-function WaveLines() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 320 120"
-      className="pointer-events-none absolute inset-y-0 right-0 h-full w-64 opacity-60"
-      fill="none"
-      stroke="rgba(255,255,255,0.85)"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      preserveAspectRatio="none"
-    >
-      <path d="M-10 42 Q 60 18 130 42 T 270 42 T 340 38" />
-      <path d="M-10 62 Q 60 40 130 62 T 270 62 T 340 58" opacity="0.7" />
-      <path d="M-10 84 Q 60 64 130 84 T 270 84 T 340 80" opacity="0.45" />
-    </svg>
-  );
-}
-
 export function DataStatusBanner({
   source,
   className,
@@ -79,31 +56,31 @@ export function DataStatusBanner({
       <div
         role="alert"
         className={cx(
-          "rounded-2xl border border-signal-marginal/50 bg-signal-marginal/10 p-4 sm:p-5",
+          "rounded-2xl border border-signal-marginal/50 bg-[#352c20] p-4 sm:p-5",
           className,
         )}
       >
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 text-signal-marginal">
+          <span className="mt-0.5 text-amber-200">
             <IconAlert size={20} />
           </span>
           <div className="min-w-0">
-            <p className="font-display text-sm font-semibold tracking-wide text-signal-marginal">
+            <p className="text-base font-semibold text-amber-200">
               Dados de demonstração — não são previsões
             </p>
-            <p className="mt-1.5 text-sm leading-relaxed text-mist-300">
-              Nenhum dos fornecedores de dados respondeu. Tudo o que vê nesta
-              página foi gerado localmente para demonstrar a interface e o
-              comportamento da aplicação. <strong className="font-semibold">
+            <p className="mt-1.5 text-sm leading-relaxed text-white/85">
+              Os fornecedores não responderam. Os valores apresentados foram
+              gerados para demonstração. <strong className="font-semibold">
                 Não utilize estes valores para decidir se vai surfar.
               </strong>
             </p>
             {source.notes.length > 0 ? (
-              <ul className="mt-2.5 space-y-1 text-xs text-mist-400">
-                {source.notes.map((note) => (
-                  <li key={note}>{note}</li>
-                ))}
-              </ul>
+              <details className="mt-2 text-sm text-white/80">
+                <summary className="w-fit cursor-pointer py-1">Detalhes dos fornecedores</summary>
+                <ul className="mt-1 space-y-1">
+                  {source.notes.map((note) => <li key={note}>{note}</li>)}
+                </ul>
+              </details>
             ) : null}
           </div>
         </div>
@@ -121,10 +98,8 @@ export function DataStatusBanner({
         className,
       )}
     >
-      <WaveLines />
 
       <div className="relative p-4 sm:p-5">
-        {/* Linha de topo: título + pill de tempo real */}
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="flex min-w-0 items-start gap-3">
             <span
@@ -161,45 +136,38 @@ export function DataStatusBanner({
                   restantes — não contam como condições más.
                 </p>
               ) : null}
-
-              {source.notes.length > 0 ? (
-                <ul className="mt-1.5 max-w-3xl space-y-1 text-xs leading-relaxed text-white/60">
-                  {source.notes.map((note) => (
-                    <li key={note}>{note}</li>
-                  ))}
-                </ul>
-              ) : null}
             </div>
           </div>
-
-          {!hasIssues ? (
-            <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/45 bg-white/45 px-3 py-1.5 text-xs font-semibold text-mist-200">
-              <span aria-hidden="true" className="live-dot size-2 rounded-full bg-emerald-500" />
-              Dados em tempo real
-              <IconChart size={14} className="text-tide-200" />
-            </span>
-          ) : null}
         </div>
 
-        {/* Linha inferior: fornecedores */}
-        <dl className="mt-4 grid gap-x-8 gap-y-3 border-t border-white/25 pt-3 text-xs min-[480px]:grid-cols-2 lg:grid-cols-3">
-          {source.providers.map((provider) => (
-            <div key={provider.id} className="min-w-0">
-              <dt className="font-semibold break-words text-white">{provider.name}</dt>
-              <dd className={cx("mt-0.5 break-words", PROVIDER_STATUS_TONE[provider.status])}>
-                {PROVIDER_STATUS_LABEL[provider.status]}
-                {provider.durationMs !== undefined
-                  ? ` · ${Math.round(provider.durationMs)} ms`
-                  : ""}
-              </dd>
-              {provider.missingVariables && provider.missingVariables.length > 0 ? (
-                <dd className="mt-0.5 max-w-[16rem] break-words text-white/50">
-                  Falta: {provider.missingVariables.join(", ")}
+        <details open={hasIssues || undefined} className="mt-2 pl-0 sm:pl-11">
+          <summary className="w-fit cursor-pointer py-1 text-xs font-medium text-white/75">Fontes e cobertura</summary>
+          {source.notes.length > 0 ? (
+            <ul className="mt-1.5 max-w-3xl space-y-1 text-xs leading-relaxed text-white/60">
+              {source.notes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          ) : null}
+          <dl className="mt-4 grid gap-x-8 gap-y-3 border-t border-white/25 pt-3 text-xs min-[480px]:grid-cols-2 lg:grid-cols-3">
+            {source.providers.map((provider) => (
+              <div key={provider.id} className="min-w-0">
+                <dt className="font-semibold break-words text-white">{provider.name}</dt>
+                <dd className={cx("mt-0.5 break-words", PROVIDER_STATUS_TONE[provider.status])}>
+                  {PROVIDER_STATUS_LABEL[provider.status]}
+                  {provider.durationMs !== undefined
+                    ? ` · ${Math.round(provider.durationMs)} ms`
+                    : ""}
                 </dd>
-              ) : null}
-            </div>
-          ))}
-        </dl>
+                {provider.missingVariables && provider.missingVariables.length > 0 ? (
+                  <dd className="mt-0.5 max-w-[16rem] break-words text-white/50">
+                    Falta: {provider.missingVariables.join(", ")}
+                  </dd>
+                ) : null}
+              </div>
+            ))}
+          </dl>
+        </details>
       </div>
     </div>
   );

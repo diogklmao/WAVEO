@@ -10,6 +10,7 @@
 "use server";
 
 import { filterKnownSlugs, missingOnServer } from "./sync";
+import { getCurrentUser } from "./session";
 import { createClient } from "./server";
 
 async function requireClient() {
@@ -18,13 +19,13 @@ async function requireClient() {
 
 /** Lista de slugs favoritos do utilizador atual. Lista vazia se anónimo. */
 export async function getServerFavourites(): Promise<string[]> {
+  const user = await getCurrentUser();
+  if (!user) return [];
   const supabase = await requireClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return [];
   const { data, error } = await supabase
     .from("favourites")
     .select("spot_slug")
-    .eq("user_id", auth.user.id)
+    .eq("user_id", user.id)
     .order("created_at", { ascending: false });
   if (error || !data) return [];
   return filterKnownSlugs(data.map((row) => row.spot_slug));

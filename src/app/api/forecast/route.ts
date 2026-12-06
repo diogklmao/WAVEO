@@ -17,14 +17,19 @@
 import { NextResponse } from "next/server";
 import { getAllSpotSummaries, getSpotForecast } from "@/lib/forecast";
 import { configuredTtlMs } from "@/lib/cache";
-import type { ApiError } from "@/lib/types";
+import type { ApiError, DataSourceInfo } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-function cacheHeaders(): HeadersInit {
-  const seconds = Math.max(60, Math.round(configuredTtlMs() / 1000));
+function cacheHeaders(source: DataSourceInfo): HeadersInit {
+  const now = Date.now();
+  const remaining = source.fetchedAtEpochMs + configuredTtlMs() - now;
+  const untilHour = 3_600_000 - (now % 3_600_000);
+  const seconds = Math.floor(Math.min(remaining, untilHour) / 1000);
   return {
-    "Cache-Control": `public, s-maxage=${seconds}, stale-while-revalidate=${seconds * 4}`,
+    "Cache-Control": source.stale || seconds <= 0
+      ? "no-store"
+      : `public, max-age=0, s-maxage=${seconds}, must-revalidate`,
   };
 }
 
@@ -49,11 +54,11 @@ export async function GET(request: Request): Promise<NextResponse> {
         );
       }
 
-      return NextResponse.json(forecast, { headers: cacheHeaders() });
+      return NextResponse.json(forecast, { headers: cacheHeaders(forecast.source) });
     }
 
     const { summaries, source } = await getAllSpotSummaries();
-    return NextResponse.json({ summaries, source }, { headers: cacheHeaders() });
+    return NextResponse.json({ summaries, source }, { headers: cacheHeaders(source) });
   } catch (error) {
     const message =
       error instanceof Error

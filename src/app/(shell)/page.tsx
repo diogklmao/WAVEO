@@ -9,7 +9,7 @@
 
 import { notFound } from "next/navigation";
 import { SpotDashboard } from "@/components/dashboard/SpotDashboard";
-import { getAllSpotSummaries, getSpotForecast } from "@/lib/forecast";
+import { getDashboardPeers, getSpotForecast } from "@/lib/forecast";
 import { DEFAULT_SPOT_SLUG, SPOTS, isKnownSpotSlug } from "@/lib/spots";
 import { getSessionProfile } from "@/lib/supabase/session";
 
@@ -31,8 +31,9 @@ export default async function HomePage({
   //
   // Sem `?spot=`, a praia predefinida do perfil é a preferência do utilizador
   // com sessão; convidados (ou conta sem preferência) veem a praia padrão.
-  const session = await getSessionProfile();
-  const preferred = session.defaultSpotSlug;
+  const preferred = candidate && isKnownSpotSlug(candidate)
+    ? null
+    : (await getSessionProfile()).defaultSpotSlug;
   const slug =
     candidate && isKnownSpotSlug(candidate)
       ? candidate
@@ -44,7 +45,7 @@ export default async function HomePage({
 
   const [forecast, all] = await Promise.all([
     getSpotForecast(slug, nowEpochMs),
-    getAllSpotSummaries(nowEpochMs),
+    getDashboardPeers(nowEpochMs, true),
   ]);
 
   if (!forecast) notFound();
@@ -53,7 +54,7 @@ export default async function HomePage({
     <SpotDashboard
       forecast={forecast}
       nowEpochMs={nowEpochMs}
-      allSummaries={all.summaries}
+      allSummaries={all}
       spots={SPOTS}
       showComparison
     />

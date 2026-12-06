@@ -29,6 +29,33 @@ it("preserva a última previsão durante uma falha e só depois recorre à demon
     mode: "parcial", stale: true, fetchedAtEpochMs: start,
   });
 
+  await vi.advanceTimersByTimeAsync(0);
   vi.setSystemTime(start + 7 * 3_600_000);
   expect((await getSpotForecast("matosinhos"))?.source.mode).toBe("demo");
+});
+
+it("responde com a cache expirada enquanto uma única atualização está pendente", async () => {
+  vi.useFakeTimers();
+  const start = Date.UTC(2026, 11, 5, 12);
+  vi.setSystemTime(start);
+  vi.stubEnv("WAVEO_CACHE_TTL_SECONDS", "60");
+  const payload = (height: number) => Response.json({
+    hourly: { time: ["2026-12-05T12:00"], wave_height: [height] },
+  });
+  const provider = vi.fn(async () => payload(1.4));
+  vi.stubGlobal("fetch", provider);
+  await getSpotForecast("matosinhos");
+  const calls = provider.mock.calls.length;
+  let release!: () => void;
+  const gate = new Promise<void>((done) => { release = done; });
+  provider.mockImplementation(async () => { await gate; return payload(2); });
+  vi.setSystemTime(start + 61_000);
+  const visits = await Promise.all([getSpotForecast("matosinhos"), getSpotForecast("espinho")]);
+  expect(visits.every((visit) => visit?.source.stale)).toBe(true);
+  expect(provider).toHaveBeenCalledTimes(calls * 2);
+  release();
+  await vi.advanceTimersByTimeAsync(0);
+  const fresh = await getSpotForecast("matosinhos");
+  expect(fresh?.current?.waveHeight).toBe(2);
+  expect(fresh?.source.stale).toBe(false);
 });

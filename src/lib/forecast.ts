@@ -86,6 +86,7 @@ interface ForecastBundle {
 const cacheHost = globalThis as typeof globalThis & {
   __waveoBundleCache?: TtlCache<ForecastBundle>;
 };
+const nextRefresh = new Map<string, number>();
 const bundleCache = (cacheHost.__waveoBundleCache ??= new TtlCache<ForecastBundle>(8));
 
 /* =============================================================================
@@ -124,6 +125,21 @@ export async function getAllSpotSummaries(
   };
 }
 
+/** Dados públicos que a faixa de praias e a comparação efetivamente mostram. */
+export async function getDashboardPeers(nowMs: number, compare: boolean) {
+  const bundle = await getForecastBundle();
+  return bundle.entries.map((entry) => {
+    const scored = scoredSeries(entry);
+    const current = currentEntry(scored, nowMs);
+    return {
+      spot: { id: entry.spot.id, slug: entry.spot.slug, name: entry.spot.name },
+      score: current?.score ?? unavailableScore(),
+      current: current?.hour ?? null,
+      bestWindow: compare ? findBestWindow(scored, nowMs) : null,
+    };
+  });
+}
+
 /** Lista de slugs disponíveis, para rotas estáticas. */
 export function availableSpotSlugs(): string[] {
   return SPOTS.map((s) => s.slug);
@@ -132,6 +148,7 @@ export function availableSpotSlugs(): string[] {
 /** Limpa a cache de previsão. Usado em testes e em desenvolvimento. */
 export function clearForecastCache(): void {
   bundleCache.clear();
+  nextRefresh.clear();
 }
 
 /* =============================================================================
@@ -145,27 +162,22 @@ async function getForecastBundle(): Promise<ForecastBundle> {
   const cached = bundleCache.get(key);
   if (cached) return cached;
 
-  try {
-    const fresh = await bundleCache.resolve(key, configuredTtlMs(), () =>
-      buildBundle(forecastDays, key),
-    );
-    return fresh;
-  } catch (error) {
-    // O fornecedor falhou. Se tivermos uma versão recente em cache,
-    // servimo-la marcada como desatualizada — é mais útil do que um erro.
-    const stale = bundleCache.getStale(key);
-    if (stale) {
-      return {
-        ...stale.value,
-        // Um pacote de demonstração continua a ser demonstração: rebaixá-lo a
-        // "parcial" faria desaparecer o aviso que impede estes valores de
-        // serem lidos como previsão real.
-        mode: stale.value.mode === "demo" ? "demo" : "parcial",
-        notes: stalenessNotes(stale.value),
-      };
-    }
-    throw error;
+  const refresh = () => bundleCache.resolve(key, configuredTtlMs(), () =>
+    buildBundle(forecastDays, key),
+  );
+  const stale = bundleCache.getStale(key);
+  if (!stale) return refresh();
+
+  // Une requisições concorrentes e limita as novas tentativas durante uma falha.
+  if (Date.now() >= (nextRefresh.get(key) ?? 0)) {
+    nextRefresh.set(key, Date.now() + Math.min(configuredTtlMs(), 30_000));
+    void refresh().catch(() => { /* O último pacote continua marcado como expirado. */ });
   }
+  return {
+    ...stale.value,
+    mode: stale.value.mode === "demo" ? "demo" : "parcial",
+    notes: [...stale.value.notes, "A atualização está pendente. São apresentados os últimos dados obtidos."],
+  };
 }
 
 async function buildBundle(forecastDays: number, cacheKey: string): Promise<ForecastBundle> {
@@ -174,8 +186,10 @@ async function buildBundle(forecastDays: number, cacheKey: string): Promise<Fore
     lon: spot.lon,
   }));
 
+  const timeoutMs = configuredTimeoutMs();
   const context = {
-    timeoutMs: configuredTimeoutMs(),
+    timeoutMs,
+    signal: AbortSignal.timeout(timeoutMs),
     forecastDays,
   };
 
@@ -305,13 +319,15 @@ function buildSpotEntry(
   hours: HourlyForecast[],
 ): SpotBundleEntry {
   const tideSeries = buildTideSeries(hours);
-  return {
+  const entry = {
     spot,
     hours,
     tideSeries,
     // Sem explicações: só a hora apresentada como "agora" as recebe.
     scored: evaluateHours(spot, hours, tideSeries),
   };
+  if (process.env.NODE_ENV !== "production") developmentScores.set(entry, entry.scored);
+  return entry;
 }
 
 function assembleSpotForecast(
@@ -369,12 +385,19 @@ function assembleSpotSummary(
  * Série pontuada de um spot.
  *
  * Em produção vem pronta da cache do pacote. Em desenvolvimento é recalculada
- * a cada pedido: a cache sobrevive ao HMR e, durante o ajuste do motor, isso
+ * uma vez por entrada após recarregar o módulo: a cache sobrevive ao HMR e, durante o ajuste do motor, isso
  * faria a interface mostrar números que já não correspondem ao código.
  */
+const developmentScores = new WeakMap<SpotBundleEntry, ScoredHour[]>();
+
 function scoredSeries(entry: SpotBundleEntry): ScoredHour[] {
   if (process.env.NODE_ENV === "production") return entry.scored;
-  return evaluateHours(entry.spot, entry.hours, entry.tideSeries);
+  let scored = developmentScores.get(entry);
+  if (!scored) {
+    scored = evaluateHours(entry.spot, entry.hours, entry.tideSeries);
+    developmentScores.set(entry, scored);
+  }
+  return scored;
 }
 
 /**
@@ -483,13 +506,6 @@ function buildNotes(context: {
     );
   }
   return notes;
-}
-
-function stalenessNotes(bundle: ForecastBundle): string[] {
-  return [
-    ...bundle.notes,
-    "Os fornecedores estão inacessíveis neste momento. Estão a ser apresentados os últimos dados obtidos, que podem já não refletir as condições atuais.",
-  ];
 }
 
 /** Nomes em PT-PT para as variáveis que os fornecedores não devolveram. */

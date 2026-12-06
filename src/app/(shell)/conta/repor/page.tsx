@@ -34,7 +34,7 @@ export default async function ReporPage() {
       >
         <Link
           href="/recuperar"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-300/50 bg-cyan-300/15 px-4 py-2.5 text-sm font-semibold text-cyan-100 transition-all hover:bg-cyan-300/25 min-h-11"
+          className="account-submit"
         >
           Pedir novo link
         </Link>

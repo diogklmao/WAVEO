@@ -92,11 +92,11 @@ export class TtlCache<T> {
 
     const promise = producer()
       .then((value) => {
-        this.set(key, value, ttlMs);
+        if (this.inFlight.get(key) === promise) this.set(key, value, ttlMs);
         return value;
       })
       .finally(() => {
-        this.inFlight.delete(key);
+        if (this.inFlight.get(key) === promise) this.inFlight.delete(key);
       });
 
     this.inFlight.set(key, promise);
@@ -105,6 +105,7 @@ export class TtlCache<T> {
 
   /** Marca explicitamente uma chave como inválida. */
   invalidate(key: string): void {
+    this.inFlight.delete(key);
     this.entries.delete(key);
   }
 
@@ -131,7 +132,7 @@ export function configuredTtlMs(): number {
 export function configuredTimeoutMs(): number {
   const raw = process.env.WAVEO_PROVIDER_TIMEOUT_MS;
   const parsed = raw ? Number(raw) : Number.NaN;
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 8000;
+  return Number.isFinite(parsed) && parsed > 0 ? Math.max(1, Math.min(2_147_483_647, Math.round(parsed))) : 8000;
 }
 
 /** Número de dias de previsão a pedir, limitado ao que os fornecedores aceitam. */

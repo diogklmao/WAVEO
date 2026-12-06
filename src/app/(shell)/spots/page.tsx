@@ -8,11 +8,11 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IconClose, IconTrophy } from "@/components/icons";
+import { IconArrowRight, IconClose, IconMap } from "@/components/icons";
 import { DataStatusBanner } from "@/components/layout/DataStatusBanner";
-import { PageIntro } from "@/components/layout/PageIntro";
+import { AtlasPhoto } from "@/components/spots/AtlasPhoto";
+import "@/components/spots/atlas.css";
 import { SpotList, sortByScore } from "@/components/spots/SpotList";
-import { ScoreBadge } from "@/components/ui/Surface";
 import { getAllSpotSummaries } from "@/lib/forecast";
 import { formatScore, scoreBandHint, scoreBandLabel } from "@/lib/format";
 import { SPOTS } from "@/lib/spots";
@@ -71,18 +71,34 @@ export default async function SpotsPage({
     : (ordered.find((summary) => summary.score.band !== "indisponivel") ?? null);
   const withData = summaries.filter((summary) => summary.score.band !== "indisponivel").length;
 
+  const warn = source.mode !== "real" || source.stale || source.unavailable.length > 0;
   return (
-    <div className="flex flex-col gap-8">
-      <PageIntro
-        eyebrow="Comparação"
-        title="Onde está melhor agora"
-        description="A mesma pontuação, calculada com as características próprias de cada praia. Uma ondulação que funciona em Peniche pode não funcionar em Espinho — a orientação da praia, o tipo de fundo e a tolerância ao vento são diferentes."
-      />
-
-      <DataStatusBanner source={source} />
+    <div className="atlas-page">
+      {warn && <DataStatusBanner source={source} />}
+      <header className={best ? "atlas-cover" : "atlas-heading"}>
+        <div className="atlas-cover-text">
+          <h1>Onde está melhor agora</h1>
+          <p>Praias por pontuação atual.</p>
+          <Link className="atlas-button" href="/mapa"><IconMap size={17} /> Ver no mapa</Link>
+        </div>
+        {best && (
+          <div className="atlas-cover-feature">
+            <AtlasPhoto slug={best.spot.slug} name={best.spot.name} priority />
+            <div className="atlas-feature-caption">
+              <div>
+                <p>Melhor pontuação agora</p>
+                <h2><Link href={`/spots/${best.spot.slug}`}>{best.spot.name} <IconArrowRight size={20} /></Link></h2>
+              </div>
+              <div className="atlas-feature-score"><strong>{formatScore(best.score.value)}<small>/10</small></strong><span>{scoreBandLabel(best.score.band)}</span></div>
+              <p className="atlas-feature-summary">{best.score.summary}</p>
+            </div>
+          </div>
+        )}
+      </header>
+      {!warn && <DataStatusBanner source={source} />}
 
       {searching ? (
-        <p className="surface flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm" role="status">
+        <p className="glass glass-panel atlas-search-status" role="status">
           <span className="min-w-0 text-white/85">
             {ordered.length === 0 ? (
               <>Nenhum spot corresponde a “{query.trim()}”.</>
@@ -94,7 +110,7 @@ export default async function SpotsPage({
           </span>
           <Link
             href="/spots"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/85 transition-colors hover:border-cyan-300/50 hover:text-white"
+            className="atlas-button"
           >
             <IconClose size={13} />
             Limpar pesquisa
@@ -102,39 +118,12 @@ export default async function SpotsPage({
         </p>
       ) : null}
 
-      {best ? (
-        <section className="surface surface-accent flex flex-wrap items-center justify-between gap-x-8 gap-y-4 p-5 sm:p-6">
-          <div className="flex min-w-0 items-start gap-4">
-            <span className="mt-0.5 shrink-0 text-cyan-200">
-              <IconTrophy size={22} />
-            </span>
-            <div className="min-w-0">
-              <p className="label-eyebrow">Melhor pontuação agora</p>
-              <h2 className="font-display mt-1.5 text-xl font-bold text-white">
-                {best.spot.name}
-              </h2>
-              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-white/75">
-                {best.score.summary}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="text-right">
-              <p className="metric-hero font-mono text-3xl tabular-nums">
-                {formatScore(best.score.value)}
-              </p>
-              <p className="text-xs text-white/65">{scoreBandLabel(best.score.band)}</p>
-            </div>
-            <ScoreBadge score={best.score.value} band={best.score.band} showValue={false} />
-          </div>
-        </section>
-      ) : null}
-
       <section aria-labelledby="todos-os-spots" className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">            <h2 id="todos-os-spots" className="font-display text-lg font-semibold text-white">
+        <div className="atlas-list-heading">
+          <h2 id="todos-os-spots" className="font-display text-lg font-semibold text-white">
             {searching
               ? `${ordered.length} ${ordered.length === 1 ? "resultado" : "resultados"}`
-              : `${SPOTS.length} spots acompanhados`}
+              : `${SPOTS.length} praias acompanhadas`}
           </h2>
           <p className="text-xs text-white/55">
             {searching
@@ -157,6 +146,7 @@ export default async function SpotsPage({
         />
       </section>
 
+      <p className="atlas-footnote"><Link href="/sobre#fotografias">Créditos das fotografias</Link></p>
       <p className="text-xs leading-relaxed text-white/55">
         Todas as praias estão viradas a oeste, pelo que o vento favorável é, em
         quase todos os casos, de leste. Ainda assim, cada uma tem a sua própria

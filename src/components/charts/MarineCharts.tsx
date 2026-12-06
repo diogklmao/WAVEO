@@ -12,32 +12,24 @@
  * atravessa para o browser.
  */
 
-import { AreaChart, type ChartAnnotation, type ValueBand } from "./AreaChart";
-import type { ChartSeries } from "./chart-utils";
+import { cache } from "react";
+import { DeferredChart } from "./DeferredChart";
+import type { ChartAnnotation, ValueBand } from "./AreaChart";
+import type { ChartColumn } from "./chart-utils";
 import { formatPortugalTime } from "@/lib/time";
 import type { HourlyForecast, Range, SurfWindow, TideExtreme } from "@/lib/types";
 
-/**
- * Paleta das séries. O ciano é a assinatura da aplicação; o âmbar é reservado
- * ao vento, que é o fator que mais rapidamente estraga um dia de surf e por
- * isso merece a única cor quente do sistema.
- */
 export const CHART_COLORS = {
-  wave: "#22d3ee",
-  swell: "#2dd4bf",
+  wave: "#84d8df",
+  swell: "#ffad8b",
   windWave: "#94a3b8",
-  period: "#a5b4fc",
-  wind: "#f59e0b",
-  gust: "#f87171",
-  tide: "#22d3ee",
+  period: "#c7aff6",
+  wind: "#ffd15c",
+  gust: "#ff9984",
+  tide: "#9bbafa",
 } as const;
 
-function toPoints(
-  hours: readonly HourlyForecast[],
-  pick: (hour: HourlyForecast) => number | null,
-) {
-  return hours.map((hour) => ({ epochMs: hour.epochMs, value: pick(hour) }));
-}
+const timelineFor = cache((hours: readonly HourlyForecast[]) => hours.map((hour) => hour.epochMs));
 
 function highlightFrom(window: SurfWindow | null) {
   if (!window) return null;
@@ -63,20 +55,21 @@ export function WaveHeightChart({
   bestWindow?: SurfWindow | null;
   idealRange?: Range;
 }) {
-  const series: ChartSeries[] = [
+  const series: ChartColumn[] = [
     {
       id: "waveHeight",
       label: "Altura total",
       color: CHART_COLORS.wave,
       kind: "area",
-      points: toPoints(hours, (hour) => hour.waveHeight),
+      values: hours.map((hour) => hour.waveHeight),
     },
     {
       id: "swellHeight",
       label: "Componente de swell",
       color: CHART_COLORS.swell,
       kind: "line",
-      points: toPoints(hours, (hour) => hour.swellHeight),
+      dashed: true,
+      values: hours.map((hour) => hour.swellHeight),
     },
   ];
 
@@ -92,8 +85,9 @@ export function WaveHeightChart({
     : [];
 
   return (
-    <AreaChart
-      series={series}
+    <DeferredChart
+      columns={series}
+      timeline={timelineFor(hours)}
       nowEpochMs={nowEpochMs}
       highlight={highlightFrom(bestWindow)}
       yBands={bands}
@@ -118,20 +112,21 @@ export function PeriodChart({
   nowEpochMs: number;
   idealRange?: Range;
 }) {
-  const series: ChartSeries[] = [
+  const series: ChartColumn[] = [
     {
       id: "wavePeriod",
       label: "Período de pico",
       color: CHART_COLORS.period,
       kind: "area",
-      points: toPoints(hours, (hour) => hour.wavePeriod),
+      values: hours.map((hour) => hour.wavePeriod),
     },
     {
       id: "swellPeriod",
       label: "Período do swell",
       color: CHART_COLORS.wave,
       kind: "line",
-      points: toPoints(hours, (hour) => hour.swellPeriod),
+      dashed: true,
+      values: hours.map((hour) => hour.swellPeriod),
     },
   ];
 
@@ -147,8 +142,9 @@ export function PeriodChart({
     : [];
 
   return (
-    <AreaChart
-      series={series}
+    <DeferredChart
+      columns={series}
+      timeline={timelineFor(hours)}
       nowEpochMs={nowEpochMs}
       yBands={bands}
       yFloor={0}
@@ -172,13 +168,13 @@ export function WindChart({
   nowEpochMs: number;
   windTolerance?: number;
 }) {
-  const series: ChartSeries[] = [
+  const series: ChartColumn[] = [
     {
       id: "windSpeed",
       label: "Velocidade",
       color: CHART_COLORS.wind,
       kind: "area",
-      points: toPoints(hours, (hour) => hour.windSpeed),
+      values: hours.map((hour) => hour.windSpeed),
     },
     {
       id: "windGust",
@@ -187,7 +183,7 @@ export function WindChart({
       kind: "line",
       dashed: true,
       subdued: true,
-      points: toPoints(hours, (hour) => hour.windGust),
+      values: hours.map((hour) => hour.windGust),
     },
   ];
 
@@ -219,8 +215,9 @@ export function WindChart({
     );
 
   return (
-    <AreaChart
-      series={series}
+    <DeferredChart
+      columns={series}
+      timeline={timelineFor(hours)}
       nowEpochMs={nowEpochMs}
       yBands={bands}
       bearingMarkers={bearingMarkers}
@@ -245,13 +242,13 @@ export function TideChart({
   nowEpochMs: number;
   extremes?: TideExtreme[];
 }) {
-  const series: ChartSeries[] = [
+  const series: ChartColumn[] = [
     {
       id: "seaLevel",
       label: "Nível do mar",
       color: CHART_COLORS.tide,
       kind: "area",
-      points: toPoints(hours, (hour) => hour.seaLevelHeight),
+      values: hours.map((hour) => hour.seaLevelHeight),
     },
   ];
 
@@ -262,8 +259,9 @@ export function TideChart({
   }));
 
   return (
-    <AreaChart
-      series={series}
+    <DeferredChart
+      columns={series}
+      timeline={timelineFor(hours)}
       nowEpochMs={nowEpochMs}
       annotations={annotations}
       showLegend={false}

@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   // `/_next/*`. Sem esta lista, o Next avisa e deixará de o permitir.
   allowedDevOrigins: ["192.168.102.1", "*.local"],
   experimental: {
+    cpus: 2,
     // O Router Cache do cliente guarda a página durante este tempo. Sem isto,
     // cada clique numa praia voltava a pedir e a renderizar a página inteira no
     // servidor. Os dados em si já só mudam a cada 15 minutos, pelo que 60

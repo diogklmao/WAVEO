@@ -9,7 +9,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SpotDashboard } from "@/components/dashboard/SpotDashboard";
-import { getAllSpotSummaries, getSpotForecast } from "@/lib/forecast";
+import { getDashboardPeers, getSpotForecast } from "@/lib/forecast";
 import { SPOTS, getSpotBySlug } from "@/lib/spots";
 
 // Reavaliação por pedido: os dados nunca ficam congelados na compilação.
@@ -56,7 +56,7 @@ export default async function SpotPage({ params }: { params: Promise<{ slug: str
 
   const [forecast, all] = await Promise.all([
     getSpotForecast(slug, nowEpochMs),
-    getAllSpotSummaries(nowEpochMs),
+    getDashboardPeers(nowEpochMs, false),
   ]);
 
   if (!forecast) notFound();
@@ -65,7 +65,7 @@ export default async function SpotPage({ params }: { params: Promise<{ slug: str
     <SpotDashboard
       forecast={forecast}
       nowEpochMs={nowEpochMs}
-      allSummaries={all.summaries}
+      allSummaries={all}
       spots={SPOTS}
       linkMode="path"
     />

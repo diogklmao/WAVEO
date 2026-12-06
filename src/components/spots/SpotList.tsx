@@ -34,13 +34,9 @@ export function SpotList({
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="atlas-list">
       {summaries.map((summary) => (
-        <li key={summary.spot.id} className="flex">
-          <div className="flex w-full">
-            <SpotCard summary={summary} nowEpochMs={nowEpochMs} />
-          </div>
-        </li>
+        <li key={summary.spot.id}><SpotCard summary={summary} nowEpochMs={nowEpochMs} /></li>
       ))}
     </ul>
   );
@@ -49,23 +45,12 @@ export function SpotList({
 /** Estado de carregamento com a mesma geometria da lista final. */
 export function SpotListSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+    <ul className="atlas-list" aria-hidden="true">
       {Array.from({ length: count }, (_, index) => (
-        <li key={index}>
-          <div className="surface flex flex-col gap-4 p-5">
-            <div className="skeleton h-5 w-2/3" />
-            <div className="skeleton h-3 w-1/3" />
-            <div className="flex items-center justify-between">
-              <div className="skeleton h-7 w-24" />
-              <div className="skeleton h-8 w-24" />
-            </div>
-            <div className="grid grid-cols-2 gap-3 border-t border-abyss-500/40 pt-4">
-              <div className="skeleton h-10" />
-              <div className="skeleton h-10" />
-              <div className="skeleton h-10" />
-              <div className="skeleton h-10" />
-            </div>
-          </div>
+        <li key={index} className="atlas-row-skeleton">
+          <div className="skeleton h-12 w-12" />
+          <div className="skeleton h-5 w-1/3" />
+          <div className="skeleton ml-auto h-7 w-16" />
         </li>
       ))}
     </ul>

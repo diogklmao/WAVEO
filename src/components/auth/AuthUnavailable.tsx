@@ -21,20 +21,19 @@ export function AuthUnavailable({
     <AuthCard
       eyebrow={eyebrow}
       title={title}
-      description="As contas ainda não foram ativadas neste ambiente. Pode continuar a usar a WAVEO como convidado — os favoritos ficam guardados neste browser."
+      description="Contas indisponíveis. Pode consultar a previsão e guardar praias neste navegador."
     >
-      <p className="flex items-start gap-2.5 rounded-xl border border-white/15 bg-white/8 px-3.5 py-3 text-sm leading-relaxed text-white/70">
+      <p className="account-note">
         <span className="mt-0.5 shrink-0 text-cyan-200">
           <IconInfo size={16} />
         </span>
-        Quando as contas forem ativadas, os favoritos deste browser passam
-        automaticamente para a conta.
+        Quando as contas estiverem disponíveis, os seus favoritos serão sincronizados ao entrar.
       </p>
       <Link
         href="/"
-        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-medium text-white/85 transition-all hover:text-white active:scale-[0.98]"
+        className="account-submit"
       >
-        Voltar ao início
+        Consultar a previsão
       </Link>
     </AuthCard>
   );
