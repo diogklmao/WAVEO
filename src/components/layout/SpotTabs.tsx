@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
 import { cx } from "@/components/ui/Surface";
@@ -11,6 +11,10 @@ function SpotName({ name }: { name: string }) {
   const { pending } = useLinkStatus();
   return <span aria-busy={pending}>{name}</span>;
 }
+
+// App Router can replace a [slug] segment in the same commit. Hand the visible
+// transform to its successor, including a transition interrupted midway.
+let handoff: { mode: string; time: number; width: number; transform: string; scroll: number } | null = null;
 
 export function SpotTabs({
   spots, activeSlug, linkMode = "path", scores, className,
@@ -23,15 +27,52 @@ export function SpotTabs({
 }) {
   const router = useRouter();
   const rail = useRef<HTMLUListElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const list = rail.current;
-    const link = list?.querySelector<HTMLElement>("[aria-current]");
-    if (!list || !link || list.scrollWidth <= list.clientWidth) return;
-    const delta = link.getBoundingClientRect().left - list.getBoundingClientRect().left;
-    if (delta < 0 || delta + link.offsetWidth > list.clientWidth) {
-      list.scrollLeft += delta - (list.clientWidth - link.offsetWidth) / 2;
+    const link = list?.querySelector<HTMLAnchorElement>("a[aria-current]");
+    if (!list || !link) return;
+    const previous = handoff;
+    handoff = null;
+    if (previous && previous.mode === linkMode && previous.width === list.clientWidth &&
+        performance.now() - previous.time < 100 && previous.transform !== "none") {
+      list.scrollLeft = previous.scroll;
+      list.style.setProperty("--station-position", previous.transform);
+      list.dataset.indicator = "ready";
+      // Commit the starting transform before applying the next destination.
+      getComputedStyle(list, "::before").getPropertyValue("transform");
     }
-  }, [activeSlug]);
+    function measure(resized = false) {
+      if (!list || !link) return;
+      const box = link.getBoundingClientRect();
+      const bounds = list.getBoundingClientRect();
+      const left = box.left - bounds.left + list.scrollLeft;
+      const top = box.top - bounds.top + list.scrollTop;
+      list.style.setProperty("--station-radius", `${2200 / Math.max(1, box.width)}px`);
+      const position = `translate(${left}px, ${top}px) scale(${box.width / 100}, ${box.height / 44})`;
+      if (resized && position !== list.style.getPropertyValue("--station-position")) {
+        // A responsive row can wrap. Snap to its new layout without crossing other rows.
+        list.dataset.reflow = "";
+      }
+      list.style.setProperty("--station-position", position);
+      list.dataset.indicator = "ready";
+      if (list.hasAttribute("data-reflow")) {
+        getComputedStyle(list, "::before").getPropertyValue("transform");
+        list.removeAttribute("data-reflow");
+      }
+      if (box.left < bounds.left || box.right > bounds.right) {
+        list.scrollLeft = left - (list.clientWidth - box.width) / 2;
+      }
+    }
+    measure();
+    const observer = new ResizeObserver(() => measure(true));
+    observer.observe(list);
+    for (const item of list.children) observer.observe(item);
+    return () => {
+      observer.disconnect();
+      handoff = { mode: linkMode, time: performance.now(), width: list.clientWidth,
+        transform: getComputedStyle(list, "::before").transform, scroll: list.scrollLeft };
+    };
+  }, [activeSlug, linkMode]);
 
   return (
     <nav aria-label="Escolher spot" className={cx("station-selector", className)}>

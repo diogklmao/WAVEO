@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useId, type CSSProperties } from "react";
+import { Waterline } from "@/components/ui/Waterline";
 
 const NAV = [
   { href: "/", label: "Previsão" },
@@ -20,6 +22,7 @@ function isActive(pathname: string, href: string): boolean {
 
 export function SiteNavigation() {
   const pathname = usePathname();
+  const refractionId = useId();
 
   const index = NAV.findIndex(({ href }) => isActive(pathname, href));
 
@@ -27,23 +30,35 @@ export function SiteNavigation() {
     <nav
       aria-label="Navegação principal"
       className="site-navigation glass glass-panel"
+      style={{ "--waterline-refraction": `url("#${refractionId}")` } as CSSProperties}
     >
-      <ul className="nav-links" style={{ "--active-tab": index } as React.CSSProperties} data-active={index >= 0}>
-        {NAV.map(({ href, label }, tabIndex) => {
-          const active = tabIndex === index;
-          return (
-            <li key={href}>
-              <Link
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className="nav-link"
-              >
-                {label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <svg width="0" height="0" aria-hidden="true" className="absolute pointer-events-none">
+        <defs>
+          <filter id={refractionId} colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency=".025 .12" numOctaves="1" result="water" />
+            <feDisplacementMap in="SourceGraphic" in2="water" scale="4" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+      </svg>
+      <div className="waterline-track" style={{ "--active-tab": index, "--tab-count": NAV.length } as CSSProperties} data-selection={index}>
+        <Waterline />
+        <ul className="nav-links">
+          {NAV.map(({ href, label }, tabIndex) => {
+            const active = tabIndex === index;
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className="nav-link"
+                >
+                  <span>{label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </nav>
   );
 }
