@@ -30,7 +30,7 @@ export function SpotCard({ summary, showFavourite = true }: {
       <div className="atlas-row-location">
         {spotPhotos[spot.slug] && <Image src={`/img/spots/${spot.slug}.webp`} alt="" width={100} height={100} sizes="65px" className="atlas-thumb" />}
         <div>
-          <p>{spot.municipality !== spot.name && `${spot.municipality} · `}{spot.region}</p>
+          <p>{spot.locality && `${spot.locality} · `}{spot.municipality !== spot.name && `${spot.municipality} · `}{spot.region}</p>
           <h3><Link className="atlas-row-link" href={`/spots/${spot.slug}`}>{spot.name}<span className="sr-only"> — ver previsão</span></Link></h3>
         </div>
       </div>

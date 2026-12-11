@@ -18,10 +18,9 @@ import type { ScoredHour } from "./evaluate";
 
 const HOUR_MS = 3_600_000;
 
-/** Cada intervalo termina uma hora depois da amostra inicial. Para respeitar
- * o limite da Capitania, ainda tem de haver luz uma hora depois desse fim. */
-export function sessionHours(spot: SurfSpot, scored: readonly ScoredHour[]): readonly ScoredHour[] {
-  if (!spot.access?.oneHourBeforeSunset) return scored;
+/** Uma sessão ocupa a hora inteira. A margem editorial de uma hora de luz
+ * depois do fim também respeita o limite documentado no Cabedelo. */
+export function sessionHours(scored: readonly ScoredHour[]): readonly ScoredHour[] {
   return scored.filter(({ hour }, i) => {
     const end = scored[i + 1]?.hour;
     const margin = scored[i + 2]?.hour;

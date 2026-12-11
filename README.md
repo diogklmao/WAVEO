@@ -142,14 +142,18 @@ para a barra não tapar o rodapé.
 | Leça da Palmeira | Área Metropolitana do Porto | `leca-da-palmeira` |
 | Bico do Cabedelo (Canidelo, Vila Nova de Gaia) | Área Metropolitana do Porto | `bico-do-cabedelo` |
 | Espinho | Área Metropolitana do Porto | `espinho` |
-| Peniche | Oeste | `peniche` |
-| Ericeira | Grande Lisboa | `ericeira` |
-| Costa da Caparica | Península de Setúbal | `costa-da-caparica` |
+| Supertubos (Peniche) | Oeste | `peniche` |
+| Ribeira d’Ilhas (Ericeira) | Grande Lisboa | `ericeira` |
+| São João da Caparica (Costa da Caparica) | Área Metropolitana de Lisboa | `costa-da-caparica` |
 
 Cada praia tem as suas próprias características em dados estruturados — em
 `src/lib/spots.ts` — que alimentam diretamente o motor de pontuação: orientação
 da praia, tipo de fundo, faixa de altura navegável e faixa preferida, período
 ideal, janela de swell, tolerância ao vento e sensibilidade à maré.
+
+Os marcadores de Supertubos, Ribeira d’Ilhas e São João da Caparica seguem as referências da Bandeira Azul. O vento é pedido para a praia. Para ondas e maré, os pontos oceânicos pedidos têm profundidades médias aproximadas de 16, 26 e 10 metros, respetivamente, no modelo batimétrico EMODnet. O fornecedor seleciona a célula marítima da sua grelha. [Supertubos](https://bandeiraazul.abaae.pt/local-galardoado/medao-supertubos/) · [Ribeira d’Ilhas](https://bandeiraazul.abaae.pt/local-galardoado/ribeira-de-ilhas/) · [São João da Caparica](https://bandeiraazul.abaae.pt/plataforma/index.php?id=325&p=beaches&s=beach) · [Batimetria EMODnet](https://emodnet.ec.europa.eu/en/bathymetry)
+
+A melhor janela e a melhor hora diária de surf usam intervalos completos de luz diurna e reservam uma hora de luz após o fim da sessão em todas as praias. Esta margem é um critério editorial do WAVEO. O pico diário de qualidade e as previsões horárias continuam a incluir a noite.
 
 #### Bico do Cabedelo, Gaia
 

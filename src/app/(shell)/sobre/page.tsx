@@ -105,13 +105,13 @@ export default function SobrePage() {
         <div>
           <p className="chapter-label">Metodologia WAVEO</p>
           <h1>Como ler o mar</h1>
-          <p>Como calculamos a pontuação, a melhor janela e a confiança da previsão.</p>
+          <p>Como calculamos a pontuação, escolhemos a melhor janela e mostramos os dados em falta.</p>
         </div>
         <AtlasPhoto slug="leca-da-palmeira" name="Leça da Palmeira" />
       </header>
       <nav className="guide-index" aria-label="Nesta página">
         <a href="#pontuacao">Pontuação</a>
-        <a href="#confianca">Confiança</a>
+        <a href="#confianca">Cobertura dos dados</a>
         <a href="#fontes">Fontes</a>
         <a href="#limites">Limitações</a>
         <a href="#praias">Praias</a>
@@ -196,7 +196,7 @@ export default function SobrePage() {
             <li className="flex gap-2.5">
               <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-cyan-300" />
               <span>
-                A <strong className="font-semibold text-white">confiança</strong> indica
+                A <strong className="font-semibold text-white">cobertura da pontuação</strong> indica
                 que fração do peso total estava disponível. Abaixo de{" "}
                 {Math.round(LOW_CONFIDENCE_THRESHOLD * 100)} % a pontuação é
                 apresentada com um aviso explícito.
@@ -252,9 +252,10 @@ export default function SobrePage() {
             A melhor janela é o troço contínuo mais forte dentro do horizonte de{" "}
             {BEST_WINDOW_CONFIG.horizonHours} horas, exigindo pelo menos{" "}
             {BEST_WINDOW_CONFIG.minHours} horas consecutivas com pontuação igual
-            ou superior a {BEST_WINDOW_CONFIG.minScore}. Quando existe um troço
-            melhor com mais de {BEST_WINDOW_CONFIG.maxHours} horas, é indicada a
-            parte central desse troço em vez do dia inteiro.
+            ou superior a {BEST_WINDOW_CONFIG.minScore.toLocaleString("pt-PT")}. O WAVEO
+            reserva uma hora de luz depois do fim da sessão. Sem dados de luz diurna,
+            a janela fica por indicar. Se o troço ultrapassar {BEST_WINDOW_CONFIG.maxHours} horas,
+            escolhemos o intervalo com a melhor média. A previsão horária inclui a noite.
           </p>
         </Surface>
       </div>

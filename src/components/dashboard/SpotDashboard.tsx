@@ -57,7 +57,7 @@ export function SpotDashboard({
     <div className="coast-dashboard">
       {needsWarning && <DataStatusBanner source={source} />}
       <SpotTabs spots={spots.map(({ id, slug, name }) => ({ id, slug, name }))} activeSlug={spot.slug} linkMode={linkMode} scores={scoresBySlug} />
-      <SpotHero spot={spot} nowEpochMs={nowEpochMs} score={score} bestWindow={bestWindow} />
+      <SpotHero spot={spot} nowEpochMs={nowEpochMs} score={score} bestWindow={bestWindow} demo={source.mode === "demo"} />
       <MetricPills current={current} tide={tide} />
       {!needsWarning && <DataStatusBanner source={source} />}
 

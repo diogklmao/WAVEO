@@ -1,5 +1,5 @@
 import { BestWindowBanner } from "./BestWindowBanner";
-import { formatScore, scoreBandLabel } from "@/lib/format";
+import { formatScore, scoreBandLabel, scoreCoverageLabel } from "@/lib/format";
 import Image from "next/image";
 import Link from "next/link";
 import { FavouriteButton } from "@/components/spots/FavouriteButton";
@@ -8,7 +8,7 @@ import { spotPhotos } from "@/lib/spot-media";
 import { formatDayMonth, formatPortugalTime } from "@/lib/time";
 import type { SurfSpot, SurfScore, SurfWindow } from "@/lib/types";
 
-export function SpotHero({ spot, nowEpochMs, score, bestWindow }: { spot: SurfSpot; nowEpochMs: number; score: SurfScore; bestWindow: SurfWindow | null }) {
+export function SpotHero({ spot, nowEpochMs, score, bestWindow, demo }: { spot: SurfSpot; nowEpochMs: number; score: SurfScore; bestWindow: SurfWindow | null; demo: boolean }) {
   const photo = spotPhotos[spot.slug];
   return (
     <section className="spot-cover" aria-labelledby="praia">
@@ -22,7 +22,8 @@ export function SpotHero({ spot, nowEpochMs, score, bestWindow }: { spot: SurfSp
             <div className="surf-now">
               <h2>Surf agora</h2>
               <p className="decision-score">{score.band === "indisponivel" ? "Sem dados" : <><strong>{formatScore(score.value)}</strong><small>/10</small></>}</p>
-              {score.band !== "indisponivel" && <><p className="decision-caption">{scoreBandLabel(score.band)}</p><p className="decision-note">Confiança {Math.round(score.confidence * 100)} %</p></>}
+              {score.band !== "indisponivel" && <p className="decision-caption">{scoreBandLabel(score.band)}</p>}
+              <p className="decision-note">{demo ? "Dados de demonstração" : scoreCoverageLabel(score)}</p>
             </div>
             <BestWindowBanner bestWindow={bestWindow} nowEpochMs={nowEpochMs} />
           </div>

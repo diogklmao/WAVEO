@@ -177,11 +177,13 @@ export const SPOTS: readonly SurfSpot[] = [
   {
     id: "peniche",
     slug: "peniche",
-    name: "Peniche",
+    name: "Supertubos",
+    alternateName: "Praia do Medão Grande",
     region: "Oeste",
     municipality: "Peniche",
-    lat: 39.3445,
-    lon: -9.3697,
+    lat: 39.345665,
+    lon: -9.36355,
+    marinePoint: { lat: 39.338, lon: -9.38 },
     timezone: "Europe/Lisbon",
     reference: "Praia de Supertubos, Peniche",
     characteristics: {
@@ -212,11 +214,14 @@ export const SPOTS: readonly SurfSpot[] = [
   {
     id: "ericeira",
     slug: "ericeira",
-    name: "Ericeira",
-    region: "Oeste",
+    name: "Ribeira d’Ilhas",
+    alternateName: "Praia de Ribeira de Ilhas",
+    locality: "Ericeira",
+    region: "Grande Lisboa",
     municipality: "Mafra",
-    lat: 38.9871,
-    lon: -9.4197,
+    lat: 38.987704,
+    lon: -9.418905,
+    marinePoint: { lat: 38.988, lon: -9.443 },
     timezone: "Europe/Lisbon",
     reference: "Ribeira d'Ilhas, Ericeira",
     characteristics: {
@@ -247,11 +252,13 @@ export const SPOTS: readonly SurfSpot[] = [
   {
     id: "costa-da-caparica",
     slug: "costa-da-caparica",
-    name: "Costa da Caparica",
+    name: "São João da Caparica",
+    locality: "Costa da Caparica",
     region: "Área Metropolitana de Lisboa",
     municipality: "Almada",
-    lat: 38.635,
-    lon: -9.238,
+    lat: 38.659727,
+    lon: -9.25404,
+    marinePoint: { lat: 38.635, lon: -9.30 },
     timezone: "Europe/Lisbon",
     reference: "Praia de São João, Costa da Caparica",
     characteristics: {
@@ -268,7 +275,7 @@ export const SPOTS: readonly SurfSpot[] = [
       windOffshoreTolerance: 65,
       tide: { level: { min: 0.25, max: 0.8 }, stages: [], importance: 0.55 },
       summary:
-        "Quilómetros de areia com dezenas de picos ao longo da costa, do CDS à Fonte da Telha. A opção mais versátil da zona de Lisboa.",
+        "Praia de areia no norte da Costa da Caparica, entre a Cova do Vapor e o centro da vila. A rebentação acompanha os bancos de areia.",
       notes:
         "A orientação da linha de costa é mais a sudoeste do que a das praias a norte, pelo que Caparica apanha melhor a ondulação de oeste e sudoeste. Como há muitos picos ao longo da praia, é normalmente possível encontrar um banco de areia abrigado mesmo em dias de vento norte.",
       hazards: [

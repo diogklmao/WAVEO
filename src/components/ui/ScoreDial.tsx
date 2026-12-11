@@ -142,7 +142,7 @@ export function ConfidenceMeter({ confidence }: { confidence: number }) {
   return (
     <div className="w-full">
       <div className="flex items-center justify-between text-[0.6875rem] font-semibold tracking-wide uppercase">
-        <span className="text-white/55">Confiança dos dados</span>
+        <span className="text-white/55">Cobertura da pontuação</span>
         <span className={`tabular-nums ${tone}`}>{pct}%</span>
       </div>
       <div
@@ -162,7 +162,7 @@ export function ConfidenceMeter({ confidence }: { confidence: number }) {
         />
       </div>
       <p className="mt-1 text-[0.6875rem] leading-snug text-white/55">
-        Proporção dos fatores com dados. Não mede a qualidade das condições.
+        Percentagem do peso dos fatores com dados disponíveis nesta hora.
       </p>
     </div>
   );

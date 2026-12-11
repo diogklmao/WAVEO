@@ -10,7 +10,7 @@
  */
 
 import { DirectionArrow } from "@/components/ui/CompassDial";
-import { scoreColor, formatDecimal, formatInteger, scoreBandLabel } from "@/lib/format";
+import { scoreColor, formatDecimal, formatDirectionShort, formatInteger, scoreBandLabel } from "@/lib/format";
 import { formatPortugalTimeShort, portugalDayKey, relativeDayLabel } from "@/lib/time";
 import type { ScoredHour } from "@/lib/surf/evaluate";
 
@@ -103,12 +103,16 @@ export function HourlyStrip({
                 <span className="text-[0.625rem] font-normal text-white/55"> m</span>
               </span>
 
-              <div className="flex items-center gap-0.5 text-white/80">
-                <DirectionArrow
-                  direction={entry.hour.windDirection}
-                  size={13}
-                  className="text-lime-300"
-                />
+              <div className="flex flex-col items-center text-white/80">
+                <span className="flex items-center gap-0.5 text-[0.6875rem]">
+                  <span className="sr-only">Direção do vento: </span>
+                  <DirectionArrow
+                    direction={entry.hour.windDirection}
+                    size={13}
+                    className="text-lime-300"
+                  />
+                  {entry.hour.windDirection !== null && formatDirectionShort(entry.hour.windDirection)}
+                </span>
                 <span className="font-mono text-[0.6875rem] tabular-nums">
                   {entry.hour.windSpeed === null ? "—" : formatInteger(entry.hour.windSpeed)} km/h
                 </span>

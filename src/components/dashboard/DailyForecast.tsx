@@ -51,7 +51,7 @@ export function DailyForecast({
             <Th>Ar</Th>
             <Th>Água</Th>
             <Th className="w-[9rem]">Pontuação</Th>
-            <Th>Melhor hora</Th>
+            <Th>Melhor hora de surf</Th>
           </tr>
         </thead>
         <tbody className="divide-y divide-white/10">
@@ -159,9 +159,8 @@ export function DailyForecast({
 
       <p className="mt-3 text-[0.6875rem] leading-relaxed text-white/50">
         As horas são sempre apresentadas em hora de Portugal continental
-        (Europe/Lisbon), incluindo a mudança de hora. Dias com poucas horas de
-        dados utilizáveis têm pontuação menos fiável — a coluna de pontuação
-        indica o pico, que pode ocorrer numa única hora.
+        (Europe/Lisbon), incluindo a mudança de hora. A média e o pico incluem
+        as horas de noite. A melhor hora de surf considera apenas sessões com luz diurna.
       </p>
     </div>
   );

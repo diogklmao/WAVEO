@@ -6,7 +6,7 @@
  */
 
 import { compassAbbreviation, compassName } from "./geo";
-import type { ScoreBand, SurferLevel, TideExtreme, TideStage } from "./types";
+import type { ScoreBand, SurferLevel, SurfScore, TideExtreme, TideStage } from "./types";
 
 const PT_NUMBER = new Intl.NumberFormat("pt-PT", {
   maximumFractionDigits: 1,
@@ -14,6 +14,15 @@ const PT_NUMBER = new Intl.NumberFormat("pt-PT", {
 });
 
 const PT_INTEGER = new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 0 });
+
+export function scoreCoverageLabel(score: SurfScore): string {
+  if (score.band === "indisponivel") return "Dados insuficientes para pontuar";
+  if (score.confidence === 1) return "Dados completos para a pontuação";
+  const missing = score.factors
+    .filter((factor) => factor.weight > 0 && factor.score === null)
+    .map((factor) => factor.label.toLowerCase());
+  return missing.length ? `Dados parciais · sem ${missing.join(", ")}` : "Dados parciais";
+}
 
 /** Número com uma casa decimal e vírgula: 1.4 -> "1,4". */
 export function formatDecimal(value: number): string {

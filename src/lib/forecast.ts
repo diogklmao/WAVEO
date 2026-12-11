@@ -133,7 +133,7 @@ export async function getDashboardPeers(nowMs: number, compare: boolean) {
       spot: { id: entry.spot.id, slug: entry.spot.slug, name: entry.spot.name },
       score: current?.score ?? unavailableScore(),
       current: current?.hour ?? null,
-      bestWindow: compare ? findBestWindow(sessionHours(entry.spot, scored), nowMs) : null,
+      bestWindow: compare ? findBestWindow(sessionHours(scored), nowMs) : null,
     };
   });
 }
@@ -155,7 +155,7 @@ export function clearForecastCache(): void {
 
 async function getForecastBundle(): Promise<ForecastBundle> {
   const forecastDays = configuredForecastDays();
-  const key = `bundle:v3:${forecastDays}`;
+  const key = `bundle:v4:${forecastDays}`;
 
   const cached = bundleCache.get(key);
   if (cached) return cached;
@@ -336,7 +336,7 @@ function assembleSpotForecast(
   const scored = withExplainedCurrent(spot, scoredSeries(entry), nowMs);
   const current = currentEntry(scored, nowMs);
 
-  const eligible = sessionHours(spot, scored);
+  const eligible = sessionHours(scored);
   const bestWindow = findBestWindow(eligible, nowMs);
   const bestWindow24h = findBestWindow(eligible, nowMs, { horizonHours: 24 });
 
@@ -350,7 +350,7 @@ function assembleSpotForecast(
     tideExtremes: upcomingExtremes(tideSeries, nowMs),
     bestWindow,
     bestWindow24h,
-    daily: buildDailySummaries(spot, scored, nowMs),
+    daily: buildDailySummaries(scored, nowMs),
     source: buildSourceInfo(bundle, entry),
   };
 }
@@ -371,8 +371,8 @@ function assembleSpotSummary(
       ? explainHour(spot, current.hour, current.tide)
       : unavailableScore(),
     tide: current?.tide ?? tideStateAt(tideSeries, nowMs),
-    bestWindow: findBestWindow(sessionHours(spot, scored), nowMs),
-    daily: buildDailySummaries(spot, scored, nowMs),
+    bestWindow: findBestWindow(sessionHours(scored), nowMs),
+    daily: buildDailySummaries(scored, nowMs),
     source: buildSourceInfo(bundle, entry),
   };
 }

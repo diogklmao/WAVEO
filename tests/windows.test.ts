@@ -8,7 +8,8 @@
 
 import { describe, expect, it } from "vitest";
 import { findBestHour, findBestWindow, sessionHours } from "@/lib/surf/windows";
-import { HOUR_MS, makeScored, pt, spot } from "./helpers";
+import { buildDailySummaries } from "@/lib/surf/daily";
+import { HOUR_MS, makeScored, pt } from "./helpers";
 import type { ScoredHour } from "@/lib/types";
 
 const NOW = pt("2026-10-13T06:00");
@@ -23,18 +24,28 @@ function series(values: readonly (number | null)[]): ScoredHour[] {
 }
 
 describe("findBestWindow", () => {
-  it("no Cabedelo exige luz até uma hora depois do fim e trata lacunas como indisponíveis", () => {
+  it("exige luz até uma hora depois do fim e trata lacunas como indisponíveis", () => {
     const entries = series([10, 8, 8, 9, 10, 10, 10]);
     entries.forEach(({ hour }, i) => { hour.isDay = i >= 1 && i <= 4; });
-    const beach = spot("bico-do-cabedelo");
-    const eligible = sessionHours(beach, entries);
+    const eligible = sessionHours(entries);
     expect(findBestWindow(eligible, NOW)).toMatchObject({
       startEpochMs: NOW + HOUR_MS, endEpochMs: NOW + 3 * HOUR_MS,
     });
     entries[3]!.hour.isDay = null;
-    expect(sessionHours(beach, entries)).toHaveLength(0);
-    expect(sessionHours(beach, entries.filter((_, i) => i !== 3))).toHaveLength(0);
-    expect(sessionHours(spot("espinho"), entries)).toBe(entries);
+    expect(sessionHours(entries)).toHaveLength(0);
+    expect(sessionHours(entries.filter((_, i) => i !== 3))).toHaveLength(0);
+  });
+
+  it("distingue o pico de qualidade noturno da melhor hora de sessão no resumo diário", () => {
+    const entries = series([10, 7, 8, 6, 6, 9]);
+    entries.forEach(({ hour }, i) => { hour.isDay = i >= 1 && i <= 4; });
+    expect(buildDailySummaries(entries, NOW)[0]).toMatchObject({
+      scorePeak: 10, peakHour: entries[2]!.hour.time, peakHourScore: 8,
+    });
+    entries.forEach(({ hour }) => { hour.isDay = null; });
+    expect(buildDailySummaries(entries, NOW)[0]).toMatchObject({
+      scorePeak: 10, peakHour: null, peakHourScore: null,
+    });
   });
   it("encontra o troço contínuo de horas boas", () => {
     const window = findBestWindow(series([3, 3, 3, 8, 8, 8, 8, 3, 3]), NOW);

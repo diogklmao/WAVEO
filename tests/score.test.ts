@@ -9,6 +9,7 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { scoreCoverageLabel } from "@/lib/format";
 import { bandFor, computeSurfScore } from "@/lib/surf/score";
 import { DEFAULT_WEIGHTS } from "@/lib/surf/config";
 import { SPOTS } from "@/lib/spots";
@@ -81,6 +82,7 @@ describe("computeSurfScore com dados completos", () => {
 
   it("tem confiança total quando nada falta", () => {
     expect(score.confidence).toBeCloseTo(1, 10);
+    expect(scoreCoverageLabel(score)).toBe("Dados completos para a pontuação");
   });
 
   it("os pesos efetivos somam 1", () => {
@@ -181,6 +183,7 @@ describe("a maré indisponível é excluída, não assumida", () => {
   });
 
   it("a confiança desce na proporção do peso da maré nesse spot", () => {
+    expect(scoreCoverageLabel(withoutTide)).toBe("Dados parciais · sem maré");
     expect(withoutTide.confidence).toBeLessThan(withTide.confidence);
     const tideWeight = withoutTide.factors.find((f) => f.key === "tide")!.weight;
     const totalBase = withoutTide.factors.reduce((sum, f) => sum + f.weight, 0);

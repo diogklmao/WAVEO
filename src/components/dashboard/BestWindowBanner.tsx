@@ -5,7 +5,7 @@ import type { SurfWindow } from "@/lib/types";
 export function BestWindowBanner({ bestWindow, nowEpochMs }: { bestWindow: SurfWindow | null; nowEpochMs: number }) {
   return (
     <section className="surf-window" aria-labelledby="janela">
-      <h2 id="janela">Melhor janela</h2>
+      <h2 id="janela">Melhor janela de surf</h2>
       {bestWindow ? (
         <>
           <p className="window-time">{formatPortugalTimeShort(bestWindow.startEpochMs)}–{formatPortugalTimeShort(bestWindow.endEpochMs)}</p>
@@ -15,7 +15,7 @@ export function BestWindowBanner({ bestWindow, nowEpochMs }: { bestWindow: SurfW
       ) : (
         <>
           <p className="decision-caption">Sem janela recomendada</p>
-          <p className="decision-note">A previsão disponível não indica um intervalo adequado nas próximas horas.</p>
+          <p className="decision-note">A previsão disponível não indica um intervalo com luz do dia e condições adequadas.</p>
         </>
       )}
     </section>

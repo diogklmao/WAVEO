@@ -15,7 +15,7 @@ import {
   weekdayAbbrev,
 } from "../time";
 import { scoreBandLabel } from "../format";
-import type { DailySummary, SurfSpot } from "../types";
+import type { DailySummary } from "../types";
 import { bandFor } from "./score";
 import { sessionHours } from "./windows";
 import type { ScoredHour } from "./evaluate";
@@ -23,7 +23,6 @@ import type { ScoredHour } from "./evaluate";
 const HOUR_MS = 3_600_000;
 
 export function buildDailySummaries(
-  spot: SurfSpot,
   scored: readonly ScoredHour[],
   nowEpochMs: number,
 ): DailySummary[] {
@@ -42,13 +41,13 @@ export function buildDailySummaries(
   for (const [date, entries] of [...groups.entries()].sort(([a], [b]) =>
     a.localeCompare(b),
   )) {
-    summaries.push(summariseDay(spot, date, entries));
+    summaries.push(summariseDay(date, entries));
   }
 
   return summaries;
 }
 
-function summariseDay(spot: SurfSpot, date: string, entries: readonly ScoredHour[]): DailySummary {
+function summariseDay(date: string, entries: readonly ScoredHour[]): DailySummary {
   const hours = entries.map((e) => e.hour);
 
   const waveHeights = hours.map((h) => h.waveHeight);
@@ -62,9 +61,7 @@ function summariseDay(spot: SurfSpot, date: string, entries: readonly ScoredHour
   const usable = entries.filter((e) => e.score.band !== "indisponivel");
   const scoreValues = usable.map((e) => e.score.value);
 
-  const eligible = spot.access?.oneHourBeforeSunset
-    ? sessionHours(spot, entries).filter((entry) => entry.score.band !== "indisponivel")
-    : usable;
+  const eligible = sessionHours(entries).filter((entry) => entry.score.band !== "indisponivel");
   const peak = eligible.reduce<ScoredHour | null>(
     (best, entry) => (!best || entry.score.value > best.score.value ? entry : best),
     null,
