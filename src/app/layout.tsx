@@ -10,12 +10,13 @@ import "./field-guide.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "WAVEO — Previsão de ondas em Portugal",
+    default: "WAVEO",
     template: "%s · WAVEO",
   },
   description:
     "Previsão de surf para as principais praias de Portugal: altura e período de ondulação, vento, maré e uma pontuação transparente que diz se vale a pena ir agora e qual a melhor janela do dia.",
   applicationName: "WAVEO",
+  icons: { icon: { url: "/img/waveo.svg", type: "image/svg+xml", sizes: "any" } },
   keywords: [
     "surf",
     "previsão de ondas",

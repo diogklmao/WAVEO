@@ -72,7 +72,7 @@
   font:italic 800 clamp(2.4rem,4vw,3.8rem)/.95 var(--font-display);
   color:var(--sun); letter-spacing:-.043em;
 }
-.wordmark svg { width:.95em; height:auto; flex:none; }
+.wordmark img { width:.95em; height:auto; flex:none; }
 .site-header {
   position:relative; z-index:40; border-bottom:1px solid #e8abbd55;
   background-color:#35203e;
