@@ -4,9 +4,8 @@
  * Responsabilidades:
  *
  *  1. Pedir todos os spots numa só chamada a cada fornecedor. Como o
- *     Open-Meteo aceita vários pontos por pedido, obter seis spots custa o
- *     mesmo que obter um — o que mantém o consumo muito abaixo do limite do
- *     plano gratuito.
+ *     Open-Meteo aceita vários pontos por pedido, acrescentar uma praia
+ *     mantém o número de pedidos HTTP por atualização.
  *  2. Guardar o resultado em cache e partilhar pedidos concorrentes.
  *  3. Se um fornecedor falhar, servir a última versão conhecida (marcada como
  *     desatualizada) em vez de deixar o utilizador sem nada.
@@ -15,15 +14,15 @@
  *
  * A pontuação é recalculada em cada pedido, a partir das horas em cache. Isto
  * garante que "agora" está sempre correto, mesmo quando os dados têm alguns
- * minutos, sem custo relevante: pontuar 6 spots × 168 horas é uma operação
+ * minutos, sem custo relevante: pontuar as séries horárias é uma operação
  * trivial em memória.
  */
 
 import { configuredForecastDays, configuredTimeoutMs, configuredTtlMs, demoDataEnabled, TtlCache } from "./cache";
-import { SPOTS, getSpotBySlug } from "./spots";
+import { SPOTS, getSpotBySlug, spotCoordinates } from "./spots";
 import { buildDailySummaries } from "./surf/daily";
 import { currentEntry, evaluateHours, explainHour, type ScoredHour } from "./surf/evaluate";
-import { findBestHour, findBestWindow } from "./surf/windows";
+import { findBestHour, findBestWindow, sessionHours } from "./surf/windows";
 import { buildTideSeries, tideStateAt, upcomingExtremes, type TideSeries } from "./surf/tides";
 import type {
   DataMode,
@@ -43,7 +42,6 @@ import { getTideProvider, tideIdentity } from "./providers/openmeteo-tide";
 import { fetchWeather, weatherIdentity } from "./providers/openmeteo-weather";
 import {
   PROVIDER_IDS,
-  type Coordinates,
   type ProviderIdentity,
 } from "./providers/types";
 
@@ -135,7 +133,7 @@ export async function getDashboardPeers(nowMs: number, compare: boolean) {
       spot: { id: entry.spot.id, slug: entry.spot.slug, name: entry.spot.name },
       score: current?.score ?? unavailableScore(),
       current: current?.hour ?? null,
-      bestWindow: compare ? findBestWindow(scored, nowMs) : null,
+      bestWindow: compare ? findBestWindow(sessionHours(entry.spot, scored), nowMs) : null,
     };
   });
 }
@@ -157,7 +155,7 @@ export function clearForecastCache(): void {
 
 async function getForecastBundle(): Promise<ForecastBundle> {
   const forecastDays = configuredForecastDays();
-  const key = `bundle:v1:${forecastDays}`;
+  const key = `bundle:v3:${forecastDays}`;
 
   const cached = bundleCache.get(key);
   if (cached) return cached;
@@ -181,10 +179,7 @@ async function getForecastBundle(): Promise<ForecastBundle> {
 }
 
 async function buildBundle(forecastDays: number, cacheKey: string): Promise<ForecastBundle> {
-  const coordinates: Coordinates[] = SPOTS.map((spot) => ({
-    lat: spot.lat,
-    lon: spot.lon,
-  }));
+  const marinePoints = spotCoordinates("marine");
 
   const timeoutMs = configuredTimeoutMs();
   const context = {
@@ -194,9 +189,9 @@ async function buildBundle(forecastDays: number, cacheKey: string): Promise<Fore
   };
 
   const [marineResult, weatherResult, tideResult] = await Promise.allSettled([
-    fetchMarine(coordinates, context),
-    fetchWeather(coordinates, context),
-    getTideProvider().fetchTides(coordinates, context),
+    fetchMarine(marinePoints, context),
+    fetchWeather(spotCoordinates(), context),
+    getTideProvider().fetchTides(marinePoints, context),
   ]);
 
   const reports: ProviderReport[] = [];
@@ -341,8 +336,9 @@ function assembleSpotForecast(
   const scored = withExplainedCurrent(spot, scoredSeries(entry), nowMs);
   const current = currentEntry(scored, nowMs);
 
-  const bestWindow = findBestWindow(scored, nowMs);
-  const bestWindow24h = findBestWindow(scored, nowMs, { horizonHours: 24 });
+  const eligible = sessionHours(spot, scored);
+  const bestWindow = findBestWindow(eligible, nowMs);
+  const bestWindow24h = findBestWindow(eligible, nowMs, { horizonHours: 24 });
 
   return {
     spot,
@@ -375,7 +371,7 @@ function assembleSpotSummary(
       ? explainHour(spot, current.hour, current.tide)
       : unavailableScore(),
     tide: current?.tide ?? tideStateAt(tideSeries, nowMs),
-    bestWindow: findBestWindow(scored, nowMs),
+    bestWindow: findBestWindow(sessionHours(spot, scored), nowMs),
     daily: buildDailySummaries(spot, scored, nowMs),
     source: buildSourceInfo(bundle, entry),
   };

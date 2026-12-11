@@ -50,7 +50,7 @@ export interface SpotCharacteristics {
   breakType: BreakType;
   bottom: BottomType;
   levels: SurferLevel[];
-  /** Altura de onda significativa que o spot comporta em segurança (m). */
+  /** Faixa estimada de altura significativa usada na curva de qualidade (m). */
   ridableWaveHeight: Range;
   /** Altura de onda preferida para as melhores condições (m). */
   idealWaveHeight: Range;
@@ -77,12 +77,22 @@ export interface SurfSpot {
   id: string;
   slug: string;
   name: string;
+  alternateName?: string;
+  locality?: string;
   region: string;
   municipality: string;
   /** Latitude aproximada do pico de referência. */
   lat: number;
   /** Longitude aproximada do pico de referência. */
   lon: number;
+  /** Ponto oceânico pedido aos fornecedores de ondas e nível do mar. */
+  marinePoint?: { lat: number; lon: number };
+  access?: {
+    oneHourBeforeSunset: boolean;
+    scoreNote: string;
+    notice: string;
+    sources: { label: string; url: string }[];
+  };
   timezone: "Europe/Lisbon";
   characteristics: SpotCharacteristics;
   /**

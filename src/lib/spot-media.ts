@@ -8,6 +8,14 @@ export interface SpotPhoto {
 }
 
 export const spotPhotos: Readonly<Record<string, SpotPhoto | undefined>> = {
+  "bico-do-cabedelo": {
+    alt: "Ondas no areal do Cabedelo, com os molhes da barra e a Foz do Douro ao fundo",
+    author: "Joseolgon",
+    title: "Cabedelo do Douro.jpg",
+    source: "https://commons.wikimedia.org/wiki/File:Cabedelo_do_Douro.jpg",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+  },
   "matosinhos": {
     "alt": "Surfista numa onda junto ao terminal de cruzeiros de Matosinhos",
     "author": "Bex Walton from London, England",

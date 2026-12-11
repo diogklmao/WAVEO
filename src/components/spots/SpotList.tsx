@@ -8,6 +8,7 @@
 
 import { SpotCard } from "@/components/spots/SpotCard";
 import { IconWave } from "@/components/icons";
+import { SPOTS } from "@/lib/spots";
 import type { SpotSummary } from "@/lib/types";
 
 export function SpotList({
@@ -43,7 +44,7 @@ export function SpotList({
 }
 
 /** Estado de carregamento com a mesma geometria da lista final. */
-export function SpotListSkeleton({ count = 6 }: { count?: number }) {
+export function SpotListSkeleton({ count = SPOTS.length }: { count?: number }) {
   return (
     <ul className="atlas-list" aria-hidden="true">
       {Array.from({ length: count }, (_, index) => (

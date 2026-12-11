@@ -95,6 +95,51 @@ export const SPOTS: readonly SurfSpot[] = [
     },
   },
   {
+    id: "bico-do-cabedelo",
+    slug: "bico-do-cabedelo",
+    name: "Bico do Cabedelo",
+    alternateName: "Praia do Cabedelo do Douro",
+    locality: "Canidelo",
+    municipality: "Vila Nova de Gaia",
+    region: "Área Metropolitana do Porto",
+    lat: 41.139818,
+    lon: -8.666843,
+    marinePoint: { lat: 41.14, lon: -8.70 },
+    timezone: "Europe/Lisbon",
+    reference: "Praia do Cabedelo do Douro, Canidelo, na margem sul da foz. Ondulação e nível do mar previstos cerca de 2,8 km a oeste do areal.",
+    access: {
+      oneHourBeforeSunset: true,
+      scoreNote: "Spot exigente. A pontuação estima a qualidade das ondas. As correntes da barra e o caudal do Douro ficam fora do modelo.",
+      notice: "O molhe sul tem acesso interdito. A reserva interdita atividades desportivas no seu perímetro e restringe a circulação nas zonas sinalizadas. Na área da Capitania, o surf exige boa visibilidade, só pode decorrer de dia até uma hora antes do pôr do sol e tem um limite de 750 m da costa. Durante a época balnear, as zonas de banhos estão excluídas.",
+      sources: [
+        { label: "Regulamento da reserva, artigo 6.º", url: "https://diariodarepublica.pt/dr/detalhe/regulamento/415-2018-115669105" },
+        { label: "Regras do surf e dos molhes", url: "https://diariodarepublica.pt/dr/detalhe/edital/185-2019-118540892" },
+        { label: "Editais da Capitania do Douro", url: "https://www.amn.pt/DGAM/Capitanias/Douro/Paginas/Capitania_Douro.aspx" },
+      ],
+    },
+    characteristics: {
+      beachOrientation: 270,
+      breakType: "beach",
+      bottom: "areia",
+      levels: ["avancado"],
+      ridableWaveHeight: { min: 0.7, max: 2.8 },
+      idealWaveHeight: { min: 1.1, max: 2.0 },
+      idealPeriod: { min: 9, max: 14 },
+      maxUsefulPeriod: 17,
+      swellWindow: { center: 270, halfWidth: 45 },
+      windTolerance: 24,
+      windOffshoreTolerance: 45,
+      tide: { level: { min: 0.3, max: 0.7 }, stages: [], importance: 0.75 },
+      summary: "Banco de areia móvel na foz do Douro. A frente oceânica está exposta à ondulação de sudoeste a noroeste e recebe vento terral de leste.",
+      notes: "A meia-maré é uma referência provisória. Os intervalos de altura e período, a tolerância ao vento e o peso da maré são estimativas sem calibração local. O caudal do Douro e a posição do banco podem mudar a rebentação mesmo com previsões semelhantes.",
+      hazards: [
+        "Corrente fluvial e correntes junto à barra, sobretudo na vazante e com caudal elevado",
+        "Molhes, rebentação junto às estruturas e tráfego no canal de navegação",
+        "Bancos de areia que mudam com as cheias e os temporais",
+      ],
+    },
+  },
+  {
     id: "espinho",
     slug: "espinho",
     name: "Espinho",
@@ -257,6 +302,8 @@ export function isKnownSpotSlug(slug: string): boolean {
 export const DEFAULT_SPOT_SLUG = "matosinhos";
 
 /** Lista de coordenadas pronta para pedidos multi-ponto ao Open-Meteo. */
-export function spotCoordinates(): { lat: number; lon: number }[] {
-  return SPOTS.map((spot) => ({ lat: spot.lat, lon: spot.lon }));
+export function spotCoordinates(location: "beach" | "marine" = "beach"): { lat: number; lon: number }[] {
+  return SPOTS.map(({ lat, lon, marinePoint }) =>
+    location === "marine" && marinePoint ? marinePoint : { lat, lon },
+  );
 }

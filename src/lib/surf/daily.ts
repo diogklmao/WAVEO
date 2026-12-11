@@ -17,12 +17,13 @@ import {
 import { scoreBandLabel } from "../format";
 import type { DailySummary, SurfSpot } from "../types";
 import { bandFor } from "./score";
+import { sessionHours } from "./windows";
 import type { ScoredHour } from "./evaluate";
 
 const HOUR_MS = 3_600_000;
 
 export function buildDailySummaries(
-  _spot: SurfSpot,
+  spot: SurfSpot,
   scored: readonly ScoredHour[],
   nowEpochMs: number,
 ): DailySummary[] {
@@ -41,13 +42,13 @@ export function buildDailySummaries(
   for (const [date, entries] of [...groups.entries()].sort(([a], [b]) =>
     a.localeCompare(b),
   )) {
-    summaries.push(summariseDay(date, entries));
+    summaries.push(summariseDay(spot, date, entries));
   }
 
   return summaries;
 }
 
-function summariseDay(date: string, entries: readonly ScoredHour[]): DailySummary {
+function summariseDay(spot: SurfSpot, date: string, entries: readonly ScoredHour[]): DailySummary {
   const hours = entries.map((e) => e.hour);
 
   const waveHeights = hours.map((h) => h.waveHeight);
@@ -61,7 +62,10 @@ function summariseDay(date: string, entries: readonly ScoredHour[]): DailySummar
   const usable = entries.filter((e) => e.score.band !== "indisponivel");
   const scoreValues = usable.map((e) => e.score.value);
 
-  const peak = usable.reduce<ScoredHour | null>(
+  const eligible = spot.access?.oneHourBeforeSunset
+    ? sessionHours(spot, entries).filter((entry) => entry.score.band !== "indisponivel")
+    : usable;
+  const peak = eligible.reduce<ScoredHour | null>(
     (best, entry) => (!best || entry.score.value > best.score.value ? entry : best),
     null,
   );
@@ -87,7 +91,7 @@ function summariseDay(date: string, entries: readonly ScoredHour[]): DailySummar
     airTempMax: round1OrNull(maxOf(airTemps)),
     waterTempAvg: round1OrNull(mean(waterTemps)),
     scoreAvg: roundedAverage,
-    scorePeak: peak ? round1(peak.score.value) : null,
+    scorePeak: round1OrNull(maxOf(scoreValues)),
     peakHour: peak ? toPortugalIso(peak.hour.epochMs) : null,
     peakHourScore: peak ? round1(peak.score.value) : null,
     band: roundedAverage === null ? "indisponivel" : bandFor(roundedAverage),

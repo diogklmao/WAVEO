@@ -146,7 +146,12 @@ html { scroll-padding-block:1.2rem; }
 }
 @media (min-width:1024px) {
   .site-navigation { flex:1; max-width:49rem; }
+  .station-selector ul { flex-wrap:wrap; }
   .station-selector li { flex:1 0 auto; }
+  .station-selector a { padding-inline:.75rem; }
+}
+@media (min-width:1024px) and (max-width:1199px) {
+  .station-selector li { flex-basis:calc(25% - .55rem); }
 }
 @media (max-width:1023px) {
   .site-header { --mast-photo:url("/img/ericeira-header-mobile.webp"); }

@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Spots",
   description:
-    "As praias acompanhadas pela WAVEO, ordenadas pela pontuação de surf do momento. Matosinhos, Leça da Palmeira, Espinho, Peniche, Ericeira e Costa da Caparica.",
+    "As praias acompanhadas pela WAVEO, ordenadas pela pontuação de surf do momento. Pesquisa por praia, localidade ou região.",
 };
 
 /**
@@ -45,7 +45,7 @@ function normalizeQuery(value: string): string[] {
 function matchesSearch(summary: SpotSummary, terms: string[]): boolean {
   if (terms.length === 0) return true;
   const haystack = normalizeQuery(
-    `${summary.spot.name} ${summary.spot.municipality} ${summary.spot.region}`,
+    [summary.spot.name, summary.spot.alternateName, summary.spot.locality, summary.spot.municipality, summary.spot.region].join(" "),
   ).join(" ");
   return terms.every((term) => haystack.includes(term));
 }

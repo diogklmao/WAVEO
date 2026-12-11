@@ -147,6 +147,17 @@ export function SpotDashboard({
         />
 
         <p className="text-sm text-white/80">As características usadas na pontuação são estimativas sem validação no local.</p>
+        {spot.access && (
+          <section id="acesso" aria-labelledby="titulo-acesso" className="mt-4">
+            <h3 id="titulo-acesso" className="font-semibold text-white">Restrições de acesso</h3>
+            <p className="mt-1 text-sm text-white/85">{spot.access.notice}</p>
+            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/85">
+              {spot.access.sources.map(({ label, url }) => (
+                <li key={url}><a href={url} className="underline underline-offset-4">{label}</a></li>
+              ))}
+            </ul>
+          </section>
+        )}
         <details className="spot-facts">
           <summary>Fundo, orientação e condições preferidas</summary>
         <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">

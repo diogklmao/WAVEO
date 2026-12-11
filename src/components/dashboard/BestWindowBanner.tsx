@@ -15,7 +15,7 @@ export function BestWindowBanner({ bestWindow, nowEpochMs }: { bestWindow: SurfW
       ) : (
         <>
           <p className="decision-caption">Sem janela recomendada</p>
-          <p className="decision-note">Nas próximas horas, nenhum período contínuo atinge a pontuação mínima.</p>
+          <p className="decision-note">A previsão disponível não indica um intervalo adequado nas próximas horas.</p>
         </>
       )}
     </section>

@@ -324,7 +324,7 @@ export default function SobrePage() {
           As praias acompanhadas
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/75">
-          Seis praias de Portugal continental, todas viradas a oeste, mas com
+          {SPOTS.length} praias de Portugal continental, todas viradas a oeste, mas com
           características distintas — é isso que faz a pontuação divergir entre
           elas nas mesmas horas.
         </p>

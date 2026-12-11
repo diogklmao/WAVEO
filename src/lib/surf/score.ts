@@ -169,7 +169,7 @@ function buildWaveHeightFactor(
     } else if (h <= ridable.max) {
       detail = `Acima da faixa preferida (${formatMeters(ideal.min)}–${formatMeters(ideal.max)}) mas ainda dentro do que este spot comporta (até ${formatMeters(ridable.max)}).`;
     } else {
-      detail = `Acima da altura que este spot comporta em segurança (${formatMeters(ridable.max)}). Só faz sentido para surfistas muito experientes, e apenas se as restantes condições ajudarem.`;
+      detail = `Altura acima do limite estimado para a formação de boas ondas neste spot (${formatMeters(ridable.max)}).`;
     }
 
     if (hour.windWaveHeight !== null && hour.swellHeight !== null) {

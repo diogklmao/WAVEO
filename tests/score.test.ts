@@ -11,6 +11,7 @@
 import { describe, expect, it } from "vitest";
 import { bandFor, computeSurfScore } from "@/lib/surf/score";
 import { DEFAULT_WEIGHTS } from "@/lib/surf/config";
+import { SPOTS } from "@/lib/spots";
 import type { HourlyForecast, SurfSpot } from "@/lib/types";
 import { makeHour, noTide, pt, spot, tideState } from "./helpers";
 
@@ -206,15 +207,7 @@ describe("as regras são específicas de cada spot", () => {
     // A curva cai a zero em `ridableWaveHeight.max * 1.6`, que no spot mais
     // tolerante (Peniche, 4,0 m) dá 6,4 m — daí a margem de 8 m em vez de 4,
     // que ainda deixava Peniche e Ericeira a pontuar acima de zero.
-    for (const slug of [
-      "matosinhos",
-      "leca-da-palmeira",
-      "espinho",
-      "peniche",
-      "ericeira",
-      "costa-da-caparica",
-    ]) {
-      const surfSpot = spot(slug);
+    for (const surfSpot of SPOTS) {
       const ideal = surfSpot.characteristics.idealWaveHeight;
       const centre = (ideal.min + ideal.max) / 2;
 
@@ -232,15 +225,7 @@ describe("as regras são específicas de cada spot", () => {
   });
 
   it("o limite de altura navegável de cada spot é respeitado", () => {
-    for (const slug of [
-      "matosinhos",
-      "leca-da-palmeira",
-      "espinho",
-      "peniche",
-      "ericeira",
-      "costa-da-caparica",
-    ]) {
-      const surfSpot = spot(slug);
+    for (const surfSpot of SPOTS) {
       const ridableMax = surfSpot.characteristics.ridableWaveHeight.max;
 
       // Uma onda bem acima do dobro do limite navegável não pode continuar a

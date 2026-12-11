@@ -16,7 +16,7 @@ export function SpotHero({ spot, nowEpochMs, score, bestWindow }: { spot: SurfSp
       <div className="spot-cover-copy">
         <p className="spot-edition">Boletim de surf <span>/</span> {formatDayMonth(nowEpochMs)} · {formatPortugalTime(nowEpochMs)}</p>
         <div className="spot-title-block">
-          <p>{spot.municipality !== spot.name && `${spot.municipality} · `}{spot.region}</p>
+          <p>{spot.locality && `${spot.locality} · `}{spot.municipality !== spot.name && `${spot.municipality} · `}{spot.region}</p>
           <h1 id="praia">{spot.name}</h1>
           <div className="surf-decision">
             <div className="surf-now">
@@ -26,6 +26,11 @@ export function SpotHero({ spot, nowEpochMs, score, bestWindow }: { spot: SurfSp
             </div>
             <BestWindowBanner bestWindow={bestWindow} nowEpochMs={nowEpochMs} />
           </div>
+          {spot.access && (
+            <p className="spot-description mt-3">
+              {spot.access.scoreNote} <a className="underline underline-offset-4" href="#acesso">Restrições de acesso</a>
+            </p>
+          )}
         </div>
         <div className="spot-cover-actions">
           <a href="#horas">Previsão horária <IconArrowRight size={17} /></a>

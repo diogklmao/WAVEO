@@ -1,11 +1,41 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { clearForecastCache, getSpotForecast } from "@/lib/forecast";
+import { SPOTS } from "@/lib/spots";
 
 afterEach(() => {
   clearForecastCache();
   vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+});
+
+it("inclui o Cabedelo no pacote partilhado com a ondulação e a maré ao largo", async () => {
+  const index = SPOTS.findIndex((spot) => spot.slug === "bico-do-cabedelo");
+  expect(index).toBeGreaterThanOrEqual(0);
+  const provider = vi.fn(async (input: string) => {
+    const url = new URL(input);
+    const vars = url.searchParams.get("hourly")!.split(",");
+    const marine = url.pathname.endsWith("/marine");
+    const lats = url.searchParams.get("latitude")!.split(",").map(Number);
+    const lons = url.searchParams.get("longitude")!.split(",").map(Number);
+    expect(lats).toHaveLength(SPOTS.length);
+    expect(lons).toHaveLength(SPOTS.length);
+    expect([lats[index], lons[index]]).toEqual(marine ? [41.14, -8.7] : [41.1398, -8.6668]);
+    if (marine) expect(url.searchParams.get("cell_selection")).toBe("sea");
+    return Response.json(lats.map((_, i) => ({
+      hourly: { ...Object.fromEntries(vars.map((v) => [v, [i + 1]])), time: ["2026-12-11T12:00"] },
+    })));
+  });
+  vi.stubGlobal("fetch", provider);
+  const [cabedelo, vizinha] = await Promise.all([
+    getSpotForecast("bico-do-cabedelo"), getSpotForecast("espinho"),
+  ]);
+  expect(cabedelo?.hours[0]).toMatchObject({
+    waveHeight: index + 1, windSpeed: index + 1, seaLevelHeight: index + 1,
+  });
+  expect(vizinha?.hours[0]?.waveHeight).toBe(SPOTS.findIndex((spot) => spot.slug === "espinho") + 1);
+  await getSpotForecast("bico-do-cabedelo");
+  expect(provider).toHaveBeenCalledTimes(3);
 });
 
 it("preserva a última previsão durante uma falha e só depois recorre à demonstração", async () => {

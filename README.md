@@ -140,6 +140,7 @@ para a barra não tapar o rodapé.
 | --- | --- | --- |
 | Matosinhos | Área Metropolitana do Porto | `matosinhos` |
 | Leça da Palmeira | Área Metropolitana do Porto | `leca-da-palmeira` |
+| Bico do Cabedelo (Canidelo, Vila Nova de Gaia) | Área Metropolitana do Porto | `bico-do-cabedelo` |
 | Espinho | Área Metropolitana do Porto | `espinho` |
 | Peniche | Oeste | `peniche` |
 | Ericeira | Grande Lisboa | `ericeira` |
@@ -149,6 +150,24 @@ Cada praia tem as suas próprias características em dados estruturados — em
 `src/lib/spots.ts` — que alimentam diretamente o motor de pontuação: orientação
 da praia, tipo de fundo, faixa de altura navegável e faixa preferida, período
 ideal, janela de swell, tolerância ao vento e sensibilidade à maré.
+
+#### Bico do Cabedelo, Gaia
+
+O marcador (41.139818, −8.666843) assinala o areal em Canidelo. A posição publicada para a praia fica a cerca de 33 m. Ondulação e nível do mar são pedidos a 41.1400, −8.7000, cerca de 2,8 km para oeste, com seleção de célula marítima. A batimetria média nesse ponto é de cerca de −18 m. Em 11 de dezembro de 2026 a API Marine devolveu a célula 41.1250, −8.7083. O vento é pedido para a praia. [Localização da praia](https://www.beachatlas.com/pt/cabedelo-douro) · [Batimetria EMODnet](https://rest.emodnet-bathymetry.eu/depth_sample?geom=POINT%28-8.7000%2041.1400%29)
+
+A orientação de 270° representa a frente oceânica da restinga. A janela SO–O–NO, o vento de leste e a preferência por meia-maré seguem o guia local. As alturas de 1,1–2,0 m, o período de 9–14 s e os restantes limiares da curva são hipóteses editoriais provisórias. As séries ao largo não resolvem a rebentação sobre o banco, o caudal fluvial ou a corrente na barra. A reserva restringe o desporto no seu perímetro e o molhe sul tem acesso interdito. [Guia de ondulação e vento](https://peelwatch.com/pt/spot/cabedelo-douro) · [Reserva Natural Local](https://parquebiologico.pt/rnled/onde-o-rio-acaba-e-o-mar-comeca/) · [Regulamento, art. 6.º](https://diariodarepublica.pt/dr/detalhe/regulamento/415-2018-115669105) · [Edital da Capitania](https://diariodarepublica.pt/dr/detalhe/edital/185-2019-118540892)
+
+As janelas de surf e a melhor hora diária do Cabedelo exigem luz diurna até uma hora após o fim do intervalo, de acordo com o edital da Capitania. Na falta do indicador horário de luz, o WAVEO omite a recomendação. A previsão do mar continua a abranger a noite.
+
+Comparação pontual em **11 de dezembro de 2026 às 12h00 de Lisboa (UTC)**, com previsões publicadas para o mesmo instante.
+
+| Fonte | Altura | Direção | Período de onda | Vento |
+| --- | ---: | --- | ---: | --- |
+| WAVEO / Open-Meteo | 1,40 m | ONO (293°) | 10,95 s | 5,7 km/h de NE |
+| IPMA, Cabedelo, Gaia | 1,4 m de mar total | NO | 7,7 s (pico 12,3 s) | 6,2 nós de NE (11,5 km/h) |
+| Beachcam, Cabedelo do Douro | 1,5 m | NO | 7,7 s | 9,7 km/h de NE |
+
+As alturas diferiram até 0,1 m nesta amostra. O IPMA usa SWAN/ALADIN e indica um ponto mais costeiro (41.1400, −8.6750, profundidade de 7 m). A Beachcam não identifica a célula nem a definição do período na tabela consultada. O nível do mar do WAVEO foi −0,78 m relativamente ao nível médio, e a Beachcam indicava marés indisponíveis. Esta comparação entre modelos não calibra o Surf Score nem mede a onda a rebentar. [IPMA](https://www.ipma.pt/pt/maritima/costeira/index.jsp?idLocal=263&selLocal=263) · [Beachcam](https://back-office.beachcam.pt/praias/praia-do-cabedelo-do-douro/)
 
 ---
 
@@ -535,8 +554,8 @@ um projeto Supabase (local ou remoto) com as migrações aplicadas; não corre n
 - **O Google OAuth depende de configuração no painel do Supabase.** O fluxo de
   código está completo e testado apenas no que não exige credenciais; a entrada
   real com o Google não foi exercida neste ambiente.
-- **Só seis praias estão acompanhadas.** O produto está preparado para mais: uma
-  praia é uma entrada em `src/lib/spots.ts`.
+- O catálogo em `src/lib/spots.ts` identifica as praias acompanhadas e permite
+  especificar um ponto de previsão oceânico separado do marcador de cada praia.
 
 ### Fora do âmbito atual
 

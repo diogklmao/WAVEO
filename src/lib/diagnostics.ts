@@ -15,12 +15,13 @@ import { getTideProvider, tideIdentity } from "./providers/openmeteo-tide";
 import { fetchWeather, weatherIdentity } from "./providers/openmeteo-weather";
 import type { LocationSeries, ProviderIdentity } from "./providers/types";
 import type { ProviderReport } from "./types";
-import { SPOTS } from "./spots";
+import { SPOTS, spotCoordinates } from "./spots";
 
 export interface SpotDiagnostics {
   slug: string;
   name: string;
   coordinates: { lat: number; lon: number };
+  requestedMarineCoordinates: { lat: number; lon: number };
   modelCoordinates: { lat: number | null; lon: number | null };
   coverage: ReturnType<typeof coverageReport>;
   sample: {
@@ -45,7 +46,7 @@ export interface Diagnostics {
 
 export async function getForecastBundleDiagnostics(): Promise<Diagnostics> {
   const startedAt = Date.now();
-  const coordinates = SPOTS.map((spot) => ({ lat: spot.lat, lon: spot.lon }));
+  const marinePoints = spotCoordinates("marine");
   const timeoutMs = configuredTimeoutMs();
   const context = {
     timeoutMs,
@@ -54,9 +55,9 @@ export async function getForecastBundleDiagnostics(): Promise<Diagnostics> {
   };
 
   const [marineResult, weatherResult, tideResult] = await Promise.allSettled([
-    fetchMarine(coordinates, context),
-    fetchWeather(coordinates, context),
-    getTideProvider().fetchTides(coordinates, context),
+    fetchMarine(marinePoints, context),
+    fetchWeather(spotCoordinates(), context),
+    getTideProvider().fetchTides(marinePoints, context),
   ]);
 
   const providers: ProviderReport[] = [];
@@ -81,6 +82,7 @@ export async function getForecastBundleDiagnostics(): Promise<Diagnostics> {
       slug: spot.slug,
       name: spot.name,
       coordinates: { lat: spot.lat, lon: spot.lon },
+      requestedMarineCoordinates: marinePoints[index]!,
       modelCoordinates: {
         lat: marineSeries[index]?.latitude ?? null,
         lon: marineSeries[index]?.longitude ?? null,
