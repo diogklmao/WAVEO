@@ -135,6 +135,7 @@ function detectExtremes(samples: readonly Sample[]): TideExtreme[] {
     const prev = samples[i - 1]!;
     const curr = samples[i]!;
     const next = samples[i + 1]!;
+    if (curr.epochMs - prev.epochMs !== 3_600_000 || next.epochMs - curr.epochMs !== 3_600_000) continue;
 
     const isHigh = curr.height > prev.height && curr.height >= next.height;
     const isLow = curr.height < prev.height && curr.height <= next.height;
@@ -240,20 +241,21 @@ function interpolateHeight(samples: readonly Sample[], epochMs: number): number 
   if (samples.length === 0) return null;
   const first = samples[0]!;
   const last = samples[samples.length - 1]!;
-  if (epochMs <= first.epochMs) return first.height;
-  if (epochMs >= last.epochMs) return last.height;
+  if (epochMs < first.epochMs || epochMs > last.epochMs) return null;
+  if (epochMs === first.epochMs) return first.height;
 
   for (let i = 1; i < samples.length; i += 1) {
     const b = samples[i]!;
     if (epochMs <= b.epochMs) {
       const a = samples[i - 1]!;
       const span = b.epochMs - a.epochMs;
-      if (span <= 0) return b.height;
+      if (epochMs === b.epochMs) return b.height;
+      if (span !== 3_600_000) return null;
       const t = (epochMs - a.epochMs) / span;
       return a.height + t * (b.height - a.height);
     }
   }
-  return last.height;
+  return null;
 }
 
 function sampleWithExtremes(
@@ -305,8 +307,8 @@ function sampleWithoutExtremes(
   const before = interpolateHeight(samples, epochMs - 3_600_000);
   const after = interpolateHeight(samples, epochMs + 3_600_000);
   let stage: TideStage | "estagnada" | null = null;
-  if (before !== null && after !== null) {
-    const delta = after - before;
+  if (before !== null || after !== null) {
+    const delta = (after ?? height) - (before ?? height);
     const threshold = 0.01;
     if (Math.abs(delta) < threshold) stage = "estagnada";
     else stage = delta > 0 ? "subida" : "descida";

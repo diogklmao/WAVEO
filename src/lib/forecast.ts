@@ -12,10 +12,8 @@
  *  4. Se todos falharem e os dados de demonstração estiverem ativos, gerar
  *     dados sintéticos claramente identificados.
  *
- * A pontuação é recalculada em cada pedido, a partir das horas em cache. Isto
- * garante que "agora" está sempre correto, mesmo quando os dados têm alguns
- * minutos, sem custo relevante: pontuar as séries horárias é uma operação
- * trivial em memória.
+ * A cache guarda a série pontuada. Cada pedido seleciona a hora atual
+ * e calcula as recomendações para as horas seguintes.
  */
 
 import { configuredForecastDays, configuredTimeoutMs, configuredTtlMs, demoDataEnabled, TtlCache } from "./cache";
@@ -138,11 +136,6 @@ export async function getDashboardPeers(nowMs: number, compare: boolean) {
   });
 }
 
-/** Lista de slugs disponíveis, para rotas estáticas. */
-export function availableSpotSlugs(): string[] {
-  return SPOTS.map((s) => s.slug);
-}
-
 /** Limpa a cache de previsão. Usado em testes e em desenvolvimento. */
 export function clearForecastCache(): void {
   bundleCache.clear();
@@ -155,7 +148,7 @@ export function clearForecastCache(): void {
 
 async function getForecastBundle(): Promise<ForecastBundle> {
   const forecastDays = configuredForecastDays();
-  const key = `bundle:v4:${forecastDays}`;
+  const key = `bundle:v5:${forecastDays}`;
 
   const cached = bundleCache.get(key);
   if (cached) return cached;
@@ -488,7 +481,7 @@ function buildNotes(context: {
   ];
   if (!context.marineOk) {
     notes.push(
-      "Não foi possível obter a previsão marítima. Sem altura e período de onda não há pontuação de surf.",
+      "A previsão marítima está indisponível. A pontuação usa os restantes fatores disponíveis.",
     );
   }
   if (!context.weatherOk) {

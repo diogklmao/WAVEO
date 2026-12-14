@@ -1,12 +1,8 @@
 /**
  * WAVEO — tempo local de Portugal.
  *
- * Estratégia: os fornecedores são consultados com `timezone=Europe/Lisbon`,
- * pelo que devolvem horas locais sem indicador de fuso (ex.: "2026-10-13T14:00").
- * Se essas strings fossem entregues diretamente a `new Date()`, o resultado
- * dependeria do fuso do browser ou do servidor. Para garantir que "14:00"
- * significa sempre 14:00 em Portugal, convertemos explicitamente entre
- * hora de parede de Portugal e instantes absolutos.
+ * Os fornecedores devolvem instantes Unix. A conversão para a hora local
+ * aplica o deslocamento de Lisboa em vigor em cada instante da previsão.
  *
  * As regras de horário de verão usadas são as da União Europeia, aplicáveis a
  * Portugal continental e à Madeira (WET/WEST): início no último domingo de
@@ -16,6 +12,14 @@
 
 export const PORTUGAL_TIMEZONE = "Europe/Lisbon";
 const HOUR_MS = 3_600_000;
+
+/** O Open-Meteo devolve o tempo Unix em segundos. */
+export function parseProviderTime(seconds: unknown): { epochMs: number; time: string } | null {
+  if (typeof seconds !== "number" || !Number.isSafeInteger(seconds)) return null;
+  const epochMs = seconds * 1000;
+  if (!Number.isFinite(new Date(epochMs).getTime())) return null;
+  return { epochMs, time: toPortugalIso(epochMs) };
+}
 
 /** Último domingo de um mês, às 01:00 UTC, em milissegundos. */
 function lastSundayAtOneUtc(year: number, month1to12: number): number {

@@ -12,10 +12,11 @@ import { IconArrowRight, IconClose, IconMap } from "@/components/icons";
 import { DataStatusBanner } from "@/components/layout/DataStatusBanner";
 import { AtlasPhoto } from "@/components/spots/AtlasPhoto";
 import "@/components/spots/atlas.css";
-import { SpotList, sortByScore } from "@/components/spots/SpotList";
+import { SpotList } from "@/components/spots/SpotList";
+import { SpotFlipCard } from "@/components/spots/SpotFlipCard";
 import { getAllSpotSummaries } from "@/lib/forecast";
 import { formatScore, scoreBandHint, scoreBandLabel } from "@/lib/format";
-import { SPOTS } from "@/lib/spots";
+import { SPOTS, sortByScore } from "@/lib/spots";
 import type { SpotSummary } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -134,7 +135,11 @@ export default async function SpotsPage({
           </p>
         </div>
 
-        <SpotList
+        {ordered.length > 0 ? (
+          <ul className="surf-print-grid">
+            {ordered.map(summary => <li key={summary.spot.id}><SpotFlipCard summary={summary} /></li>)}
+          </ul>
+        ) : <SpotList
           summaries={ordered}
           nowEpochMs={nowEpochMs}
           emptyTitle={searching ? "Sem resultados para esta pesquisa" : undefined}
@@ -143,7 +148,7 @@ export default async function SpotsPage({
               ? `Verifique a ortografia ou experimente o nome da praia, do concelho ou da região — por exemplo “peniche” ou “costa”.`
               : undefined
           }
-        />
+        />}
       </section>
 
       <p className="atlas-footnote"><Link href="/sobre#fotografias">Créditos das fotografias</Link></p>

@@ -124,6 +124,9 @@ describe("buildTideSeries sem dados", () => {
     );
     const series = buildTideSeries(hours);
     expect(series.sampleCount).toBe(24);
+    expect(series.sampleAt(BASE + HOUR_MS).height).toBeNull();
+    expect(series.sampleAt(BASE + 2 * HOUR_MS).height).toBe(sineHeight(2));
+    expect(series.extremes).toEqual([]);
     // Só as 24 amostras pares contam: a amplitude tem de vir delas, e não de
     // zeros introduzidos nas horas em falta.
     expect(series.range!.min).toBeCloseTo(-Math.sqrt(3) / 2, 6);

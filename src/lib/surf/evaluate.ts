@@ -51,48 +51,12 @@ export function explainHour(
   return computeSurfScore({ spot, hour, tide });
 }
 
-/** Filtra a avaliação a partir de um instante, mantendo a ordem cronológica. */
-export function fromInstant(
-  scored: readonly ScoredHour[],
-  fromEpochMs: number,
-): ScoredHour[] {
-  return scored.filter((entry) => entry.hour.epochMs >= fromEpochMs);
-}
-
-/**
- * Hora avaliada mais próxima de um instante. Usada para o painel de condições
- * atuais, porque a previsão é horária e o instante presente cai entre amostras.
- */
-export function nearestTo(
-  scored: readonly ScoredHour[],
-  epochMs: number,
-): ScoredHour | null {
-  let best: ScoredHour | null = null;
-  let bestDelta = Number.POSITIVE_INFINITY;
-  for (const entry of scored) {
-    const delta = Math.abs(entry.hour.epochMs - epochMs);
-    if (delta < bestDelta) {
-      bestDelta = delta;
-      best = entry;
-    }
-  }
-  return best;
-}
-
-/**
- * Hora avaliada que representa "agora": a amostra horária em que o instante
- * presente cai, ou seja, a última cuja hora é menor ou igual a `epochMs`.
- * Se não existir (estamos antes do início da previsão), usamos a primeira.
- */
+/** Cada amostra representa o intervalo de uma hora a partir do seu início. */
 export function currentEntry(
   scored: readonly ScoredHour[],
   epochMs: number,
 ): ScoredHour | null {
-  if (scored.length === 0) return null;
-  let candidate: ScoredHour | null = null;
-  for (const entry of scored) {
-    if (entry.hour.epochMs <= epochMs) candidate = entry;
-    else break;
-  }
-  return candidate ?? scored[0] ?? null;
+  return scored.find(({ hour }) =>
+    hour.epochMs <= epochMs && epochMs < hour.epochMs + 3_600_000,
+  ) ?? null;
 }

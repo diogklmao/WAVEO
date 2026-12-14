@@ -14,7 +14,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { IconArrowRight, IconMapPin } from "@/components/icons";
 import { ScoreBadge } from "@/components/ui/Surface";
-import { sortByScore } from "@/components/spots/SpotList";
+import { sortByScore } from "@/lib/spots";
 import { formatDirectionShort, formatKmh, formatMeters, formatSeconds, formatScore } from "@/lib/format";
 import type { SpotSummary } from "@/lib/types";
 import type { SpotMapPoint } from "./SpotMap";

@@ -23,7 +23,18 @@
  *    vêm. Assim, um vento de 90° (Este) é terral para uma praia virada a Oeste.
  */
 
-import type { SurfSpot } from "./types";
+import type { SpotSummary, SurfSpot } from "./types";
+
+/** Ordena por pontuação decrescente, com as praias sem dados no fim. */
+export function sortByScore(summaries: readonly SpotSummary[]): SpotSummary[] {
+  return [...summaries].sort((a, b) => {
+    const aUnavailable = a.score.band === "indisponivel";
+    const bUnavailable = b.score.band === "indisponivel";
+    if (aUnavailable !== bUnavailable) return aUnavailable ? 1 : -1;
+    if (aUnavailable) return a.spot.name.localeCompare(b.spot.name, "pt");
+    return b.score.value - a.score.value;
+  });
+}
 
 export const SPOTS: readonly SurfSpot[] = [
   {

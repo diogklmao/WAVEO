@@ -461,8 +461,9 @@ textos explicativos (`summary`, `detail`, `breakdown`) vêm preenchidos apenas
 para a hora atual — é a única que a interface explica, e construir essas frases
 para as 168 horas de cada praia era o maior custo de renderização da aplicação.
 
-As respostas de `/api/forecast` trazem cabeçalhos de cache (`s-maxage` e
-`stale-while-revalidate`) alinhados com o TTL configurado. Se ambos os
+As respostas de `/api/forecast` podem ficar em cache partilhada até à próxima
+hora certa ou à expiração dos dados, consoante o que ocorrer primeiro.
+Respostas desatualizadas usam `no-store`. Se ambos os
 fornecedores essenciais falharem e não houver dados de demonstração nem uma
 resposta anterior em cache, devolvem `503` com um erro tipificado, em vez de
 dados inventados.

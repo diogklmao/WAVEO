@@ -57,17 +57,3 @@ export function SpotListSkeleton({ count = SPOTS.length }: { count?: number }) {
     </ul>
   );
 }
-
-/**
- * Ordena resumos por pontuação, do melhor para o pior. Spots sem dados vão
- * para o fim — nunca para o princípio, e nunca tratados como "maus".
- */
-export function sortByScore(summaries: SpotSummary[]): SpotSummary[] {
-  return [...summaries].sort((a, b) => {
-    const aUnavailable = a.score.band === "indisponivel";
-    const bUnavailable = b.score.band === "indisponivel";
-    if (aUnavailable !== bUnavailable) return aUnavailable ? 1 : -1;
-    if (aUnavailable && bUnavailable) return a.spot.name.localeCompare(b.spot.name, "pt");
-    return b.score.value - a.score.value;
-  });
-}

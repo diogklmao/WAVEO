@@ -30,7 +30,7 @@
  * todos consomem o tipo normalizado `TideHour`.
  */
 
-import { portugalWallClockToEpoch } from "../time";
+import { parseProviderTime } from "../time";
 import type { ProviderReport } from "../types";
 import { fetchJson, ProviderError, toNullableNumber } from "./http";
 import {
@@ -75,6 +75,7 @@ export function buildTideUrl(
     longitude: coordinates.map((c) => c.lon.toFixed(4)).join(","),
     hourly: TIDE_VARIABLE,
     timezone: "Europe/Lisbon",
+    timeformat: "unixtime",
     forecast_days: String(Math.min(16, Math.max(1, forecastDays))),
     cell_selection: "sea",
   });
@@ -148,14 +149,11 @@ class OpenMeteoTideProvider implements TideProvider {
     const hours: TideHour[] = [];
 
     for (let i = 0; i < times.length; i += 1) {
-      const rawTime = times[i];
-      if (typeof rawTime !== "string") continue;
-      const epochMs = portugalWallClockToEpoch(rawTime);
-      if (!Number.isFinite(epochMs)) continue;
+      const timestamp = parseProviderTime(times[i]);
+      if (!timestamp) continue;
 
       hours.push({
-        time: rawTime,
-        epochMs,
+        ...timestamp,
         seaLevelHeight: toNullableNumber(levels[i]),
       });
     }

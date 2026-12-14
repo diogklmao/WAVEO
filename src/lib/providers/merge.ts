@@ -72,7 +72,7 @@ export function mergeHours(
       weatherCode: w?.weatherCode ?? null,
       isDay: w?.isDay ?? null,
 
-      swellEnergyShare: computeSwellEnergyShare(swellHeight, windWaveHeight, waveHeight),
+      swellEnergyShare: computeSwellEnergyShare(swellHeight, windWaveHeight),
     };
   });
 }
@@ -84,7 +84,6 @@ export function mergeHours(
 function computeSwellEnergyShare(
   swellHeight: number | null,
   windWaveHeight: number | null,
-  _waveHeight: number | null,
 ): number | null {
   if (swellHeight === null || windWaveHeight === null) return null;
   const total = swellHeight + windWaveHeight;

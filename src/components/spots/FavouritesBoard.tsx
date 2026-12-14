@@ -13,7 +13,8 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { IconBookmark, IconArrowRight } from "@/components/icons";
-import { sortByScore, SpotList, SpotListSkeleton } from "@/components/spots/SpotList";
+import { SpotList, SpotListSkeleton } from "@/components/spots/SpotList";
+import { sortByScore } from "@/lib/spots";
 import { AtlasPhoto } from "./AtlasPhoto";
 import { useSession } from "@/components/auth/session-provider";
 import { useFavourites } from "@/hooks/useFavourites";

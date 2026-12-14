@@ -9,8 +9,8 @@
  *  - A API aceita vários pontos numa só chamada (`latitude=41.1,41.2`), o que
  *    permite obter todos os spots com um único pedido. Isto mantém o consumo
  *    muito abaixo do limite do plano gratuito (10 000 pedidos/dia).
- *  - Pedimos `timezone=Europe/Lisbon`, pelo que as horas devolvidas são horas
- *    locais de Portugal sem indicador de fuso.
+ *  - Os instantes Unix distinguem as duas horas com o mesmo rótulo local
+ *    no fim do horário de verão.
  *  - `cell_selection=sea` evita que o modelo escolha um ponto de grelha em
  *    terra quando as coordenadas estão junto à costa — o que, de outra forma,
  *    devolveria valores nulos.
@@ -24,7 +24,7 @@
  * afete a previsão de ondas.
  */
 
-import { portugalWallClockToEpoch } from "../time";
+import { parseProviderTime } from "../time";
 import type { ProviderReport } from "../types";
 import { fetchJson, ProviderError, toNullableNumber } from "./http";
 import {
@@ -65,34 +65,19 @@ const COLUMN_TO_FIELD: Record<string, keyof Omit<MarineHour, "time" | "epochMs">
  * Conjuntos de variáveis, do mais completo para o mais reduzido. Cada nível só
  * é tentado se o anterior for rejeitado pelo fornecedor.
  */
-const VARIABLE_TIERS: readonly {
-  id: string;
-  variables: readonly string[];
-}[] = [
-  {
-    id: "completo",
-    variables: Object.keys(COLUMN_TO_FIELD),
-  },
-  {
-    id: "essencial",
-    variables: [
-      "wave_height",
-      "wave_period",
-      "wave_direction",
-      "swell_wave_height",
-      "swell_wave_period",
-      "swell_wave_direction",
-      "sea_surface_temperature",
-    ],
-  },
-  {
-    id: "minimo",
-    variables: ["wave_height", "wave_period", "wave_direction"],
-  },
+const VARIABLE_TIERS: readonly (readonly string[])[] = [
+  Object.keys(COLUMN_TO_FIELD),
+  [
+    "wave_height",
+    "wave_period",
+    "wave_direction",
+    "swell_wave_height",
+    "swell_wave_period",
+    "swell_wave_direction",
+    "sea_surface_temperature",
+  ],
+  ["wave_height", "wave_period", "wave_direction"],
 ];
-
-/** Sem estas três variáveis não há pontuação possível. */
-const REQUIRED_VARIABLES = new Set(["wave_height", "wave_period", "wave_direction"]);
 
 interface OpenMeteoMarineResponse {
   latitude?: number;
@@ -117,6 +102,7 @@ export function buildMarineUrl(
     longitude: coordinates.map((c) => c.lon.toFixed(4)).join(","),
     hourly: variables.join(","),
     timezone: "Europe/Lisbon",
+    timeformat: "unixtime",
     forecast_days: String(Math.min(16, Math.max(1, forecastDays))),
     cell_selection: "sea",
   });
@@ -133,10 +119,9 @@ export async function fetchMarine(
 
   const startedAt = Date.now();
   let lastError: ProviderError | null = null;
-  let degradedFrom: string | null = null;
 
-  for (const tier of VARIABLE_TIERS) {
-    const url = buildMarineUrl(coordinates, tier.variables, context.forecastDays);
+  for (const variables of VARIABLE_TIERS) {
+    const url = buildMarineUrl(coordinates, variables, context.forecastDays);
     try {
       const payload = await fetchJson<
         OpenMeteoMarineResponse | OpenMeteoMarineResponse[]
@@ -149,16 +134,17 @@ export async function fetchMarine(
       const entries = Array.isArray(payload) ? payload : [payload];
       const series = entries.map((entry, index) => normaliseLocation(entry, index));
 
-      if (tier.id !== "completo") degradedFrom = tier.id;
-
-      const { missing, essentialMissing } = detectMissingVariables(series, tier.variables);
+      const missing = detectMissingVariables(series);
+      const empty = missing.length === Object.keys(COLUMN_TO_FIELD).length;
 
       return {
-        series,
+        series: empty ? [] : series,
         report: {
           ...marineIdentity(),
-          status: missing.length > 0 ? "parcial" : "ok",
-          message: buildMessage(tier.id, missing, degradedFrom, essentialMissing),
+          status: empty ? "erro" : missing.length > 0 ? "parcial" : "ok",
+          message: missing.length === 0
+            ? "Conjunto completo de variáveis marinhas obtido."
+            : `Variáveis marinhas sem dados: ${missing.join(", ")}.`,
           durationMs: Date.now() - startedAt,
           missingVariables: missing.length > 0 ? missing : undefined,
         },
@@ -202,14 +188,11 @@ function normaliseLocation(
   const hours: MarineHour[] = [];
 
   for (let i = 0; i < times.length; i += 1) {
-    const rawTime = times[i];
-    if (typeof rawTime !== "string") continue;
-    const epochMs = portugalWallClockToEpoch(rawTime);
-    if (!Number.isFinite(epochMs)) continue;
+    const timestamp = parseProviderTime(times[i]);
+    if (!timestamp) continue;
 
     const hour: MarineHour = {
-      time: rawTime,
-      epochMs,
+      ...timestamp,
       waveHeight: null,
       wavePeriod: null,
       waveDirection: null,
@@ -243,49 +226,14 @@ function normaliseLocation(
 /**
  * Deteta variáveis que não trouxeram um único valor utilizável.
  *
- * A distinção entre "não foi pedida" e "foi pedida mas não veio" é o que
- * permite dizer ao utilizador exatamente o que falta, em vez de assumir.
+ * Inclui as variáveis omitidas quando o fornecedor exige um pedido reduzido.
  */
 function detectMissingVariables(
   series: readonly LocationSeries<MarineHour>[],
-  requested: readonly string[],
-): { missing: string[]; essentialMissing: string[] } {
-  const missing: string[] = [];
-
-  for (const variable of requested) {
-    const field = COLUMN_TO_FIELD[variable];
-    if (!field) continue;
-    const hasAnyValue = series.some((location) =>
-      location.hours.some((hour) => hour[field] !== null),
-    );
-    if (!hasAnyValue) missing.push(variable);
-  }
-
-  return {
-    missing,
-    essentialMissing: missing.filter((v) => REQUIRED_VARIABLES.has(v)),
-  };
-}
-
-function buildMessage(
-  tierId: string,
-  missing: readonly string[],
-  degradedFrom: string | null,
-  essentialMissing: readonly string[] = [],
-): string {
-  if (missing.length === 0) {
-    return tierId === "completo"
-      ? "Conjunto completo de variáveis marinhas obtido."
-      : "Previsão marítima obtida com um conjunto reduzido de variáveis.";
-  }
-  const degraded = degradedFrom
-    ? ` O fornecedor rejeitou o conjunto completo e foi usado o conjunto "${degradedFrom}".`
-    : "";
-  const critical =
-    essentialMissing.length > 0
-      ? ` Sem ${essentialMissing.join(", ")} não é possível calcular a pontuação principal.`
-      : "";
-  return `Variáveis sem dados: ${missing.join(", ")}. Os fatores correspondentes foram excluídos da pontuação.${critical}${degraded}`;
+): string[] {
+  return Object.entries(COLUMN_TO_FIELD)
+    .filter(([, field]) => !series.some(({ hours }) => hours.some((hour) => hour[field] !== null)))
+    .map(([variable]) => variable);
 }
 
 export function marineIdentity(): ProviderIdentity {

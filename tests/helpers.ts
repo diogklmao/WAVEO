@@ -1,7 +1,7 @@
 /**
  * WAVEO — auxiliares dos testes.
  *
- * Não é um ficheiro de teste (o `vitest.config.ts` só recolhe `*.test.ts`).
+ * A configuração do Vitest só recolhe `*.test.ts`.
  * Existe para que os testes construam horas e spots reais sem repetirem vinte
  * campos nulos de cada vez, e para que qualquer campo novo em `HourlyForecast`
  * só tenha de ser declarado num sítio.

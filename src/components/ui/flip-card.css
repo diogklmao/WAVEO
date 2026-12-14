@@ -1,0 +1,72 @@
+.flip-card {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  --flip-radius: var(--radius-card, 1rem);
+  touch-action: pan-y pinch-zoom;
+}
+.flip-card[data-axis="x"] { touch-action: pan-x pinch-zoom; }
+.flip-card[data-draggable="true"] { cursor: grab; }
+.flip-card[data-draggable="true"]:active { cursor: grabbing; }
+.flip-card__rotor {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.flip-card__face {
+  display: grid;
+  grid-area: 1 / 1;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--flip-radius);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  user-select: none;
+}
+.flip-card__face[inert] { pointer-events: none; }
+.flip-card__reverse { transform: rotateY(180deg); }
+.flip-card[data-axis="x"] .flip-card__reverse { transform: rotateX(180deg); }
+.flip-card__glare {
+  pointer-events: none;
+  position: absolute;
+  inset: -35%;
+  background: radial-gradient(ellipse at center, white, transparent 56%);
+}
+.flip-card__shadow {
+  position: absolute;
+  inset: 6% 3% 0;
+  border-radius: var(--flip-radius);
+  pointer-events: none;
+  box-shadow: 0 2px 3px -1px rgb(0 0 0 / .1), 0 8px 14px -7px rgb(0 0 0 / .24);
+}
+.flip-card__toggle {
+  position: absolute;
+  inset-inline-end: 1rem;
+  bottom: .85rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  padding-inline: .62rem;
+  min-height: 2.75rem;
+  font-size: .85rem;
+  font-weight: 600;
+  border: 1px solid currentColor;
+  border-radius: 2rem;
+  color: var(--ink);
+  background: var(--sand);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.flip-card[data-back="true"] .flip-card__toggle { color: var(--sand); background: var(--glass-solid); }
+.flip-card :is(a,button):focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; box-shadow: 0 0 0 3px var(--ink); }
+@media (hover: none), (pointer: coarse) {
+  .flip-card__glare, .flip-card__shadow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip-card .flip-card__rotor, .flip-card .flip-card__face { transform: none !important; }
+  .flip-card__face[aria-hidden="true"] { visibility: hidden; }
+  .flip-card__shadow, .flip-card__glare { display: none; }
+}

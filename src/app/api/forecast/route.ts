@@ -17,6 +17,7 @@
 import { NextResponse } from "next/server";
 import { getAllSpotSummaries, getSpotForecast } from "@/lib/forecast";
 import { configuredTtlMs } from "@/lib/cache";
+import { sortByScore } from "@/lib/spots";
 import type { ApiError, DataSourceInfo } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -58,7 +59,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     }
 
     const { summaries, source } = await getAllSpotSummaries();
-    return NextResponse.json({ summaries, source }, { headers: cacheHeaders(source) });
+    return NextResponse.json({ summaries: sortByScore(summaries), source }, { headers: cacheHeaders(source) });
   } catch (error) {
     const message =
       error instanceof Error

@@ -11,7 +11,7 @@
 
 import { DirectionArrow } from "@/components/ui/CompassDial";
 import { scoreColor, formatDecimal, formatDirectionShort, formatInteger, scoreBandLabel } from "@/lib/format";
-import { formatPortugalTimeShort, portugalDayKey, relativeDayLabel } from "@/lib/time";
+import { currentPortugalHourStart, formatPortugalTimeShort, portugalDayKey, relativeDayLabel } from "@/lib/time";
 import type { ScoredHour } from "@/lib/surf/evaluate";
 
 export function HourlyStrip({
@@ -25,7 +25,9 @@ export function HourlyStrip({
   maxHours?: number;
   label?: string;
 }) {
-  const entries = scored.filter((entry) => entry.hour.epochMs + 3_600_000 > nowEpochMs).slice(0, maxHours);
+  const start = currentPortugalHourStart(nowEpochMs);
+  const end = start + maxHours * 3_600_000;
+  const entries = scored.filter(({ hour }) => hour.epochMs >= start && hour.epochMs < end);
 
   if (entries.length === 0) {
     return (
@@ -55,7 +57,7 @@ export function HourlyStrip({
         const isNow = entry.hour.epochMs <= nowEpochMs && index === 0;
         const waveHeight = entry.hour.waveHeight;
         const barFraction =
-          waveHeight !== null && Number.isFinite(waveHeight)
+          waveHeight !== null && waveHeight > 0 && maxHeight > 0
             ? Math.max(0.06, Math.min(1, waveHeight / maxHeight))
             : 0;
         const colour = entry.score.band === "indisponivel" ? "#64748b" : scoreColor(entry.score.value);

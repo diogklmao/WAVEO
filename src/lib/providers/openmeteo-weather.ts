@@ -6,11 +6,10 @@
  *
  * Fornece o vento (que, a par da altura de onda, é o fator que mais decide se
  * vale a pena ir surfar), a temperatura do ar e a precipitação. Tal como no
- * fornecedor marinho, aceita vários pontos numa só chamada e devolve horas
- * locais de Portugal quando `timezone=Europe/Lisbon`.
+ * fornecedor marinho, aceita vários pontos numa só chamada.
  */
 
-import { portugalWallClockToEpoch } from "../time";
+import { parseProviderTime } from "../time";
 import type { ProviderReport } from "../types";
 import {
   fetchJson,
@@ -86,6 +85,7 @@ export function buildWeatherUrl(
     longitude: coordinates.map((c) => c.lon.toFixed(4)).join(","),
     hourly: variables.join(","),
     timezone: "Europe/Lisbon",
+    timeformat: "unixtime",
     forecast_days: String(Math.min(16, Math.max(1, forecastDays))),
     wind_speed_unit: "kmh",
     temperature_unit: "celsius",
@@ -119,13 +119,14 @@ export async function fetchWeather(
       const entries = Array.isArray(payload) ? payload : [payload];
       const series = entries.map((entry, index) => normaliseLocation(entry, index));
       const missing = detectMissing(series);
+      const empty = missing.length === FULL_VARIABLES.length;
       const essentialMissing = missing.filter((v) => REQUIRED_VARIABLES.has(v));
 
       return {
-        series,
+        series: empty ? [] : series,
         report: {
           ...weatherIdentity(),
-          status: missing.length > 0 ? "parcial" : "ok",
+          status: empty ? "erro" : missing.length > 0 ? "parcial" : "ok",
           message: buildMessage(missing, essentialMissing),
           durationMs: Date.now() - startedAt,
           missingVariables: missing.length > 0 ? missing : undefined,
@@ -176,14 +177,11 @@ function normaliseLocation(
   const hours: WeatherHour[] = [];
 
   for (let i = 0; i < times.length; i += 1) {
-    const rawTime = times[i];
-    if (typeof rawTime !== "string") continue;
-    const epochMs = portugalWallClockToEpoch(rawTime);
-    if (!Number.isFinite(epochMs)) continue;
+    const timestamp = parseProviderTime(times[i]);
+    if (!timestamp) continue;
 
     hours.push({
-      time: rawTime,
-      epochMs,
+      ...timestamp,
       windSpeed: toNullableNumber(windSpeed[i]),
       windGust: toNullableNumber(windGust[i]),
       windDirection: toNullableNumber(windDirection[i]),
