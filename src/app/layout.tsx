@@ -81,7 +81,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <main
                 id="conteudo"
                 tabIndex={-1}
-                className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 px-4 py-3 sm:px-8 sm:py-5 xl:px-14"
+                className="min-w-0"
               >
                 <FavouritesSyncRunner />
                 {children}

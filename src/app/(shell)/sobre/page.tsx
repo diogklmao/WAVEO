@@ -353,6 +353,22 @@ export default function SobrePage() {
       <section id="fotografias" className="surface scroll-mt-24 p-5 sm:p-6">
         <h2 className="font-display text-xl font-semibold text-white">Fotografias da costa</h2>
         <p className="mt-2 text-sm text-white/75">Imagens de arquivo. As versões WebP foram redimensionadas e são enquadradas conforme o ecrã. Cada versão mantém a licença indicada.</p>
+        <p className="mt-3 text-sm text-white/85">
+          Os fundos decorativos usam fotografias de{" "}
+          <a className="underline underline-offset-4" href="https://unsplash.com/photos/a-bird-flying-over-the-ocean-at-sunset-2q6V5qNMZfY">Hannah Reding</a> e{" "}
+          <a className="underline underline-offset-4" href="https://unsplash.com/photos/sunset-at-sea-wJEuwP4aaNU">Melissa Cassar</a>, adaptadas ao abrigo da{" "}
+          <a className="underline underline-offset-4" href="https://unsplash.com/license">licença Unsplash</a>.
+        </p>
+        <p className="mt-3 text-sm text-white/85">
+          As imagens subaquáticas são decorativas e não representam as condições das praias. Fotografias de{" "}
+          <a className="underline underline-offset-4" href="https://unsplash.com/photos/lPEXQ63Bxh0">Kyoukan Airwayz</a>,{" "}
+          <a className="underline underline-offset-4" href="https://unsplash.com/photos/vHDLjO-iW8k">Erick Morales Oyola</a>,{" "}
+          <a className="underline underline-offset-4" href="https://unsplash.com/photos/9pulcv9iHas">Artists Eyes</a> e{" "}
+          <a className="underline underline-offset-4" href="https://unsplash.com/photos/HM_R4iZ2LDs">Phill Brown</a>{" "}
+          (Unsplash) e de{" "}
+          <a className="underline underline-offset-4" href="https://www.pexels.com/photo/underwater-photography-of-deep-sea-932638/">Blaque X</a>{" "}
+          (<a className="underline underline-offset-4" href="https://www.pexels.com/license/">licença Pexels</a>).
+        </p>
         <AnimatedContent as="ul" className="guide-credits">
           {SPOTS.map((spot) => {
             const photo = spotPhotos[spot.slug];

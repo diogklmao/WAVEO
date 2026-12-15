@@ -139,9 +139,8 @@
   }
 
   body {
-    background: var(--sky-wash), var(--ocean-night);
-    background-repeat: no-repeat;
-    background-size: 100% 56rem;
+    background-color: var(--ocean-night);
+    isolation: isolate;
     color: var(--sand);
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01";

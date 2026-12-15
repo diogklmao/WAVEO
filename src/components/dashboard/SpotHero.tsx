@@ -16,10 +16,9 @@ export function SpotHero({ spot, nowEpochMs, score, bestWindow, demo }: { spot: 
   const photo = spotPhotos[spot.slug];
   return (
     <section className="spot-cover" aria-labelledby="praia">
-      <link rel="preload" as="image" href="/img/page-bg.svg" />
       <div className="spot-cover-copy">
         <p className="spot-edition">Boletim de surf <span>/</span> {formatDayMonth(nowEpochMs)} · {formatPortugalTime(nowEpochMs)}</p>
-        <div className="spot-title-block">
+        <div className="spot-title-block" data-length={spot.name.length > 17 ? "long" : spot.name.length > 11 ? "medium" : "short"}>
           <p>{spot.locality && `${spot.locality} · `}{spot.municipality !== spot.name && `${spot.municipality} · `}{spot.region}</p>
           <SplitText text={spot.name} />
           <div className="surf-decision">
@@ -31,7 +30,9 @@ export function SpotHero({ spot, nowEpochMs, score, bestWindow, demo }: { spot: 
                 )}
               </p>
               {score.band !== "indisponivel" && <p className="decision-caption">{scoreBandLabel(score.band)}</p>}
-              <p className="decision-note">{demo ? "Dados de demonstração" : scoreCoverageLabel(score)}</p>
+              <p className="decision-note" data-warning={demo || score.confidence < 1 || undefined}>
+                {demo ? "Dados de demonstração" : scoreCoverageLabel(score)}
+              </p>
             </div>
             <BestWindowBanner bestWindow={bestWindow} nowEpochMs={nowEpochMs} />
           </div>

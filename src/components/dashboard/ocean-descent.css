@@ -1,0 +1,120 @@
+/* A grelha define os pontos de passagem. Só a água ultrapassa a largura
+   do boletim. O rodapé fecha a composição mesmo quando muda de altura. */
+body:has(.ocean-water--seabed) {
+  position: relative;
+  overflow-x: clip;
+}
+.ocean-band {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--panel-gap);
+}
+.ocean-band > * { min-width: 0; }
+
+/* As máscaras verticais e a iluminação estão no canal alfa e na cor
+   dos WebP. As alturas mínimas preservam o desvanecimento nas duas pontas
+   mesmo quando o aviso muda de posição ou há menos dados disponíveis. */
+.ocean-water {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  left: 50%;
+  width: min(100vw, 144rem);
+  margin-left: max(-50vw, -72rem);
+  background: linear-gradient(transparent 25%, #103149 55%, transparent 85%);
+}
+.ocean-water img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, center);
+}
+.ocean-water--dive {
+  top: calc(-1 * var(--panel-gap));
+  bottom: -34rem;
+  min-height: min(56.25vw, 81rem);
+  --focus: 69% top;
+}
+.ocean-water--depths {
+  top: -10rem;
+  bottom: -24rem;
+  min-height: min(66vw, 96rem);
+}
+.ocean-water--reef {
+  top: -32rem;
+  bottom: -7rem;
+  min-height: min(56.4vw, 82rem);
+  --focus: 19% center;
+}
+.ocean-water--seabed {
+  bottom: 0;
+  height: clamp(54rem, 66.5vw, 96rem);
+  --focus: 72% bottom;
+}
+
+/* Ecrãs ultralargos mantêm o enquadramento das fotografias. */
+@media (min-width: 144rem) {
+  .ocean-water { mask-image: linear-gradient(to right, transparent, #000 10% 90%, transparent); }
+}
+@media (max-width: 1023px) {
+  .ocean-water--seabed { height: 88rem; }
+}
+@media (max-width: 700px) {
+  .ocean-water--dive { bottom: -25rem; min-height: 156.3vw; }
+  .ocean-water--reef { --focus: 30% center; }
+}
+
+/* Os reflexos ficam nos contornos, sem camadas de desfoque
+   adicionais atrás dos gráficos ou das dicas. */
+.ocean-band--dive {
+  --ocean-glass: linear-gradient(114deg, #1d334ce8, #202842f0 56%, #343050df);
+  --water-glass: linear-gradient(115deg, #193149e8, #1e2943f5 54%, #262c4be8);
+  --water-edge: #a4eaf550;
+}
+.ocean-band--depths {
+  --water-glass: linear-gradient(110deg, #122b44e8, #18233cf5 55%, #1a2841e6);
+  --water-edge: #8bbad45e;
+}
+.ocean-band--reef {
+  --water-glass: linear-gradient(110deg, #152b40ed, #18273ef5 52%, #252d40eb);
+  --water-edge: #d3d9ce57;
+}
+.ocean-band > :is(.surface, .forecast-accordion, .forecast-plots),
+.ocean-band > .grid > .surface {
+  background: var(--water-glass);
+  border-color: var(--water-edge);
+  box-shadow: inset 0 1px #e1fbff16, inset 0 -1px #90b4d614;
+}
+.ocean-band :is(.text-white\/50, .text-white\/55) { color: rgb(255 255 255 / 68%); }
+.ocean-band .fill-white\/50 { fill: rgb(255 255 255 / 80%); }
+.ocean-band .forecast-plots text.tracking-wide {
+  paint-order: stroke;
+  stroke: #11233d;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+.ocean-band--reef > .flex a { background-color: #182b42da; }
+body:has(.ocean-water--seabed) .site-footer {
+  background: linear-gradient(110deg, #07182bc7, #091d33a6 56%, #0a1a30bb);
+  border-color: #d9e7ea69;
+}
+
+body:has(.ocean-water--seabed) .site-footer .text-white\/55 {
+  color: rgb(255 255 255 / 75%);
+}
+
+@media (display-mode: standalone) {
+  body:has(.ocean-water--seabed) .site-header { padding-top: env(safe-area-inset-top, 0px); }
+  body:has(.ocean-water--seabed) .site-footer { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (update: slow) {
+  .ocean-band { --water-glass: #18233c; --water-edge: #869db5; }
+  body:has(.ocean-water--seabed) .site-footer { background: #101e34; }
+}
+@media (forced-colors: active), print {
+  .ocean-water { display: none; }
+}

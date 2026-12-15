@@ -7,7 +7,7 @@ import { preload } from "react-dom";
 import { lightDevice, spotMotion, whileVisible } from "./spot-motion";
 import type { MorphRequest, MorphResponse } from "./morph-renderer";
 
-const sizes = "(max-width: 700px) 100vw, (max-width: 1440px) 50vw, 700px";
+const sizes = "(max-width: 700px) 100vw, (max-width: 1388px) 48vw, (max-width: 1852px) 45vw, 832px";
 
 // Antecipar apenas a praia escolhida, com a mesma resolução do <Image>.
 export function preloadSpotPhoto(slug: string) {

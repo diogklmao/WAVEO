@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
+import { GradualBlur } from "@/components/ui/GradualBlur";
 import { cx } from "@/components/ui/Surface";
 import { preloadSpotPhoto } from "@/components/ui/MorphSlider";
 import { formatScore } from "@/lib/format";
@@ -48,7 +49,7 @@ export function SpotTabs({
       const bounds = list.getBoundingClientRect();
       const left = box.left - bounds.left + list.scrollLeft;
       const top = box.top - bounds.top + list.scrollTop;
-      list.style.setProperty("--station-radius", `${2200 / Math.max(1, box.width)}px`);
+      list.style.setProperty("--station-radius", `${(50 * box.height) / Math.max(1, box.width)}px`);
       const position = `translate(${left}px, ${top}px) scale(${box.width / 100}, ${box.height / 44})`;
       if (resized && position !== list.style.getPropertyValue("--station-position")) {
         // A responsive row can wrap. Snap to its new layout without crossing other rows.
@@ -77,6 +78,7 @@ export function SpotTabs({
 
   return (
     <nav aria-label="Escolher spot" className={cx("station-selector", className)}>
+      <GradualBlur />
       <ul ref={rail}>
         {spots.map((spot) => {
           const score = scores?.[spot.slug];
@@ -106,6 +108,7 @@ export function SpotTabs({
           );
         })}
       </ul>
+      <GradualBlur />
     </nav>
   );
 }

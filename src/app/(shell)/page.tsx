@@ -8,6 +8,7 @@
  */
 
 import { notFound } from "next/navigation";
+import { OceanBackdrop } from "@/components/dashboard/OceanDescent";
 import { SpotDashboard } from "@/components/dashboard/SpotDashboard";
 import { getDashboardPeers, getSpotForecast } from "@/lib/forecast";
 import { DEFAULT_SPOT_SLUG, SPOTS, isKnownSpotSlug } from "@/lib/spots";
@@ -51,12 +52,16 @@ export default async function HomePage({
   if (!forecast) notFound();
 
   return (
-    <SpotDashboard
-      forecast={forecast}
-      nowEpochMs={nowEpochMs}
-      allSummaries={all}
-      spots={SPOTS}
-      showComparison
-    />
+    <>
+      <SpotDashboard
+        forecast={forecast}
+        nowEpochMs={nowEpochMs}
+        allSummaries={all}
+        spots={SPOTS}
+        showComparison
+        oceanDescent
+      />
+      <OceanBackdrop zone="seabed" />
+    </>
   );
 }

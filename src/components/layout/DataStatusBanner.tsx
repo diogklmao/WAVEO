@@ -41,7 +41,7 @@ const PROVIDER_STATUS_TONE: Record<ProviderStatus, string> = {
   ok: "text-emerald-300",
   parcial: "text-amber-300",
   erro: "text-rose-300",
-  desativado: "text-white/50",
+  desativado: "text-white/80",
 };
 
 export function DataStatusBanner({
@@ -93,34 +93,33 @@ export function DataStatusBanner({
   return (
     <div
       className={cx(
-        "surface relative overflow-hidden",
+        "provider-status surface relative overflow-hidden",
         hasIssues && "border-signal-fair/45",
         className,
       )}
     >
-
-      <div className="relative p-4 sm:p-5">
+      <div className="provider-content relative p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-          <div className="flex min-w-0 items-start gap-3">
+          <div className="provider-message flex min-w-0 items-start gap-3">
             <span
               className={cx(
-                "mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border",
+                "provider-icon mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border",
                 hasIssues
                   ? "border-amber-300/40 bg-amber-300/15 text-amber-200"
-                  : "border-cyan-300/30 bg-cyan-300/15 text-cyan-100",
+                  : "provider-icon-ok border-cyan-300/30 bg-cyan-300/15 text-cyan-100",
               )}
             >
               {hasIssues ? <IconInfo size={16} /> : <IconWave size={16} />}
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-white">
+              <p className="provider-title text-sm font-semibold text-white">
                 {source.stale
                   ? "A mostrar os últimos dados obtidos com sucesso"
                   : hasIssues
                     ? "Previsão obtida com dados incompletos"
                     : "Previsão obtida a partir dos fornecedores"}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-white/75">
+              <p className="provider-time mt-1 text-xs leading-relaxed text-white/75">
                 {source.stale
                   ? "O fornecedor não respondeu ao pedido mais recente. Estes valores podem já estar desatualizados."
                   : `Dados obtidos às ${formatPortugalTime(source.fetchedAtEpochMs)} (hora de Portugal).`}
@@ -141,9 +140,11 @@ export function DataStatusBanner({
         </div>
 
         <details open={hasIssues || undefined} className="mt-2 pl-0 sm:pl-11">
-          <summary className="w-fit cursor-pointer py-1 text-xs font-medium text-white/75">Fontes e cobertura</summary>
+          <summary className="w-fit cursor-pointer py-1 text-xs font-medium text-white/75">
+            <span>Fontes e cobertura</span>
+          </summary>
           {source.notes.length > 0 ? (
-            <ul className="mt-1.5 max-w-3xl space-y-1 text-xs leading-relaxed text-white/60">
+            <ul className="mt-1.5 max-w-3xl space-y-1 text-xs leading-relaxed text-white/80">
               {source.notes.map((note) => (
                 <li key={note}>{note}</li>
               ))}
@@ -160,7 +161,7 @@ export function DataStatusBanner({
                     : ""}
                 </dd>
                 {provider.missingVariables && provider.missingVariables.length > 0 ? (
-                  <dd className="mt-0.5 max-w-[16rem] break-words text-white/50">
+                  <dd className="mt-0.5 max-w-[16rem] break-words text-white/80">
                     Falta: {provider.missingVariables.join(", ")}
                   </dd>
                 ) : null}
