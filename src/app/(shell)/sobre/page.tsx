@@ -1,3 +1,4 @@
+import { AnimatedContent } from "@/components/ui/AnimatedContent";
 import { spotPhotos } from "@/lib/spot-media";
 /**
  * WAVEO — sobre.
@@ -181,7 +182,7 @@ export default function SobrePage() {
       </Surface>
 
       {/* ------------------------------------------------------------------ */}
-      <div className="grid gap-5 lg:grid-cols-2">
+      <AnimatedContent className="grid gap-5 lg:grid-cols-2">
         <Surface className="p-5 sm:p-6">
           <h2 id="confianca" className="font-display text-lg font-semibold text-white">
             Dados em falta
@@ -258,7 +259,7 @@ export default function SobrePage() {
             escolhemos o intervalo com a melhor média. A previsão horária inclui a noite.
           </p>
         </Surface>
-      </div>
+      </AnimatedContent>
 
       {/* ------------------------------------------------------------------ */}
       <Surface className="p-5 sm:p-6">
@@ -329,7 +330,7 @@ export default function SobrePage() {
           características distintas — é isso que faz a pontuação divergir entre
           elas nas mesmas horas.
         </p>
-        <ul className="guide-beaches">
+        <AnimatedContent as="ul" className="guide-beaches">
           {SPOTS.map((spot) => (
             <li key={spot.id}>
               <Link
@@ -346,13 +347,13 @@ export default function SobrePage() {
               </Link>
             </li>
           ))}
-        </ul>
+        </AnimatedContent>
       </Surface>
 
       <section id="fotografias" className="surface scroll-mt-24 p-5 sm:p-6">
         <h2 className="font-display text-xl font-semibold text-white">Fotografias da costa</h2>
         <p className="mt-2 text-sm text-white/75">Imagens de arquivo. As versões WebP foram redimensionadas e são enquadradas conforme o ecrã. Cada versão mantém a licença indicada.</p>
-        <ul className="guide-credits">
+        <AnimatedContent as="ul" className="guide-credits">
           {SPOTS.map((spot) => {
             const photo = spotPhotos[spot.slug];
             if (!photo) return null;
@@ -369,7 +370,7 @@ export default function SobrePage() {
               </li>
             );
           })}
-        </ul>
+        </AnimatedContent>
       </section>
 
       <p className="text-xs leading-relaxed text-white/55">

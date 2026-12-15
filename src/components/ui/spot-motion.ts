@@ -1,5 +1,9 @@
-// Milissegundos. Os efeitos começam com o recurso que representam.
+// Durações em milissegundos e deslocamentos em píxeis.
 export const spotMotion = {
+  stretch: 10,
+  reveal: 390,
+  revealDistance: 14,
+  revealStagger: 48,
   photo: 540,
   refraction: 0.075,
   letter: 340,

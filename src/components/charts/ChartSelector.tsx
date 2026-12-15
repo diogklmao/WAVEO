@@ -1,8 +1,45 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { createContext, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
-export function ChartSelector({ panels }: { panels: { label: string; chart: ReactNode }[] }) {
+import { currentPortugalHourStart } from "@/lib/time";
+import { ChartActive } from "./DeferredChart";
+import type { ForecastScale } from "./ForecastTimeline";
+import "./timeline.css";
+
+const ForecastTimeline = dynamic(() => import("./ForecastTimeline").then(module => module.ForecastTimeline));
+
+export const HourSelection = createContext<{ index: number; select: (index: number) => void } | null>(null);
+
+export function ChartSelector({ panels, scale }: {
+  panels: { label: string; chart: ReactNode }[];
+  scale: ForecastScale | null;
+}) {
+  const frame = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const element = frame.current;
+    if (!element || visible) return;
+    if (!window.IntersectionObserver) {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) setVisible(true);
+    }, { rootMargin: "180px" });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  const [epoch, setEpoch] = useState<number | null>(null);
+  const current = scale ? scale.epochs.indexOf(currentPortugalHourStart(scale.nowEpochMs)) : -1;
+  const chosen = scale && epoch !== null ? scale.epochs.indexOf(epoch) : -1;
+  const hourIndex = chosen >= 0 ? chosen : Math.max(0, current);
+  function select(index: number) {
+    setEpoch(index === current ? null : scale?.epochs[index] ?? null);
+  }
+
   const id = useId();
   const [selected, setSelected] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -22,7 +59,7 @@ export function ChartSelector({ panels }: { panels: { label: string; chart: Reac
   }
 
   return (
-    <section className="forecast-plots" aria-labelledby={`${id}-heading`}>
+    <section ref={frame} className="forecast-plots" aria-labelledby={`${id}-heading`}>
       <header>
         <h2 id={`${id}-heading`}>Evolução da previsão</h2>
         <div className="forecast-plot-tabs" role="tablist" aria-label="Variável da previsão">
@@ -36,12 +73,23 @@ export function ChartSelector({ panels }: { panels: { label: string; chart: Reac
           ))}
         </div>
       </header>
-      {panels.map(({ label, chart }, index) => (
-        <div key={label} role="tabpanel" hidden={selected !== index} tabIndex={0}
-          id={`${id}-plot-${index}`} aria-labelledby={`${id}-tab-${index}`}>
-          {selected === index && chart}
+      <ChartActive.Provider value={visible}>
+        {panels.map(({ label, chart }, index) => (
+          <div key={label} role="tabpanel" hidden={selected !== index} tabIndex={0}
+            id={`${id}-plot-${index}`} aria-labelledby={`${id}-tab-${index}`}>
+            {selected === index && (
+              <HourSelection.Provider value={scale ? { index: hourIndex, select } : null}>
+                {chart}
+              </HourSelection.Provider>
+            )}
+          </div>
+        ))}
+      </ChartActive.Provider>
+      {scale && scale.epochs.length > 0 && (
+        <div className="timeline-slot" data-window={Boolean(scale.best)}>
+          {visible && <ForecastTimeline scale={scale} current={current} index={hourIndex} select={select} />}
         </div>
-      ))}
+      )}
     </section>
   );
 }

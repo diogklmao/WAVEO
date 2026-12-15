@@ -131,7 +131,7 @@ function FactorRow({
             width: `${barWidth}%`,
             background: unavailable
               ? "repeating-linear-gradient(90deg, #64748b 0 4px, transparent 4px 8px)"
-              : `linear-gradient(90deg, ${colour}66, ${colour})`,
+              : `linear-gradient(90deg, color-mix(in srgb, ${colour} 40%, transparent), ${colour})`,
           }}
         />
       </div>

@@ -95,7 +95,7 @@ export function HourlyStrip({
                   className="w-6 rounded-t-md"
                   style={{
                     height: `${Math.round(barFraction * 100)}%`,
-                    background: `linear-gradient(180deg, ${colour} 0%, ${colour}55 100%)`,
+                    background: `linear-gradient(180deg, ${colour} 0%, color-mix(in srgb, ${colour} 33%, transparent) 100%)`,
                   }}
                 />
               </div>
@@ -122,7 +122,10 @@ export function HourlyStrip({
 
               <span
                 className="mt-0.5 w-full rounded-md border py-0.5 text-center font-mono text-xs font-bold text-white tabular-nums"
-                style={{ borderColor: `${colour}88`, backgroundColor: `${colour}26` }}
+                style={{
+                  borderColor: `color-mix(in srgb, ${colour} 53%, transparent)`,
+                  backgroundColor: `color-mix(in srgb, ${colour} 15%, transparent)`,
+                }}
                 title={scoreBandLabel(entry.score.band)}
               >
                 <span className="sr-only">Pontuação de surf, {scoreBandLabel(entry.score.band)}. </span>{entry.score.band === "indisponivel" ? "—" : formatDecimal(entry.score.value)}

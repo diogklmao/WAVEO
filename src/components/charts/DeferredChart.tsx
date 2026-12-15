@@ -1,8 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext } from "react";
 import type { AreaChartProps } from "./AreaChart";
+
+export const ChartActive = createContext(true);
 
 const InteractiveChart = dynamic(() => import("./AreaChart").then((module) => module.AreaChart));
 // O browser lê noscript como texto e não consegue resolver marcadores de
@@ -14,24 +16,9 @@ const StaticChart = typeof window === "undefined"
 
 /** Os valores já estão no boletim. Só o desenho interativo espera pelo scroll. */
 export function DeferredChart(props: AreaChartProps) {
-  const frame = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const element = frame.current;
-    if (!element || visible) return;
-    if (!window.IntersectionObserver) {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) setVisible(true);
-    }, { rootMargin: "250px" });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [visible]);
-
+  const visible = useContext(ChartActive);
   return (
-    <div ref={frame} style={{ minHeight: (props.height ?? 240) + 72 }}>
+    <div className="chart-frame" style={{ minHeight: `calc(${props.height ?? 240}px + var(--chart-extras))` }}>
       {visible && <InteractiveChart {...props} />}
       <noscript>{StaticChart && <StaticChart {...props} />}</noscript>
     </div>

@@ -1,8 +1,9 @@
+import { AnimatedContent } from "@/components/ui/AnimatedContent";
 import "./forecast.css";
 import { ChartSelector } from "@/components/charts/ChartSelector";
 import Link from "next/link";
 import { HourlyStrip } from "@/components/charts/HourlyStrip";
-import { PeriodChart, TideChart, WaveHeightChart, WindChart } from "@/components/charts/MarineCharts";
+import { PeriodChart, TideChart, WaveHeightChart, WindChart, timelineFor } from "@/components/charts/MarineCharts";
 import { CurrentConditions } from "@/components/dashboard/CurrentConditions";
 import { MetricPills } from "@/components/dashboard/MetricPills";
 import { DailyForecast } from "@/components/dashboard/DailyForecast";
@@ -70,7 +71,20 @@ export function SpotDashboard({
         <HourlyStrip scored={scored} nowEpochMs={nowEpochMs} maxHours={24} />
       </section>
 
-      <ChartSelector panels={[
+      <ChartSelector scale={source.mode === "demo" ? null : {
+        epochs: timelineFor(hours),
+        nowEpochMs,
+        best: bestWindow && {
+          startEpochMs: bestWindow.startEpochMs,
+          endEpochMs: bestWindow.endEpochMs,
+          headline: bestWindow.headline,
+        },
+        readings: scored.map(({ hour, score, tide }) => [
+          hour.waveHeight, hour.swellPeriod ?? hour.wavePeriod, hour.swellHeight, hour.swellDirection,
+          hour.windSpeed, hour.windDirection, tide.available ? tide.height : null, tide.stage,
+          score.band === "indisponivel" ? null : score.value, hour.isDay,
+        ]),
+      }} panels={[
         {
           label: "Ondas",
           chart: <WaveHeightChart hours={hours} nowEpochMs={nowEpochMs} bestWindow={bestWindow} idealRange={characteristics.idealWaveHeight} />,
@@ -125,7 +139,7 @@ export function SpotDashboard({
         <FactorBreakdown score={score} />
       </details>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <AnimatedContent className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <Surface className="p-5 sm:p-6">
           <SectionHeader title="Marés" className="mb-5" />
           <TidePanel tide={tide} extremes={tideExtremes} />
@@ -138,7 +152,7 @@ export function SpotDashboard({
           />
           <DailyForecast daily={daily} />
         </Surface>
-      </div>
+      </AnimatedContent>
 
       <Surface className="p-5 sm:p-6">
         <SectionHeader

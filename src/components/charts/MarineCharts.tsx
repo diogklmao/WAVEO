@@ -29,7 +29,7 @@ export const CHART_COLORS = {
   tide: "#9bbafa",
 } as const;
 
-const timelineFor = cache((hours: readonly HourlyForecast[]) => hours.map((hour) => hour.epochMs));
+export const timelineFor = cache((hours: readonly HourlyForecast[]) => hours.map((hour) => hour.epochMs));
 
 function highlightFrom(window: SurfWindow | null) {
   if (!window) return null;

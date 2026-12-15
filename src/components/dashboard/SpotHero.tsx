@@ -1,6 +1,7 @@
 import { BestWindowBanner } from "./BestWindowBanner";
 import { scoreBandLabel, scoreCoverageLabel } from "@/lib/format";
 import { CountUp } from "@/components/ui/CountUp";
+import { GradualBlur } from "@/components/ui/GradualBlur";
 import { MorphSlider } from "@/components/ui/MorphSlider";
 import { SplitText } from "@/components/ui/SplitText";
 import { SpecularButton } from "@/components/ui/SpecularButton";
@@ -48,6 +49,7 @@ export function SpotHero({ spot, nowEpochMs, score, bestWindow, demo }: { spot: 
       {photo && (
         <figure className="spot-cover-photo" data-spot={spot.slug}>
           <MorphSlider slug={spot.slug} alt={photo.alt} />
+          <GradualBlur />
           <figcaption className="spot-photo-caption">
             <span>{spot.lat.toFixed(4)}° N · {Math.abs(spot.lon).toFixed(4)}° O</span>
             <Link href="/sobre#fotografias" aria-label={`Créditos da fotografia de ${spot.name}`}>Foto de arquivo</Link>

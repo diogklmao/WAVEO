@@ -35,7 +35,7 @@ export function SiteHeader() {
           <Wordmark />
         </Link>
         <SiteNavigation />
-        <form onSubmit={onSubmit} role="search" className="mast-search">
+        <form action="/spots" onSubmit={onSubmit} role="search" className="mast-search">
           <label htmlFor="waveo-search" className="sr-only">
             Procurar praia
           </label>
@@ -47,6 +47,7 @@ export function SiteHeader() {
           </span>
           <input
             id="waveo-search"
+            name="buscar"
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}

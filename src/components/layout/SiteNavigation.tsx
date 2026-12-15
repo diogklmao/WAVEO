@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId, type CSSProperties } from "react";
+import { StaggeredMenu } from "./StaggeredMenu";
 import { Waterline } from "@/components/ui/Waterline";
 
 const NAV = [
@@ -27,38 +28,41 @@ export function SiteNavigation() {
   const index = NAV.findIndex(({ href }) => isActive(pathname, href));
 
   return (
-    <nav
-      aria-label="Navegação principal"
-      className="site-navigation glass glass-panel"
-      style={{ "--waterline-refraction": `url("#${refractionId}")` } as CSSProperties}
-    >
-      <svg width="0" height="0" aria-hidden="true" className="absolute pointer-events-none">
-        <defs>
-          <filter id={refractionId} colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency=".025 .12" numOctaves="1" result="water" />
-            <feDisplacementMap in="SourceGraphic" in2="water" scale="4" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </defs>
-      </svg>
-      <div className="waterline-track" style={{ "--active-tab": index, "--tab-count": NAV.length } as CSSProperties} data-selection={index}>
-        <Waterline />
-        <ul className="nav-links">
-          {NAV.map(({ href, label }, tabIndex) => {
-            const active = tabIndex === index;
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className="nav-link"
-                >
-                  <span>{label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </nav>
+    <>
+      <StaggeredMenu items={NAV} active={index} />
+      <nav
+        aria-label="Navegação principal"
+        className="site-navigation glass glass-panel"
+        style={{ "--waterline-refraction": `url("#${refractionId}")` } as CSSProperties}
+      >
+        <svg width="0" height="0" aria-hidden="true" className="absolute pointer-events-none">
+          <defs>
+            <filter id={refractionId} colorInterpolationFilters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency=".025 .12" numOctaves="1" result="water" />
+              <feDisplacementMap in="SourceGraphic" in2="water" scale="4" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </defs>
+        </svg>
+        <div className="waterline-track" style={{ "--active-tab": index, "--tab-count": NAV.length } as CSSProperties} data-selection={index}>
+          <Waterline />
+          <ul className="nav-links">
+            {NAV.map(({ href, label }, tabIndex) => {
+              const active = tabIndex === index;
+              return (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    className="nav-link"
+                  >
+                    <span>{label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </nav>
+    </>
   );
 }

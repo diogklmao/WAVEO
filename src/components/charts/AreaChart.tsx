@@ -14,7 +14,9 @@
  *    que o utilizador faz do resto do painel.
  */
 
-import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { GlassSurface } from "@/components/ui/GlassSurface";
+import { HourSelection } from "./ChartSelector";
+import { useContext, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
   closeToBaseline,
   dayBoundaryIndices,
@@ -133,7 +135,8 @@ export function AreaChart({
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [pointerIndex, setPointerIndex] = useState<number | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const hoverIndex = pointerIndex ?? selectedIndex;
+  const selection = useContext(HourSelection);
+  const hoverIndex = pointerIndex ?? selection?.index ?? selectedIndex;
 
   const epochs = timeline;
 
@@ -167,10 +170,7 @@ export function AreaChart({
 
   const formatY = yFormat === "integer" ? formatInteger : formatDecimal;
 
-  const xForIndex = (index: number): number => {
-    if (epochs.length <= 1) return PADDING.left + plotWidth / 2;
-    return PADDING.left + (index / (epochs.length - 1)) * plotWidth;
-  };
+  const xForIndex = (index: number) => xForFraction(fractionForEpoch(epochs[index]!) ?? 0.5);
 
   const fractionForEpoch = (epochMs: number): number | null => {
     const first = epochs[0];
@@ -207,6 +207,8 @@ export function AreaChart({
     }));
   }, [epochs, series, plotWidth, yScale, baselineY]);
   const nowFraction = fractionForEpoch(nowEpochMs);
+  const bearingStride = Math.max(1, Math.ceil((bearingMarkers?.length ?? 0) * 16 / plotWidth));
+  const showTideTimes = plotWidth >= 54 * (epochs.length - 1) / 12;
 
   const hasData = values.length > 0 && epochs.length > 0;
 
@@ -214,7 +216,7 @@ export function AreaChart({
 
   const readingIndex = Math.min(hoverIndex ?? 0, Math.max(0, epochs.length - 1));
   const readingEpoch = epochs[readingIndex];
-  const reading = readingEpoch === undefined ? "" : [
+  const reading = selection || readingEpoch === undefined ? "" : [
     relativeDayLabel(readingEpoch, nowEpochMs),
     formatPortugalTime(readingEpoch),
     ...series.map((item) => {
@@ -230,15 +232,21 @@ export function AreaChart({
     if (rect.width === 0) return;
     const localX = ((event.clientX - rect.left) / rect.width) * width;
     const ratio = (localX - PADDING.left) / plotWidth;
-    const index = Math.round(ratio * (epochs.length - 1));
-    setPointerIndex(Math.min(epochs.length - 1, Math.max(0, index)));
+    const index = indexNearestTo(epochs, epochs[0]! + ratio * (epochs[epochs.length - 1]! - epochs[0]!));
+    if (index === null) return;
+    if (selection && event.pointerType === "touch") {
+      if (event.type === "pointerup") selection.select(index);
+      return;
+    }
+    if (selection && event.buttons === 1) selection.select(index);
+    setPointerIndex(index);
   };
 
   return (
     <div className="w-full">
       {/* Leitura do ponto sob o cursor. Fica acima do gráfico, e não numa
           bolha flutuante, para não tapar a série que está a descrever. */}
-      <div className="mb-2 flex min-h-[1.5rem] flex-wrap items-baseline gap-x-4 gap-y-1">
+      <GlassSurface className="chart-reading">
         {hoverEpoch !== null ? (
           <>
             <span className="font-mono text-xs font-semibold text-white tabular-nums">
@@ -248,13 +256,13 @@ export function AreaChart({
               const point = item.points[hoverIndex ?? -1];
               const value = point?.value ?? null;
               return (
-                <span key={item.id} className="flex items-center gap-1.5 text-xs text-white/75">
+                <span key={item.id} className="flex items-center gap-1.5 text-xs text-white">
                   <span
                     aria-hidden="true"
                     className="size-2 rounded-full"
                     style={{ backgroundColor: item.color }}
                   />
-                  <span className="text-white/55">{item.label}</span>
+                  <span className="text-white/80">{item.label}</span>
                   <span className="font-mono font-semibold tabular-nums">
                     {value === null || !Number.isFinite(value)
                       ? "—"
@@ -271,7 +279,7 @@ export function AreaChart({
             Toque na curva ou escolha a hora no seletor.
           </span>
         )}
-      </div>
+      </GlassSurface>
 
       <div ref={containerRef} className="w-full">
         {hasData ? (
@@ -285,6 +293,10 @@ export function AreaChart({
             className="max-w-full touch-pan-y select-none"
             onPointerMove={handlePointer}
             onPointerDown={handlePointer}
+            onPointerUp={event => {
+              if (selection && event.pointerType === "touch") handlePointer(event);
+            }}
+            onPointerCancel={() => setPointerIndex(null)}
             onPointerLeave={() => setPointerIndex(null)}
           >
             <defs>
@@ -354,6 +366,9 @@ export function AreaChart({
                   if (fromF === null || toF === null) return null;
                   const x1 = xForFraction(Math.max(0, Math.min(fromF, toF)));
                   const x2 = xForFraction(Math.min(1, Math.max(fromF, toF)));
+                  const middle = (x1 + x2) / 2;
+                  const nowX = nowFraction === null ? null : xForFraction(nowFraction);
+                  const fitsLabel = middle <= width - 45 && (nowX === null || Math.abs(middle - nowX) > 61);
                   return (
                     <g>
                       <rect
@@ -366,9 +381,9 @@ export function AreaChart({
                         strokeWidth={1}
                         rx={4}
                       />
-                      {highlight.label ? (
+                      {highlight.label && fitsLabel ? (
                         <text
-                          x={(x1 + x2) / 2}
+                          x={middle}
                           y={PADDING.top - 7}
                           textAnchor="middle"
                           className="fill-cyan-100 text-[0.6875rem] font-semibold tracking-wide"
@@ -476,15 +491,16 @@ export function AreaChart({
                   const direction = isHigh ? 1 : -1;
                   return (
                     <g key={`annotation-${annotation.epochMs}`}>
+                      <title>{annotation.label}</title>
                       <circle
                         cx={x}
                         cy={y}
                         r={3}
                         fill={isHigh ? "#22d3ee" : "#94a3b8"}
                       />
-                      <text
-                        x={x}
-                        y={y + direction * 11}
+                      {showTideTimes && <text
+                        x={Math.min(width - 25, Math.max(25, x))}
+                        y={y + direction * 14}
                         textAnchor="middle"
                         dominantBaseline={isHigh ? "hanging" : "auto"}
                         className={`text-[0.6875rem] font-semibold tabular-nums ${
@@ -492,7 +508,7 @@ export function AreaChart({
                         }`}
                       >
                         {annotation.label}
-                      </text>
+                      </text>}
                     </g>
                   );
                 })}
@@ -501,11 +517,12 @@ export function AreaChart({
 
             {/* Direções do vento ao longo do tempo */}
             {bearingMarkers && bearingMarkers.length > 0
-              ? bearingMarkers.map((marker) => {
-                  const index = indexNearestTo(epochs, marker.epochMs);
-                  if (index === null) return null;
-                  const x = xForIndex(index);
-                  const y = PADDING.top + plotHeight + 11;
+              ? bearingMarkers.map((marker, index) => {
+                  if (index % bearingStride !== 0) return null;
+                  const fraction = fractionForEpoch(marker.epochMs);
+                  if (fraction === null) return null;
+                  const x = xForFraction(fraction);
+                  const y = PADDING.top + plotHeight + 7;
                   return (
                     <g
                       key={`bearing-${marker.epochMs}`}
@@ -566,7 +583,10 @@ export function AreaChart({
               );
             })}
 
-            {/* Marcador do ponto sob o cursor */}
+            {selection && selection.index !== hoverIndex && (
+              <line x1={xForIndex(selection.index)} x2={xForIndex(selection.index)}
+                y1={PADDING.top} y2={PADDING.top + plotHeight} stroke="var(--sun)" />
+            )}
             {hoverIndex !== null && hoverEpoch !== null ? (
               <g pointerEvents="none">
                 <line
@@ -574,7 +594,7 @@ export function AreaChart({
                   y1={PADDING.top}
                   x2={xForIndex(hoverIndex)}
                   y2={PADDING.top + plotHeight}
-                  stroke="rgba(255, 255, 255, 0.35)"
+                  stroke={pointerIndex === null || pointerIndex === selection?.index ? "var(--sun)" : "white"}
                   strokeWidth={1}
                 />
                 {series.map((item) => {
@@ -605,7 +625,7 @@ export function AreaChart({
         )}
       </div>
 
-      {hasData && epochs.length > 1 && (
+      {!selection && hasData && epochs.length > 1 && (
         <label className="chart-hour-control">
           Escolher hora
           <input type="range" min={0} max={epochs.length - 1} step={1} value={readingIndex}
