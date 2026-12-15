@@ -9,6 +9,7 @@
  */
 
 import { CompassDial } from "@/components/ui/CompassDial";
+import { CountUp } from "@/components/ui/CountUp";
 import { StatTile } from "@/components/ui/StatTile";
 import {
   IconDroplet,
@@ -17,12 +18,7 @@ import {
   IconWave,
   IconWind,
 } from "@/components/icons";
-import {
-  formatCelsius,
-  formatKmh,
-  formatMeters,
-  formatSeconds,
-} from "@/lib/format";
+import { formatCelsius, formatKmh } from "@/lib/format";
 import { classifyWind, windRelationLabel } from "@/lib/geo";
 import type { HourlyForecast, SurfSpot } from "@/lib/types";
 
@@ -108,20 +104,20 @@ export function CurrentConditions({
         <StatTile
           icon={<IconWave size={14} />}
           label="Altura de ondas"
-          value={current.waveHeight === null ? "—" : formatMeters(current.waveHeight).replace(" m", "")}
+          value={<CountUp to={current.waveHeight} format="decimal" />}
           unit="m"
           unavailable={current.waveHeight === null}
           sub={
             current.swellHeight === null
               ? "componente de swell indisponível"
-              : `Swell ${formatMeters(current.swellHeight)}`
+              : <>Swell <CountUp to={current.swellHeight} format="meters" /></>
           }
         />
 
         <StatTile
           icon={<IconGauge size={14} />}
           label="Período de picos"
-          value={period === null ? "—" : formatSeconds(period).replace(" s", "")}
+          value={<CountUp to={period} format="integer" />}
           unit="s"
           unavailable={period === null}
           tone={periodTone}
@@ -143,7 +139,7 @@ export function CurrentConditions({
         <StatTile
           icon={<IconWind size={14} />}
           label="Vento"
-          value={current.windSpeed === null ? "—" : formatKmh(current.windSpeed).replace(" km/h", "")}
+          value={<CountUp to={current.windSpeed} format="integer" />}
           unit="km/h"
           unavailable={current.windSpeed === null}
           tone={current.windSpeed === null ? "neutral" : windTone}
@@ -181,11 +177,7 @@ export function CurrentConditions({
         <StatTile
           icon={<IconDroplet size={14} />}
           label="Temperatura da água"
-          value={
-            current.seaSurfaceTemperature === null
-              ? "—"
-              : formatCelsius(current.seaSurfaceTemperature).replace(" °C", "")
-          }
+          value={<CountUp to={current.seaSurfaceTemperature} format="decimal" />}
           unit="°C"
           unavailable={current.seaSurfaceTemperature === null}
           sub="Maioritariamente estável nas próximas horas"

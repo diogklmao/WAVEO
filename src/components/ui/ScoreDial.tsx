@@ -7,6 +7,7 @@
  */
 
 import { IconWave } from "@/components/icons";
+import { CountUp } from "./CountUp";
 import { formatScore, scoreBandHint, scoreBandLabel, scoreColor } from "@/lib/format";
 import type { ScoreBand } from "@/lib/types";
 
@@ -101,7 +102,7 @@ export function ScoreDial({
               textShadow: unavailable ? undefined : "0 2px 22px rgba(103, 232, 249, 0.35)",
             }}
           >
-            {unavailable ? "—" : formatScore(score)}
+            {unavailable ? "—" : <CountUp to={score} format="score" />}
           </span>
           <span className="mt-1 text-[0.6875rem] font-semibold tracking-[0.14em] text-white/60 uppercase">
             {unavailable ? "sem dados" : "de 10"}

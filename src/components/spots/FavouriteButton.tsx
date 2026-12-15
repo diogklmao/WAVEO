@@ -13,16 +13,19 @@
 import { useFavourites } from "@/hooks/useFavourites";
 import { IconBookmark } from "@/components/icons";
 import { cx } from "@/components/ui/Surface";
+import type { ButtonHTMLAttributes, ComponentType } from "react";
 
 export function FavouriteButton({
   slug,
   spotName,
   variant = "icon",
+  as: Button = "button",
   className,
 }: {
   slug: string;
   spotName: string;
   variant?: "icon" | "labelled";
+  as?: "button" | ComponentType<ButtonHTMLAttributes<HTMLButtonElement>>;
   className?: string;
 }) {
   const { isFavourite, toggle, ready } = useFavourites();
@@ -33,15 +36,17 @@ export function FavouriteButton({
     : `Adicionar ${spotName} aos favoritos`;
 
   return (
-    <button
+    <Button
       type="button"
       onClick={() => toggle(slug)}
       disabled={!ready}
+      aria-busy={!ready}
       aria-pressed={active}
       aria-label={label}
       title={label}
       className={cx(
-        "inline-flex items-center gap-2 rounded-full border transition-all active:scale-95 disabled:cursor-wait disabled:opacity-70",
+        "inline-flex items-center gap-2 rounded-full border disabled:cursor-wait disabled:opacity-70",
+        Button === "button" && "transition-all active:scale-95",
         variant === "icon" ? "size-11 justify-center" : "min-h-11 px-4 py-2.5 text-sm font-medium",
         variant === "labelled"
           ? cx(
@@ -62,6 +67,6 @@ export function FavouriteButton({
       {variant === "labelled" ? (
         <span>{active ? "Guardado" : "Guardar spot"}</span>
       ) : null}
-    </button>
+    </Button>
   );
 }

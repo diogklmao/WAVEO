@@ -1,0 +1,57 @@
+/* React Bits SpecularButton · David Haz · /licenses/react-bits-flip-card.md */
+.specular-button {
+  position: relative;
+  isolation: isolate;
+  transition: background-color var(--motion-state), border-color var(--motion-state),
+    color var(--motion-state), scale var(--motion-press) var(--ease-out);
+}
+.specular-button:focus-visible {
+  outline: 2px solid #ffe3a0;
+  outline-offset: 3px;
+}
+.specular-button:disabled { cursor: default; opacity: .65; }
+.specular-button[aria-busy="true"] { cursor: wait; }
+.specular-button:not(:disabled):is(:active, [data-touch]) { scale: .97; }
+.specular-light {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 #fff6cf80, inset 0 -1px 0 #ca563847;
+}
+.specular-light::before, .specular-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity var(--motion-state) var(--ease-out);
+}
+.specular-light::before {
+  background: radial-gradient(52px 25px at var(--shine-x, 50%) var(--shine-y, 0%),
+    #fff3bd42, #ff836d12 65%, transparent);
+}
+@supports (mask-composite: exclude) {
+  .specular-light::after {
+    padding: 1.5px;
+    background: radial-gradient(55px 38px at var(--shine-x, 50%) var(--shine-y, 0%),
+      #fffcec, var(--sun) 36%, var(--coral) 60%, transparent);
+    mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    mask-composite: exclude;
+  }
+}
+.specular-light[data-lit]::before, .specular-light[data-lit]::after,
+.specular-button:not(:disabled):is(:active, [data-touch]) .specular-light::before { opacity: 1; }
+.specular-button:disabled .specular-light { display: none; }
+@media (prefers-reduced-motion: reduce), (update: slow) {
+  .specular-button:not(:disabled):is(:active, [data-touch]) { scale: none; }
+  .specular-light::before, .specular-light::after { transition: none; }
+}
+@media (forced-colors: active), (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .specular-light { display: none; }
+  .specular-button { backdrop-filter: none; background-color: var(--raised); color: var(--sand); }
+}
+@media (forced-colors: active) {
+  .specular-button { outline: 1px solid ButtonText; }
+  .specular-button:focus-visible { outline: 2px solid Highlight; }
+}

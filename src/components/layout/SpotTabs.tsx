@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
 import { cx } from "@/components/ui/Surface";
+import { preloadSpotPhoto } from "@/components/ui/MorphSlider";
 import { formatScore } from "@/lib/format";
 import type { ScoreBand, SurfSpot } from "@/lib/types";
 
@@ -90,6 +91,9 @@ export function SpotTabs({
                 href={href}
                 onMouseEnter={warm}
                 onFocus={warm}
+                onNavigate={() => {
+                  if (linkMode === "query" && spot.slug !== activeSlug) preloadSpotPhoto(spot.slug);
+                }}
                 aria-current={spot.slug === activeSlug ? "page" : undefined}
               >
                 <SpotName name={spot.name} />

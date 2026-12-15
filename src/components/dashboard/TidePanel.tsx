@@ -9,6 +9,7 @@
 
 import { IconArrowDown, IconArrowUp, IconTide } from "@/components/icons";
 import { Chip, cx } from "@/components/ui/Surface";
+import { CountUp } from "@/components/ui/CountUp";
 import { tideStageLabel, tideExtremeLabel, formatDecimal } from "@/lib/format";
 import { formatPortugalTime } from "@/lib/time";
 import type { TideExtreme, TideState } from "@/lib/types";
@@ -52,7 +53,7 @@ export function TidePanel({
         <div>
           <p className="label-eyebrow">Maré agora</p>
           <p className="metric-hero mt-1 text-3xl">
-            {tide.height === null ? "—" : `${formatDecimal(tide.height)} m`}
+            <CountUp to={tide.height} format="meters" />
           </p>
           <p className="mt-0.5 text-xs text-white/65">
             {stage === null ? "Estágio indeterminado" : `Maré ${tideStageLabel(stage)}`}

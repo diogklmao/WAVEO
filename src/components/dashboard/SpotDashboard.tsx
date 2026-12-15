@@ -13,6 +13,7 @@ import { DataStatusBanner, MethodologyNotice } from "@/components/layout/DataSta
 import { SpotHero } from "@/components/dashboard/SpotHero";
 import { SpotTabs } from "@/components/layout/SpotTabs";
 import { ConfidenceMeter, ScoreDial } from "@/components/ui/ScoreDial";
+import { SpecularButton } from "@/components/ui/SpecularButton";
 import { ScoreBadge, SectionHeader, Surface, cx } from "@/components/ui/Surface";
 import {
   bottomLabel,
@@ -293,13 +294,13 @@ export function SpotDashboard({
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Link
+        <SpecularButton
           href="/mapa"
-          className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-medium text-white/85 backdrop-blur-md transition-colors hover:border-cyan-300/50 hover:text-white"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-medium text-white/85 backdrop-blur-md hover:border-cyan-300/50 hover:text-white"
         >
           <IconMap size={16} />
           Ver no mapa
-        </Link>
+        </SpecularButton>
 
       </div>
     </div>

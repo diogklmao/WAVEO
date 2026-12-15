@@ -21,7 +21,7 @@ export function StatTile({
 }: {
   icon?: ReactNode;
   label: string;
-  value: string;
+  value: ReactNode;
   /** Unidade apresentada em corpo menor, junto ao valor. */
   unit?: string;
   sub?: ReactNode;

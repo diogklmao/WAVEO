@@ -1,6 +1,9 @@
 import { BestWindowBanner } from "./BestWindowBanner";
-import { formatScore, scoreBandLabel, scoreCoverageLabel } from "@/lib/format";
-import Image from "next/image";
+import { scoreBandLabel, scoreCoverageLabel } from "@/lib/format";
+import { CountUp } from "@/components/ui/CountUp";
+import { MorphSlider } from "@/components/ui/MorphSlider";
+import { SplitText } from "@/components/ui/SplitText";
+import { SpecularButton } from "@/components/ui/SpecularButton";
 import Link from "next/link";
 import { FavouriteButton } from "@/components/spots/FavouriteButton";
 import { IconArrowRight } from "@/components/icons";
@@ -17,11 +20,15 @@ export function SpotHero({ spot, nowEpochMs, score, bestWindow, demo }: { spot: 
         <p className="spot-edition">Boletim de surf <span>/</span> {formatDayMonth(nowEpochMs)} · {formatPortugalTime(nowEpochMs)}</p>
         <div className="spot-title-block">
           <p>{spot.locality && `${spot.locality} · `}{spot.municipality !== spot.name && `${spot.municipality} · `}{spot.region}</p>
-          <h1 id="praia">{spot.name}</h1>
+          <SplitText text={spot.name} />
           <div className="surf-decision">
             <div className="surf-now">
               <h2>Surf agora</h2>
-              <p className="decision-score">{score.band === "indisponivel" ? "Sem dados" : <><strong>{formatScore(score.value)}</strong><small>/10</small></>}</p>
+              <p className="decision-score">
+                {score.band === "indisponivel" ? "Sem dados" : (
+                  <><strong><CountUp to={score.value} format="score" /></strong><small>/10</small></>
+                )}
+              </p>
               {score.band !== "indisponivel" && <p className="decision-caption">{scoreBandLabel(score.band)}</p>}
               <p className="decision-note">{demo ? "Dados de demonstração" : scoreCoverageLabel(score)}</p>
             </div>
@@ -34,19 +41,13 @@ export function SpotHero({ spot, nowEpochMs, score, bestWindow, demo }: { spot: 
           )}
         </div>
         <div className="spot-cover-actions">
-          <a href="#horas">Previsão horária <IconArrowRight size={17} /></a>
-          <FavouriteButton slug={spot.slug} spotName={spot.name} />
+          <SpecularButton href="#horas">Previsão horária <IconArrowRight size={17} /></SpecularButton>
+          <FavouriteButton slug={spot.slug} spotName={spot.name} as={SpecularButton} />
         </div>
       </div>
       {photo && (
         <figure className="spot-cover-photo" data-spot={spot.slug}>
-          <Image
-            src={`/img/spots/${spot.slug}.webp`}
-            alt={photo.alt}
-            fill
-            priority
-            sizes="(max-width: 700px) 100vw, (max-width: 1440px) 50vw, 700px"
-          />
+          <MorphSlider slug={spot.slug} alt={photo.alt} />
           <figcaption className="spot-photo-caption">
             <span>{spot.lat.toFixed(4)}° N · {Math.abs(spot.lon).toFixed(4)}° O</span>
             <Link href="/sobre#fotografias" aria-label={`Créditos da fotografia de ${spot.name}`}>Foto de arquivo</Link>
