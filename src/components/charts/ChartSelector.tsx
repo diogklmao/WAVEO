@@ -4,15 +4,18 @@ import dynamic from "next/dynamic";
 import { createContext, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { currentPortugalHourStart } from "@/lib/time";
-import { ChartActive } from "./DeferredChart";
+import { ChartLayout } from "./DeferredChart";
 import type { ForecastScale } from "./ForecastTimeline";
 import "./timeline.css";
 
-const ForecastTimeline = dynamic(() => import("./ForecastTimeline").then(module => module.ForecastTimeline));
+const ForecastTimeline = dynamic(() => import("./ForecastTimeline").then(module => module.ForecastTimeline), {
+  loading: () => null, // A timeline-slot já reserva a altura durante a importação.
+});
 
 export const HourSelection = createContext<{ index: number; select: (index: number) => void } | null>(null);
 
-export function ChartSelector({ panels, scale }: {
+export function ChartSelector({ panels, scale, compact = false }: {
+  compact?: boolean;
   panels: { label: string; chart: ReactNode }[];
   scale: ForecastScale | null;
 }) {
@@ -59,7 +62,7 @@ export function ChartSelector({ panels, scale }: {
   }
 
   return (
-    <section ref={frame} className="forecast-plots" aria-labelledby={`${id}-heading`}>
+    <section ref={frame} data-ocean="chart" className="forecast-plots" aria-labelledby={`${id}-heading`}>
       <header>
         <h2 id={`${id}-heading`}>Evolução da previsão</h2>
         <div className="forecast-plot-tabs" role="tablist" aria-label="Variável da previsão">
@@ -73,7 +76,7 @@ export function ChartSelector({ panels, scale }: {
           ))}
         </div>
       </header>
-      <ChartActive.Provider value={visible}>
+      <ChartLayout.Provider value={{ visible, height: compact ? 218 : 240 }}>
         {panels.map(({ label, chart }, index) => (
           <div key={label} role="tabpanel" hidden={selected !== index} tabIndex={0}
             id={`${id}-plot-${index}`} aria-labelledby={`${id}-tab-${index}`}>
@@ -84,7 +87,7 @@ export function ChartSelector({ panels, scale }: {
             )}
           </div>
         ))}
-      </ChartActive.Provider>
+      </ChartLayout.Provider>
       {scale && scale.epochs.length > 0 && (
         <div className="timeline-slot" data-window={Boolean(scale.best)}>
           {visible && <ForecastTimeline scale={scale} current={current} index={hourIndex} select={select} />}

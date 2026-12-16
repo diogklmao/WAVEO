@@ -10,7 +10,7 @@
 
 import { IconArrowDown, IconArrowRight, IconArrowUp, IconInfo } from "@/components/icons";
 import { cx } from "@/components/ui/Surface";
-import { formatScore, scoreColor } from "@/lib/format";
+import { formatFractionAsPercent, formatScore, scoreColor } from "@/lib/format";
 import type { FactorImpact, ScoreFactor, SurfScore } from "@/lib/types";
 
 const IMPACT_ICON: Record<FactorImpact, typeof IconArrowUp> = {
@@ -31,7 +31,7 @@ const IMPACT_TONE: Record<FactorImpact, string> = {
   positivo: "text-emerald-300",
   neutro: "text-white/55",
   negativo: "text-rose-300",
-  indisponivel: "text-white/40",
+  indisponivel: "text-white/75",
 };
 
 export function FactorBreakdown({
@@ -45,15 +45,20 @@ export function FactorBreakdown({
     1,
     ...score.factors.map((factor) => factor.effectiveWeight),
   );
-  const redistributed = score.factors.some(
-    (factor) => Math.abs(factor.effectiveWeight - factor.weight) > 0.05,
-  );
+  // O peso configurado é relativo. O motor já devolve o peso efetivo em fração.
+  const totalWeight = score.factors.reduce((sum, factor) => sum + factor.weight, 0);
+  const redistributed = score.factors.some((factor) => factor.score === null && factor.weight > 0);
 
   return (
     <div className={cx("flex flex-col gap-4", className)}>
       <ul className="flex flex-col gap-3">
         {score.factors.map((factor) => (
-          <FactorRow key={factor.key} factor={factor} maxEffective={maxEffective} />
+          <FactorRow
+            key={factor.key}
+            factor={factor}
+            maxEffective={maxEffective}
+            baseShare={totalWeight > 0 ? factor.weight / totalWeight : 0}
+          />
         ))}
       </ul>
 
@@ -74,7 +79,7 @@ export function FactorBreakdown({
           {score.factors
             .map(
               (factor) =>
-                `${factor.label} ${Math.round(factor.effectiveWeight)} %`,
+                `${factor.label} ${formatFractionAsPercent(factor.effectiveWeight)}`,
             )
             .join(" · ")}
           .
@@ -87,25 +92,27 @@ export function FactorBreakdown({
 function FactorRow({
   factor,
   maxEffective,
+  baseShare,
 }: {
   factor: ScoreFactor;
   maxEffective: number;
+  baseShare: number;
 }) {
   const unavailable = factor.impact === "indisponivel" || factor.score === null;
   const colour = unavailable ? "#64748b" : scoreColor(factor.score);
   const barWidth = Math.max(4, (factor.effectiveWeight / maxEffective) * 100);
   const Icon = IMPACT_ICON[factor.impact];
-  const weightShifted =
-    !unavailable && Math.abs(factor.effectiveWeight - factor.weight) > 0.05;
+  const baseLabel = formatFractionAsPercent(baseShare);
+  const effectiveLabel = formatFractionAsPercent(factor.effectiveWeight);
 
   return (
     <li>
-      <div className="flex items-baseline justify-between gap-3">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <span className="truncate text-sm font-semibold text-white">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+          <span className="text-sm font-semibold text-white">
             {factor.label}
           </span>
-          <span className="shrink-0 font-mono text-xs text-white/60 tabular-nums">
+          <span className="min-w-0 font-mono text-xs text-white/60 tabular-nums">
             {factor.reading}
           </span>
         </div>
@@ -140,9 +147,9 @@ function FactorRow({
 
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.625rem] text-white/50">
         <span>
-          peso base {Math.round(factor.weight)} %
-          {weightShifted
-            ? ` → ${Math.round(factor.effectiveWeight)} % após redistribuição`
+          peso base {baseLabel}
+          {!unavailable && effectiveLabel !== baseLabel
+            ? ` → ${effectiveLabel} após redistribuição`
             : ""}
         </span>
       </div>

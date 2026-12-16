@@ -360,14 +360,9 @@ export default function SobrePage() {
           <a className="underline underline-offset-4" href="https://unsplash.com/license">licença Unsplash</a>.
         </p>
         <p className="mt-3 text-sm text-white/85">
-          As imagens subaquáticas são decorativas e não representam as condições das praias. Fotografias de{" "}
-          <a className="underline underline-offset-4" href="https://unsplash.com/photos/lPEXQ63Bxh0">Kyoukan Airwayz</a>,{" "}
-          <a className="underline underline-offset-4" href="https://unsplash.com/photos/vHDLjO-iW8k">Erick Morales Oyola</a>,{" "}
-          <a className="underline underline-offset-4" href="https://unsplash.com/photos/9pulcv9iHas">Artists Eyes</a> e{" "}
-          <a className="underline underline-offset-4" href="https://unsplash.com/photos/HM_R4iZ2LDs">Phill Brown</a>{" "}
-          (Unsplash) e de{" "}
-          <a className="underline underline-offset-4" href="https://www.pexels.com/photo/underwater-photography-of-deep-sea-932638/">Blaque X</a>{" "}
-          (<a className="underline underline-offset-4" href="https://www.pexels.com/license/">licença Pexels</a>).
+          Os fundos subaquáticos foram gerados com inteligência artificial para a WAVEO.
+          São decorativos e não representam as praias nem as condições do mar.
+          As fotografias de arquivo de cada praia estão identificadas abaixo.
         </p>
         <AnimatedContent as="ul" className="guide-credits">
           {SPOTS.map((spot) => {

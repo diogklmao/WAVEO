@@ -15,18 +15,24 @@ const edgeMap = "data:image/svg+xml," + encodeURIComponent(
   </svg>`,
 );
 
+export function GlassEdge({ id }: { id: string }) {
+  return (
+    <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
+      <defs>
+        <filter id={id} x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feImage href={edgeMap} width="100%" height="100%" preserveAspectRatio="none" result="map" />
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="6" xChannelSelector="R" yChannelSelector="B" />
+        </filter>
+      </defs>
+    </svg>
+  );
+}
+
 export function GlassSurface({ className, children }: { className: string; children: ReactNode }) {
   const id = useId();
   return (
     <div className={"glass optical-surface " + className} style={{ "--edge-filter": `url("#${id}")` } as CSSProperties}>
-      <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
-        <defs>
-          <filter id={id} colorInterpolationFilters="sRGB">
-            <feImage href={edgeMap} width="100%" height="100%" preserveAspectRatio="none" result="map" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale="6" xChannelSelector="R" yChannelSelector="B" />
-          </filter>
-        </defs>
-      </svg>
+      <GlassEdge id={id} />
       {children}
     </div>
   );

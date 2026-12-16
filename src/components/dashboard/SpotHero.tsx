@@ -21,7 +21,7 @@ export function SpotHero({ spot, nowEpochMs, score, bestWindow, demo }: { spot: 
         <div className="spot-title-block" data-length={spot.name.length > 17 ? "long" : spot.name.length > 11 ? "medium" : "short"}>
           <p>{spot.locality && `${spot.locality} · `}{spot.municipality !== spot.name && `${spot.municipality} · `}{spot.region}</p>
           <SplitText text={spot.name} />
-          <div className="surf-decision">
+          <div data-ocean="panel" className="surf-decision">
             <div className="surf-now">
               <h2>Surf agora</h2>
               <p className="decision-score">

@@ -15,7 +15,7 @@ export function MetricPills({ current, tide }: { current: HourlyForecast | null;
   ];
 
   return (
-    <dl className="buoy-readings" aria-label="Condições essenciais neste momento">
+    <dl data-ocean="panel" className="buoy-readings" aria-label="Condições essenciais neste momento">
       {metrics.map(({ label, value, note, bearing }) => (
         <div key={label}>
           <dt>{label}</dt>

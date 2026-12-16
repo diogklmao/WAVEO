@@ -16,6 +16,7 @@ export function AnimatedContent({ children, className, as = "div" }: {
     const reduced = matchMedia("(prefers-reduced-motion: reduce), (update: slow)");
     if (!root || reduced.matches || !window.IntersectionObserver || !root.animate) return;
 
+    const ocean = root.closest("[data-descent]");
     const playing = new Map<Element, Animation>();
     const observer = new IntersectionObserver(entries => {
       let order = 0;
@@ -30,11 +31,11 @@ export function AnimatedContent({ children, className, as = "div" }: {
           continue;
         }
         const animation = target.animate([
-          { opacity: .68, transform: `translateY(${spotMotion.revealDistance}px)` },
+          { opacity: ocean ? .88 : .68, transform: `translateY(${ocean ? 7 : spotMotion.revealDistance}px)` },
           { opacity: 1, transform: "none" },
         ], {
-          duration: spotMotion.reveal,
-          delay: Math.min(order++, 2) * spotMotion.revealStagger,
+          duration: ocean ? 320 : spotMotion.reveal,
+          delay: Math.min(order++, 2) * (ocean ? 34 : spotMotion.revealStagger),
           easing: spotMotion.easeOut,
           fill: "backwards",
         });
@@ -45,7 +46,10 @@ export function AnimatedContent({ children, className, as = "div" }: {
         };
       }
     });
-    for (const child of root.children) observer.observe(child);
+    for (const child of root.children) {
+      if (child.matches(".ocean-water, .ocean-band > .grid")) continue;
+      observer.observe(child);
+    }
     function stop() {
       observer.disconnect();
       for (const animation of playing.values()) animation.cancel();

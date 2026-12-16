@@ -78,7 +78,7 @@ export function ForecastTimeline({ scale, index, current, select }: {
   const light = daylight == null ? "" : daylight ? "Dia" : "Noite";
   const label = [index === current ? "Agora" : date, time, light].filter(Boolean).join(" · ");
   return (
-    <div className="forecast-timeline">
+    <div data-ocean="subtle" className="forecast-timeline">
       <div className="timeline-heading">
         <strong>{daylight != null && (daylight ? <IconSun size={18} /> : <IconMoon size={18} />)}<span>{label}</span></strong>
         {current >= 0 && <button type="button" onClick={() => select(current)} aria-pressed={index === current}>Agora</button>}

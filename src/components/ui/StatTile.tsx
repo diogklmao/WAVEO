@@ -39,8 +39,9 @@ export function StatTile({
 
   return (
     <div
+      data-ocean="metric"
       className={cx(
-        "rounded-[var(--radius-tile)] border border-white/18 p-3.5 transition-transform duration-150 active:scale-[0.98]",
+        "stat-tile rounded-[var(--radius-tile)] border border-white/18 p-3.5 transition-transform duration-150 active:scale-[0.98]",
         "bg-[linear-gradient(160deg,rgba(20,32,60,0.62),rgba(12,22,44,0.68))] backdrop-blur-md",
         className,
       )}

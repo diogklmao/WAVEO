@@ -44,7 +44,7 @@ export function HourlyStrip({
 
   return (
     <div
-      className="relative -mx-1 flex snap-x gap-1 overflow-x-auto px-1 pb-2"
+      className="hour-strip relative -mx-1 flex snap-x gap-1 overflow-x-auto px-1 pb-2"
       tabIndex={0}
       role="group"
       aria-label={`${label}: ${entries.length} horas de previsão`}
@@ -69,15 +69,19 @@ export function HourlyStrip({
             </div>
 
             <div
-              className={`flex w-[4.75rem] flex-col items-center gap-1.5 rounded-lg border px-1.5 py-2 ${
+              data-ocean="subtle"
+              data-light={entry.hour.isDay === null ? undefined : entry.hour.isDay ? "day" : "night"}
+              aria-current={isNow ? "time" : undefined}
+              className={`hour-tile flex w-[4.75rem] flex-col items-center gap-1.5 rounded-lg border px-1.5 py-2 ${
                 isNow
                   ? "border-cyan-300/50 bg-cyan-300/12"
                   : "border-white/12 bg-white/6"
               }`}
             >
-              <div className="flex items-center gap-1">
+              <div className="hour-time flex items-center gap-1">
                 <span className="font-mono text-[0.6875rem] font-semibold text-white/85 tabular-nums">
                   {formatPortugalTimeShort(entry.hour.epochMs)}
+                  {entry.hour.isDay !== null && <span className="sr-only">{entry.hour.isDay ? ", dia" : ", noite"}</span>}
                 </span>
                 {isNow ? (
                   <span className="rounded-full bg-cyan-300/20 px-1 text-[0.5625rem] font-bold tracking-wide text-cyan-100 uppercase">
@@ -88,7 +92,7 @@ export function HourlyStrip({
 
               {/* Barra de altura de onda, proporcional ao máximo da janela */}
               <div
-                className="flex h-11 w-full items-end justify-center"
+                className="hour-wave flex h-11 w-full items-end justify-center"
                 aria-hidden="true"
               >
                 <div

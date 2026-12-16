@@ -33,7 +33,9 @@ const LIGHT_WIND_FRACTION = 0.3;
 export function CurrentConditions({
   spot,
   current,
+  compact = false,
 }: {
+  compact?: boolean;
   spot: SurfSpot;
   current: HourlyForecast | null;
 }) {
@@ -87,7 +89,7 @@ export function CurrentConditions({
         : "fair";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:items-start">
+    <div className="conditions-grid grid gap-6 lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:items-start">
       <CompassDial
         swellDirection={current.swellDirection ?? current.waveDirection}
         swellPeriod={current.swellPeriod}
@@ -97,7 +99,7 @@ export function CurrentConditions({
         windGusts={current.windGust}
         beachOrientation={characteristics.beachOrientation}
         swellWindow={characteristics.swellWindow}
-        size={232}
+        size={compact ? 204 : 232}
       />
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">

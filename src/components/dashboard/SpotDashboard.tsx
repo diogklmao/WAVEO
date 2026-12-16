@@ -5,6 +5,8 @@ import Link from "next/link";
 import { HourlyStrip } from "@/components/charts/HourlyStrip";
 import { PeriodChart, TideChart, WaveHeightChart, WindChart, timelineFor } from "@/components/charts/MarineCharts";
 import { CurrentConditions } from "@/components/dashboard/CurrentConditions";
+import { OceanLight } from "@/components/dashboard/OceanLight";
+import { GlassEdge } from "@/components/ui/GlassSurface";
 import { OceanBand } from "@/components/dashboard/OceanDescent";
 import { MetricPills } from "@/components/dashboard/MetricPills";
 import { DailyForecast } from "@/components/dashboard/DailyForecast";
@@ -63,8 +65,9 @@ export function SpotDashboard({
   );
 
   return (
-    <div className="coast-dashboard">
-      {needsWarning && <DataStatusBanner source={source} />}
+    <div className="coast-dashboard" data-descent={oceanDescent || undefined}>
+      {oceanDescent && <OceanLight />}
+      {needsWarning && <DataStatusBanner source={source} className="ocean-warning" />}
       <SpotTabs spots={spots.map(({ id, slug, name }) => ({ id, slug, name }))} activeSlug={spot.slug} linkMode={linkMode} scores={scoresBySlug} />
       <SpotHero spot={spot} nowEpochMs={nowEpochMs} score={score} bestWindow={bestWindow} demo={source.mode === "demo"} />
       <MetricPills current={current} tide={tide} />
@@ -72,17 +75,18 @@ export function SpotDashboard({
       <OceanBand zone="dive" enabled={oceanDescent}>
         {!needsWarning && <DataStatusBanner source={source} />}
 
-        <section id="horas" className="surface p-4 sm:p-5">
+        <Surface glass="panel" id="horas" className="p-4 sm:p-5">
+          {oceanDescent && <GlassEdge id="ocean-rim" />}
           <SectionHeader
             title="Próximas 24 horas"
             className="mb-4"
           />
           <HourlyStrip scored={scored} nowEpochMs={nowEpochMs} maxHours={24} />
-        </section>
+        </Surface>
       </OceanBand>
 
       <OceanBand zone="depths" enabled={oceanDescent}>
-        <ChartSelector scale={source.mode === "demo" ? null : {
+        <ChartSelector compact={oceanDescent} scale={source.mode === "demo" ? null : {
           epochs: timelineFor(hours),
           nowEpochMs,
           best: bestWindow && {
@@ -114,8 +118,8 @@ export function SpotDashboard({
           },
         ]} />
 
-        <section aria-labelledby="agora" className="grid gap-4 xl:grid-cols-[24rem_minmax(0,1fr)]">
-          <Surface accent className="flex flex-col items-center gap-4 p-4 sm:p-5">
+        <section aria-labelledby="agora" className="current-grid grid gap-4 xl:grid-cols-[24rem_minmax(0,1fr)]">
+          <Surface glass="panel" accent className="flex flex-col items-center gap-4 p-4 sm:p-5">
             <h2 id="agora" className="flex items-center gap-2 self-start text-sm font-semibold text-white">
               <span className="icon-tile size-8">
                 <IconWave size={15} />
@@ -123,27 +127,27 @@ export function SpotDashboard({
               Pontuação de Surf
             </h2>
 
-            <ScoreDial score={score.value} band={score.band} size={200} thickness={14} />
+            <ScoreDial score={score.value} band={score.band} size={oceanDescent ? 174 : 200} thickness={oceanDescent ? 12 : 14} />
 
             <div className="w-full border-t border-white/12 pt-4">
               <ConfidenceMeter confidence={score.confidence} />
             </div>
           </Surface>
 
-          <Surface className="p-4 sm:p-5">
+          <Surface glass="panel" className="p-4 sm:p-5">
             <div className="mb-4">
               <h2 className="font-display mt-2 text-xl font-semibold tracking-tight text-white sm:text-2xl">
                 Condições atuais
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-white/70">
-                Valores da hora em curso, na hora local de Portugal continental.
+                Hora atual em Portugal continental.
               </p>
             </div>
-            <CurrentConditions spot={spot} current={current} />
+            <CurrentConditions compact={oceanDescent} spot={spot} current={current} />
           </Surface>
         </section>
 
-        <details className="forecast-accordion">
+        <details data-ocean="interactive" className="forecast-accordion">
           <summary>Como se calcula a pontuação</summary>
           <p className="mb-4 text-sm text-white/75">Pesos provisórios e contribuição de cada fator para a pontuação desta praia.</p>
           <div className="mb-6"><ScoreHighlights score={score} /></div>
@@ -151,12 +155,12 @@ export function SpotDashboard({
         </details>
 
         <AnimatedContent className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-          <Surface className="p-4 sm:p-5">
+          <Surface glass="panel" className="p-4 sm:p-5">
             <SectionHeader title="Marés" className="mb-4" />
             <TidePanel tide={tide} extremes={tideExtremes} />
           </Surface>
 
-          <Surface className="p-4 sm:p-5">
+          <Surface glass="panel" className="p-4 sm:p-5">
             <SectionHeader
               title="Resumo diário"
               className="mb-4"
@@ -167,7 +171,7 @@ export function SpotDashboard({
       </OceanBand>
 
       <OceanBand zone="reef" enabled={oceanDescent}>
-        <Surface className="p-4 sm:p-5">
+        <Surface glass="panel" className="p-4 sm:p-5">
           <SectionHeader
             title={`Sobre ${spot.name}`}
             description={characteristics.summary}
@@ -262,10 +266,10 @@ export function SpotDashboard({
           </p>
         </Surface>
 
-        <MethodologyNotice />
+        <MethodologyNotice className="ocean-note" />
 
         {showComparison ? (
-          <Surface className="p-4 sm:p-5">
+          <Surface glass="panel" className="p-4 sm:p-5">
             <SectionHeader
               eyebrow="Comparação"
               title="Onde está melhor agora"
@@ -288,6 +292,7 @@ export function SpotDashboard({
                 .map((summary) => (
                   <li key={summary.spot.id}>
                     <Link
+                      data-ocean="subtle"
                       href={
                         linkMode === "query"
                           ? `/?spot=${summary.spot.slug}`

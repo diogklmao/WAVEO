@@ -23,9 +23,13 @@ export function Surface({
   accent = false,
   interactive = false,
   as: Tag = "section",
+  glass,
+  id,
 }: {
   children: ReactNode;
   className?: string;
+  id?: string;
+  glass?: "panel" | "interactive" | "chart" | "metric" | "subtle";
   /** Adiciona um filete turquesa no topo, para cartões em destaque. */
   accent?: boolean;
   interactive?: boolean;
@@ -33,6 +37,8 @@ export function Surface({
 }) {
   return (
     <Tag
+      id={id}
+      data-ocean={glass}
       className={cx(
         "surface relative",
         accent && "surface-accent overflow-hidden",

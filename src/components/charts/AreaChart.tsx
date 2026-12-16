@@ -419,7 +419,7 @@ export function AreaChart({
                     y1={y}
                     x2={PADDING.left + plotWidth}
                     y2={y}
-                    stroke="rgba(255, 255, 255, 0.14)"
+                    stroke="var(--plot-grid, rgba(255, 255, 255, 0.14))"
                     strokeWidth={1}
                   />
                   <text

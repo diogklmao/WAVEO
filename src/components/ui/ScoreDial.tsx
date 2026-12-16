@@ -163,7 +163,7 @@ export function ConfidenceMeter({ confidence }: { confidence: number }) {
         />
       </div>
       <p className="mt-1 text-[0.6875rem] leading-snug text-white/55">
-        Percentagem do peso dos fatores com dados disponíveis nesta hora.
+        Peso dos fatores com dados disponíveis nesta hora.
       </p>
     </div>
   );
