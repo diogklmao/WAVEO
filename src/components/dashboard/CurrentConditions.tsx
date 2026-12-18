@@ -99,7 +99,7 @@ export function CurrentConditions({
         windGusts={current.windGust}
         beachOrientation={characteristics.beachOrientation}
         swellWindow={characteristics.swellWindow}
-        size={compact ? 204 : 232}
+        size={compact ? 188 : 232}
       />
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">

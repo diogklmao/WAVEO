@@ -1,24 +1,45 @@
 /* Dimensões próprias da página inicial. A grelha continua a poder crescer
    com avisos, nomes compridos, texto ampliado e dados em falta. */
 body:has(.nav-link[href="/"][aria-current="page"]) {
-  --panel-gap: clamp(.95rem, 1.35vw, 1.55rem);
-  --frame-width: min(100% - 2 * var(--gutter), max(81.5vw, 70.5rem), 94rem);
+  --panel-gap: clamp(.875rem, 1.23vw, 1.4rem);
+  --panel-radius: clamp(1rem, 1.28vw, 1.375rem);
+  --frame-width: min(100% - 2 * var(--gutter), max(77.4vw, 67rem), 89.25rem);
+}
+body:has([data-descent]) .site-footer {
+  margin-top: clamp(2.75rem, 5.4vw, 6.25rem);
+
+  > div:first-child { padding-block: 2.625rem; gap: 2.25rem; }
+  > div:last-child > div { padding-block: 1.35rem; gap: .65rem; }
+  .wordmark { font-size: 3rem; }
 }
 [data-descent] {
-  --inset: clamp(.875rem, 1.2vw, 1.1rem);
+  --inset: clamp(.8rem, 1.08vw, 1rem);
+  --radius-tile: 1rem;
 
-  .spot-cover-copy { gap: .5rem; padding-block: clamp(.75rem, 1.04vw, 1.2rem); }
-  .spot-title-block h1 { font-size: min(6.56vw, 7.6rem); }
-  .spot-title-block[data-length="medium"] h1 { font-size: min(4.55vw, 5.3rem); }
-  .spot-title-block[data-length="long"] h1 { font-size: min(3.78vw, 4.35rem); }
-  .surf-decision { padding-block: .52rem; }
-  .buoy-readings { padding-block: .54rem; }
-  .buoy-readings dd { font-size: clamp(1.2rem, 1.95vw, 2.26rem); }
-  .provider-content { --provider-inset: clamp(.7rem, .76vw, .875rem); }
-  .section-headline { font-size: clamp(1.625rem, 2.63vw, 2.5rem); }
+  .spot-cover { --cover-inset: clamp(1rem, 1.8vw, 2.075rem); }
+  .spot-cover-copy { gap: .425rem; padding-block: clamp(.625rem, .9vw, 1.05rem); }
+  .spot-title-block h1 { font-size: min(5.77vw, 6.7rem); margin-block: .22rem .45rem; }
+  .spot-title-block[data-length="medium"] h1 { font-size: min(4vw, 4.67rem); }
+  .spot-title-block[data-length="long"] h1 { font-size: min(3.33vw, 3.83rem); }
+  .surf-decision { padding: .45rem clamp(.7rem, 1.3vw, 1.5rem); }
+  .spot-cover-actions a { padding-inline: 1.3em; font-size: clamp(.925rem, 1.02vw, 1.15rem); }
+  .spot-cover-actions button { height: var(--action-size); }
+  .spot-cover-actions svg { width: 1.125rem; height: 1.125rem; }
+  .buoy-readings { padding: .48rem clamp(.85rem, 2vw, 2.35rem); }
+  .buoy-readings dd { font-size: clamp(1.125rem, 1.8vw, 2.08rem); }
+  .provider-content {
+    --icon-size: clamp(2rem, 2.5vw, 2.875rem);
+    --provider-inset: clamp(.625rem, .68vw, .8rem);
+    --message-gap: clamp(.625rem, .95vw, 1.125rem);
+    padding-inline: clamp(.8rem, 1.8vw, 2.075rem);
+  }
+  .provider-title { font-size: clamp(.9375rem, 1.08vw, 1.225rem); }
+  .provider-time { margin-top: .15rem; font-size: clamp(.875rem, .95vw, 1.05rem); }
+  .ocean-warning[role="alert"] { padding: var(--inset); }
+  .section-headline { font-size: clamp(1.45rem, 2.35vw, 2.25rem); }
 
   .ocean-band .surface:not(.provider-status) { padding: var(--inset); }
-  .ocean-band .surface > .mb-4 { margin-bottom: .75rem; }
+  .ocean-band .surface > .mb-4 { margin-bottom: .65rem; }
   .ocean-band > .grid { gap: var(--panel-gap); }
   .hour-strip, .daily-scroll {
     scrollbar-width: thin;
@@ -26,50 +47,70 @@ body:has(.nav-link[href="/"][aria-current="page"]) {
     overscroll-behavior-x: contain;
     scroll-padding-inline: .25rem;
   }
-  .hour-tile { padding-block: .375rem; gap: .25rem; }
-  .hour-tile > .hour-wave { height: 2.25rem; }
-  .forecast-plots { padding: clamp(.875rem, 1.65vw, 1.5rem); }
-  .forecast-plots h2 { font-size: clamp(1.625rem, 2.9vw, 2.52rem); }
-  .forecast-plots header { margin-bottom: .7rem; gap: .65rem; }
-  .forecast-accordion { padding: .6rem var(--inset); }
-  .forecast-accordion summary { font-size: clamp(1.35rem, 2.25vw, 1.875rem); min-height: 44px; }
-  .chart-reading { margin-bottom: .45rem; padding-block: .35rem; }
-  .timeline-slot { margin-top: .75rem; }
+  .hour-tile { width: 4.375rem; padding: .3125rem .25rem; gap: .1875rem; }
+  .hour-tile[aria-current] { width: 4.75rem; }
+  .hour-tile > .hour-wave { height: 2rem; }
+  .hour-wave > div { width: 1.375rem; }
+  .forecast-plots { padding: clamp(.8rem, 1.48vw, 1.35rem); }
+  .forecast-plots h2 { font-size: clamp(1.45rem, 2.58vw, 2.25rem); }
+  .forecast-plots header { margin-bottom: .625rem; gap: .6rem; }
+  .forecast-accordion { padding: .5rem var(--inset); }
+  .forecast-accordion summary { font-size: clamp(1.2rem, 2vw, 1.675rem); min-height: 44px; }
+  .chart-reading { margin-bottom: .4rem; padding-block: .3125rem; }
+  .timeline-slot { margin-top: .625rem; }
   @media (scripting: enabled) {
-    .timeline-slot:empty { min-height: calc(12.75rem + var(--window-height, 0px)); }
+    .timeline-slot:empty { min-height: calc(12rem + var(--window-height, 0px)); }
   }
-  .forecast-timeline { padding: .35rem clamp(.625rem, 1.6vw, 1.2rem) .5rem; }
-  .timeline-control { margin-block: 0 .45rem; }
-  .elastic-slider { height: 4.25rem; }
+  .forecast-timeline { padding: .3125rem clamp(.625rem, 1.45vw, 1.075rem) .45rem; }
+  .timeline-control { margin-block: 0 .4rem; }
+  .elastic-slider { height: 4rem; }
   .timeline-window { margin-top: .25rem; }
-  .forecast-timeline dd { font-size: clamp(1.25rem, 2.06vw, 1.8rem); }
+  .forecast-timeline dd { font-size: clamp(1.15rem, 1.9vw, 1.65rem); }
 
   .current-grid > .surface:first-child { gap: .5rem; }
   .current-grid > .surface:first-child > .flex-col { gap: .35rem; }
   .current-grid .border-t { padding-top: .45rem; }
-  .current-grid .icon-tile { width: 1.625rem; height: 1.625rem; }
+  .current-grid .icon-tile { width: 1.5rem; height: 1.5rem; }
   .current-grid > .surface:last-child { display: flex; flex-direction: column; }
   .current-grid .conditions-grid { flex: 1; }
   .current-grid [role="meter"] { margin-top: .32rem; }
   .current-grid h2 { margin-top: 0; }
+  .current-grid .mb-4 h2 { font-size: clamp(1.125rem, 2.5vw, 1.35rem); }
   .current-grid .mb-4 p { margin-top: .18rem; }
-  .conditions-grid { gap: .875rem; align-items: center; }
-  .conditions-grid > .grid { gap: .55rem; }
-  .stat-tile { padding: .7rem; border-radius: .82rem; }
+  .conditions-grid { gap: .8rem; align-items: center; }
+  .conditions-grid > .grid { gap: .5rem; }
+  .stat-tile { padding: .625rem; border-radius: .75rem; }
   .stat-tile > :first-child { letter-spacing: .045em; line-height: 1.28; }
   .stat-tile .truncate { white-space: normal; overflow-wrap: anywhere; }
   .stat-tile > .mt-2 { margin-top: .4rem; }
-  .stat-tile .font-display { font-size: 1.42rem; }
-  .daily-scroll td { padding-block: .59rem; }
+  .stat-tile .font-display { font-size: 1.3rem; }
+  .metric-hero { font-size: 1.725rem; }
+  .daily-scroll td { padding-block: .5rem; }
+  .daily-scroll table { min-width: 48rem; }
+  .daily-scroll th:not(:last-child) { padding-inline-end: .625rem; }
+  .daily-scroll tr > :first-child { width: 7rem; }
+  .spot-facts summary { padding-block: .675rem; min-height: 44px; }
+  .ocean-note { padding: .675rem var(--inset); }
+  .ocean-band--reef a.surface-raised { padding: .775rem; gap: .625rem; }
+  .ocean-band--reef a.surface-raised .truncate { white-space: normal; overflow-wrap: anywhere; }
 }
 @media (min-width: 1001px) {
-  [data-descent] .spot-cover-copy { min-height: clamp(20rem, 25.5vw, 29.5rem); }
-  [data-descent] :is(.window-time, .decision-score) { font-size: clamp(1.8rem, 2.8vw, 3.2rem); }
+  [data-descent] {
+    .spot-cover-copy { min-height: clamp(18rem, 22.95vw, 26.55rem); }
+    .surf-decision { width: min(100%, clamp(26.5rem, 30vw, 34.75rem)); }
+    .surf-decision h2, .buoy-readings dt { font-size: clamp(.875rem, 1.02vw, 1.15rem); }
+    .window-time, .decision-score { font-size: clamp(1.65rem, 2.575vw, 2.95rem); }
+    .decision-caption { font-size: clamp(.9rem, 1.1vw, 1.25rem); }
+    .decision-note { font-size: clamp(.8125rem, .95vw, 1.075rem); }
+    .buoy-readings dd small { font-size: clamp(.85rem, 1vw, 1.15rem); }
+  }
 }
-@media (min-width: 701px) and (pointer: fine) {
-  [data-descent] .spot-cover-actions .specular-button { --action-size: clamp(2.6rem, 2.76vw, 3.2rem); }
-  [data-descent] .station-selector a { min-height: 2.375rem; padding-inline: clamp(.42rem, .63vw, .75rem); }
-  [data-descent] .forecast-plot-tabs button { min-height: 36px; padding-inline: .7rem; }
+@media (min-width: 701px) and (pointer: fine) and (not (any-pointer: coarse)) {
+  [data-descent] .spot-cover-actions .specular-button { --action-size: clamp(2.5rem, 2.55vw, 2.95rem); }
+  [data-descent] .station-selector a { min-height: 2.25rem; padding: .3rem clamp(.4rem, .58vw, .7rem); }
+  [data-descent] .forecast-plot-tabs button { min-height: 34px; padding: .375rem .625rem; }
+  [data-descent] .timeline-heading, [data-descent] .forecast-timeline button { min-height: 40px; }
+  [data-descent] .timeline-control button { min-width: 40px; }
 }
 /* A grelha responde também à ampliação de texto sem mudar a ordem do DOM. */
 .ocean-band--depths { container: water / inline-size; }
@@ -93,21 +134,30 @@ body:has(.nav-link[href="/"][aria-current="page"]) {
   }
 }
 @container water (width >= 44rem) {
-  [data-descent] .conditions-grid { grid-template-columns: 12.75rem minmax(0,1fr); }
+  [data-descent] .conditions-grid { grid-template-columns: 11.75rem minmax(0,1fr); }
   [data-descent] .conditions-grid > .grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @container water (width >= 66rem) {
-  [data-descent] .current-grid { grid-template-columns: minmax(19rem, 28%) minmax(0,1fr); }
+  [data-descent] .current-grid { grid-template-columns: minmax(17.5rem, 28%) minmax(0,1fr); }
 }
 @media (scripting: enabled) and (max-width: 780px) {
-  [data-descent] .timeline-slot:empty { min-height: calc(16.75rem + var(--window-height, 0px)); }
+  [data-descent] .timeline-slot:empty { min-height: calc(16rem + var(--window-height, 0px)); }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  [data-descent] :is(.window-time, .decision-score) { font-size: clamp(1.58rem, 3.1vw, 1.75rem); }
+  [data-descent] .decision-caption { font-size: .9rem; }
+  [data-descent] .decision-note { font-size: .8125rem; }
 }
 @media (max-width: 700px) {
-  [data-descent] .spot-cover-copy { padding-block: .7rem; }
-  [data-descent] .spot-cover-photo { aspect-ratio: 2.64; }
-  [data-descent] .spot-title-block h1 { font-size: min(14.25vw, 5.85rem); }
-  [data-descent] .spot-title-block[data-length="medium"] h1 { font-size: 10.6vw; }
-  [data-descent] .spot-title-block[data-length="long"] h1 { font-size: 8.55vw; }
-  [data-descent] .buoy-readings { gap: .55rem .45rem; }
-  [data-descent] .buoy-readings dd { font-size: clamp(1.1rem, 4.5vw, 1.4rem); }
+  [data-descent] {
+    .spot-cover-copy { padding: .575rem clamp(.75rem, 3.2vw, 1.125rem); }
+    .spot-cover-photo { aspect-ratio: 2.88; }
+    .spot-title-block h1 { font-size: min(12.55vw, 5.15rem); }
+    .spot-title-block[data-length="medium"] h1 { font-size: 9.35vw; }
+    .spot-title-block[data-length="long"] h1 { font-size: 7.55vw; }
+    .window-time, .decision-score { font-size: clamp(1.35rem, 6.3vw, 1.85rem); }
+    .spot-cover-actions a { padding-inline: 1rem; }
+    .buoy-readings { gap: .5rem .4rem; }
+    .buoy-readings dd { font-size: clamp(1.05rem, 4.15vw, 1.3rem); }
+  }
 }

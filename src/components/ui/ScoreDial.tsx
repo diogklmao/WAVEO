@@ -98,8 +98,8 @@ export function ScoreDial({
             className="font-display leading-none font-semibold tracking-tight tabular-nums"
             style={{
               fontSize: size * 0.27,
-              color: unavailable ? "rgba(255,255,255,0.5)" : "#ffffff",
-              textShadow: unavailable ? undefined : "0 2px 22px rgba(103, 232, 249, 0.35)",
+              color: unavailable ? "var(--lavender)" : "var(--score-text, #ffffff)",
+              textShadow: unavailable ? undefined : "var(--score-shadow, 0 2px 22px rgba(103, 232, 249, 0.35))",
             }}
           >
             {unavailable ? "—" : <CountUp to={score} format="score" />}

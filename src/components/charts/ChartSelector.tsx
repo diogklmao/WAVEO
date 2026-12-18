@@ -76,7 +76,7 @@ export function ChartSelector({ panels, scale, compact = false }: {
           ))}
         </div>
       </header>
-      <ChartLayout.Provider value={{ visible, height: compact ? 218 : 240 }}>
+      <ChartLayout.Provider value={{ visible, height: compact ? 200 : 240 }}>
         {panels.map(({ label, chart }, index) => (
           <div key={label} role="tabpanel" hidden={selected !== index} tabIndex={0}
             id={`${id}-plot-${index}`} aria-labelledby={`${id}-tab-${index}`}>

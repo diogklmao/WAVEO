@@ -1,8 +1,13 @@
 /* Os dois reflexos seguem a luz da fotografia. A tinta varia à parte
    para manter a leitura nos pontos de contraluz. */
 [data-descent] {
-  --glint: 255 214 139;
-  --bounce: 241 141 193;
+  --glint: 255 229 187;
+  --bounce: 235 167 196;
+  --sun: #fbd37e;
+  --sand: #fff0d9;
+  --score-text: #fff8ec;
+  --score-shadow: 0 1px 3px #01091859;
+  --edge-light: inset 0 1px 0 #fff0d51e, inset 0 -1px 1px #accfff10;
   --ink-glass: 34 18 47;
   --density: .69;
   --lens: 2px;
@@ -10,7 +15,7 @@
   --light-y: 50%;
 }
 .ocean-band--dive {
-  --glint: 255 220 157;
+  --glint: 250 231 199;
   --bounce: 94 231 221;
   --ink-glass: 6 22 43;
   --density: .49;
@@ -28,18 +33,41 @@
   --density: .6;
   --lens: 1.5px;
 }
+[data-descent] .spot-cover {
+  box-shadow: 0 2px 3px -1px rgb(0 0 0 / .1), 0 12px 24px -14px rgb(0 0 0 / .28);
+}
+[data-descent] .spot-cover::after {
+  box-shadow: inset 0 1px 1px #fff2ec34, inset 0 -1px 2px #8acbff22;
+}
+[data-descent] .spot-cover-actions button:not([aria-pressed=true]) { border-color: #ffe4e496; }
+[data-descent] .spot-cover-actions { --action-fill: linear-gradient(164deg, #ffde93, var(--sun) 60%, #f6be65); }
+[data-descent] .specular-light { opacity: .75; }
+[data-descent] .spot-edition, [data-descent] .spot-title-block > p:first-child {
+  font-weight: 400;
+  text-shadow: 0 1px 2px #260b33b3;
+}
+[data-descent] .spot-title-block h1 { text-shadow: 0 2px 4px #42143275; }
+[data-descent] .surf-window { border-color: #e8d0eb55; }
+[data-descent] .buoy-readings dt { color: #f0e5ef; }
+[data-descent] .provider-icon-ok { background: #18536eb8; }
+[data-descent] .text-white { color: #faf6f0; }
+@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (update: fast) {
+  [data-descent] .spot-photo-caption {
+    background: linear-gradient(0deg, #101a2dec, #101a2dba 65%, transparent);
+  }
+}
 [data-descent] :is([data-ocean="panel"], [data-ocean="chart"], [data-ocean="interactive"], .provider-status, .ocean-note, .ocean-warning) {
   position: relative;
   isolation: isolate;
-  border: 1px solid rgb(var(--glint) / .34);
+  border: 1px solid rgb(var(--glint) / .25);
   border-radius: var(--panel-radius);
   background:
-    linear-gradient(119deg, rgb(var(--glint) / .085), transparent 25% 72%, rgb(var(--bounce) / .085)),
+    linear-gradient(119deg, rgb(var(--glint) / .065), transparent 25% 72%, rgb(var(--bounce) / .06)),
     rgb(var(--ink-glass) / var(--density));
   box-shadow:
-    inset 0 1px 1px #fff9ee38, inset 0 -2px 3px rgb(var(--bounce) / .1),
-    0 2px 4px #01081726, 0 12px 26px -16px #01061388;
-  text-shadow: 0 1px 3px #01091880;
+    inset 0 1px 1px #fff9ee27, inset 0 -1px 2px rgb(var(--bounce) / .07),
+    0 2px 3px -1px rgb(0 0 0 / .1), 0 10px 22px -15px rgb(0 0 0 / .32);
+  text-shadow: 0 1px 2px #01091859;
 }
 [data-descent] .surf-decision {
   --density: .74;
@@ -47,20 +75,21 @@
 }
 [data-descent] .buoy-readings { --density: .72; }
 [data-descent] .provider-status { --density: .66; }
-[data-descent] .ocean-warning { --density: .86; border-color: #ffce75a6; }
+[data-descent] .ocean-warning { --density: .86; border-color: #ffce7580; }
 [data-descent] .ocean-band .label-eyebrow { color: #d6edf9; }
 [data-descent] .ocean-note { --density: .68; color: #e4edf4; }
 [data-descent] .forecast-plots {
   --glint: 134 231 234;
   --density: .48;
-  --plot-grid: #c3ecff38;
+  --plot-grid: #c3ecff2b;
 }
 [data-descent] .forecast-accordion { --density: .45; }
 [data-descent] .forecast-accordion[open] { --density: .73; }
 [data-descent] .forecast-accordion[open] li .font-mono { color: #f3f8fc; }
 [data-descent] .current-grid > :first-child {
   --glint: 125 234 217;
-  background-image: radial-gradient(ellipse at 50% 37%, #07172f94 13%, #68d5e615 42%, transparent 65%);
+  --density: .4;
+  background-image: radial-gradient(ellipse at 50% 37%, #07172f87 13%, #68d5e60e 42%, transparent 65%);
 }
 [data-descent] .ocean-band--reef > .flex a {
   background: #051a30a8;
@@ -68,9 +97,9 @@
 }
 body:has([data-descent]) .site-footer {
   background: linear-gradient(115deg, #04192ec7, #071b31a6 56%, #08172dce);
-  border-color: #efdbb880;
-  box-shadow: inset 0 1px 0 #f6e5c427;
-  text-shadow: 0 1px 3px #05101f;
+  border-color: #efdbb85c;
+  box-shadow: inset 0 1px 0 #f6e5c41a;
+  text-shadow: 0 1px 2px #05101fb3;
 }
 body:has([data-descent]) .site-footer > div:first-child,
 body:has([data-descent]) .site-footer > div:last-child > div {
@@ -99,19 +128,28 @@ body:has([data-descent]) .site-footer > div:last-child > div {
 
 /* Reflexo estático e concentração de luz junto ao cursor. */
 @supports (mask-composite: exclude) {
+  [data-descent] .spot-cover::after {
+    padding: 1px;
+    background:
+      radial-gradient(ellipse 19% 46% at 3% 0%, #ffdbd9b8, transparent),
+      radial-gradient(ellipse 21% 40% at 94% 0%, #e1eeff91, transparent),
+      linear-gradient(130deg, #eb9bbe66, #ffd3b638 35%, #c394d82b 65%, #98cdf553);
+  }
   [data-descent] :is([data-ocean="panel"], [data-ocean="chart"], [data-ocean="interactive"], .provider-status)::before {
+    --reflection: radial-gradient(ellipse 16% 55% at 89% 0%, #fff8df91, transparent);
     content: "";
     position: absolute;
     pointer-events: none;
     z-index: -1;
     inset: -1px;
-    padding: 1.5px;
+    padding: 1px;
     border-radius: inherit;
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite: exclude;
     background:
-      radial-gradient(ellipse 20% 65% at 90% 0%, #fff8dfc7, transparent),
-      linear-gradient(127deg, rgb(var(--glint) / .86), transparent 27% 68%, rgb(var(--bounce) / .65));
+      var(--reflection),
+      radial-gradient(ellipse 23% 78% at 5% 0%, rgb(var(--glint) / .62), transparent),
+      radial-gradient(ellipse 27% 64% at 95% 100%, rgb(var(--bounce) / .46), transparent);
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -124,8 +162,8 @@ body:has([data-descent]) .site-footer > div:last-child > div {
     z-index: -1;
     opacity: 0;
     background:
-      radial-gradient(215px circle at var(--light-x) var(--light-y), rgb(var(--glint) / .085), transparent),
-      linear-gradient(116deg, transparent 38%, #fff8de0e 50%, transparent 62%) 140% 0 / 220% 100% no-repeat;
+      radial-gradient(185px circle at var(--light-x) var(--light-y), rgb(var(--glint) / .06), transparent),
+      linear-gradient(116deg, transparent 38%, #fff8de09 50%, transparent 62%) 140% 0 / 220% 100% no-repeat;
     transition: opacity 210ms var(--ease-out);
   }
   [data-descent] [data-lit]::after {
@@ -134,17 +172,15 @@ body:has([data-descent]) .site-footer > div:last-child > div {
     transition: opacity 180ms var(--ease-out), background-position 290ms var(--ease-out);
   }
   [data-descent] [data-lit]::before {
-    background-image:
-      radial-gradient(145px circle at var(--light-x) var(--light-y), #fffce3ef, transparent),
-      linear-gradient(127deg, rgb(var(--glint) / .86), transparent 27% 68%, rgb(var(--bounce) / .65));
+    --reflection: radial-gradient(128px circle at var(--light-x) var(--light-y), #fffce3ba, transparent);
   }
 }
 
 /* Cartões interiores sem filtros nem camadas de animação. */
 [data-descent] :is([data-ocean="metric"], [data-ocean="subtle"], .chart-reading, .forecast-plot-tabs) {
-  border-color: rgb(var(--glint) / .3);
-  background: linear-gradient(130deg, rgb(var(--glint) / .07), transparent 70%), #02132a36;
-  box-shadow: inset 0 1px 1px #ffffff18;
+  border-color: rgb(var(--glint) / .22);
+  background: linear-gradient(130deg, rgb(var(--glint) / .05), transparent 70%), #02132a36;
+  box-shadow: inset 0 1px 1px #ffffff10;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -154,7 +190,11 @@ body:has([data-descent]) .site-footer > div:last-child > div {
   background: linear-gradient(115deg, #b995fb24, #12274736 49%, #68e1de1c), #01132940;
 }
 [data-descent] .forecast-plot-tabs button { text-shadow: none; }
-[data-descent] .forecast-plot-tabs button:hover:not([aria-selected=true]) { background: #c2eafb22; }
+[data-descent] .forecast-plot-tabs button[aria-selected=true] { background: var(--sun); }
+[data-descent] .forecast-plot-tabs button[aria-selected=false] { font-weight: 400; color: #f6eee7; }
+@media (hover: hover) {
+  [data-descent] .forecast-plot-tabs button:hover:not([aria-selected=true]) { background: #c2eafb22; }
+}
 [data-descent] .hour-tile[data-light] .hour-time::before {
   content: "";
   width: .5rem;
@@ -167,12 +207,18 @@ body:has([data-descent]) .site-footer > div:last-child > div {
   box-shadow: inset 3px -1px #e1d4ff;
 }
 [data-descent] .hour-tile[aria-current] .hour-time::before { display: none; }
-[data-descent] .hour-tile[data-light="day"] { box-shadow: inset 0 2px 0 #ffe49a98; }
-[data-descent] .hour-tile[data-light="night"] {
-  box-shadow: inset 0 2px 0 #b8b6ffab;
-  background: #1517345c;
+[data-descent] .hour-tile {
+  --score-rim: 32%;
+  border-color: #ebf5ff24;
+  box-shadow: none;
+  background: #03162852;
 }
-[data-descent] .hour-tile[aria-current] { border-color: var(--sun); background: #07334585; }
+[data-descent] .hour-tile[data-light="day"] { box-shadow: inset 0 1px 0 #ffe49a42; }
+[data-descent] .hour-tile[data-light="night"] {
+  box-shadow: inset 0 1px 0 #c0c6ff47;
+  background: #11183166;
+}
+[data-descent] .hour-tile[aria-current] { border-color: #ffe19acc; background: #073345a1; }
 /* A grelha pode sobrepor-se ao recife quando se expandem os fatores. */
 [data-descent] .surface:has(.daily-scroll) { --density: .53; }
 [data-descent] .daily-scroll tr > :first-child {
@@ -188,6 +234,7 @@ body:has([data-descent]) .site-footer :is(.text-white\/55, .text-white\/65, .tex
   stroke-width: 2px;
   stroke-linejoin: round;
 }
+[data-descent] a.surface-raised { background-color: #02132a57; }
 [data-descent] a.surface-raised:is(:hover, :focus-visible) { border-color: var(--foam); }
 [data-descent] :is(.hour-strip, .daily-scroll):focus-visible { outline-offset: -2px; }
 

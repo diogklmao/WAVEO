@@ -127,7 +127,7 @@ export function HourlyStrip({
               <span
                 className="mt-0.5 w-full rounded-md border py-0.5 text-center font-mono text-xs font-bold text-white tabular-nums"
                 style={{
-                  borderColor: `color-mix(in srgb, ${colour} 53%, transparent)`,
+                  borderColor: `color-mix(in srgb, ${colour} var(--score-rim, 53%), transparent)`,
                   backgroundColor: `color-mix(in srgb, ${colour} 15%, transparent)`,
                 }}
                 title={scoreBandLabel(entry.score.band)}

@@ -127,7 +127,7 @@ export function SpotDashboard({
               Pontuação de Surf
             </h2>
 
-            <ScoreDial score={score.value} band={score.band} size={oceanDescent ? 174 : 200} thickness={oceanDescent ? 12 : 14} />
+            <ScoreDial score={score.value} band={score.band} size={oceanDescent ? 160 : 200} thickness={oceanDescent ? 11 : 14} />
 
             <div className="w-full border-t border-white/12 pt-4">
               <ConfidenceMeter confidence={score.confidence} />
@@ -278,7 +278,7 @@ export function SpotDashboard({
               action={
                 <Link
                     href="/spots"
-                    className="inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-tide-500 underline-offset-4 transition-colors hover:text-white hover:underline"
+                    className="inline-flex min-h-8 items-center gap-1.5 rounded-lg text-sm font-medium text-tide-600 underline-offset-4 transition-colors hover:text-white hover:underline"
                   >
                   Ver todos
                   <IconArrowRight size={14} />
